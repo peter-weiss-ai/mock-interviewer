@@ -58,11 +58,11 @@ Every company, person and number in the scenarios is made up.
 
 ## Is the grader any good?
 
-Claude Code grades every attempt, so I had it measured the way the AI-evals sessions teach. For the 4 sessions that
-have an answer key, Claude Code wrote 20 attempts, 5 per session from strong to weak, with mistakes taken from each
-key's own list of wrong answers, and a reference score for each of their 25 scored questions, set from the key before
-any grading and checked by a second session. Claude Code then graded each attempt 3 times, each time in a fresh
-session that held only that attempt.
+Claude Code grades every attempt, so I ran a grader-agreement study the way the AI-evals sessions teach. For the 4
+sessions that have an answer key, I had Claude Code write 20 attempts, 5 per session from strong to weak, with
+mistakes taken from each key's own list of wrong answers, and a reference score for each of their 25 scored questions,
+set from the key before any grading and checked by a second session. Claude Code then graded each attempt 3 times,
+each time in a fresh session that held only that attempt.
 
 | Measure | Result (95% interval) | A baseline that knows only the quality level |
 |---|---|---|
@@ -92,22 +92,23 @@ reference is a careful reading of the rubric rather than a panel of human grader
 
 ## My part
 
-Claude Code wrote most of the code under my direction and review. My part:
+I owned this project end to end: the spec, the design calls and the review. Claude Code wrote most of the code under
+my direction.
 
-- **A timed round, not a chat.** I asked for practice that feels like a live round (the question, a plain code box
-  and a clock) instead of answering in a chat window, plus a Pause that stops the clock and can be used any number of
-  times.
-- **Grade the reasoning, not the syntax.** I decided coding answers are scored on the approach, the assumptions and
-  how you'd check the result, with no credit for whether the code ran; the rubric turns that into its 45/30/25 split.
-- **Three think-aloud boxes.** I had one think-aloud box split into three (approach, assumptions, how you'd check),
-  so each habit gets its own prompt, and had their example text removed so the boxes don't suggest an answer.
-- **Caught in testing.** The first score scale was too coarse (nearly every answer got the same score), so it became
-  a 10-point score with defined bands. And nothing said how many follow-ups were coming, so every session now states
-  its questions and parts up front, and the tests check those counts.
-- **Reviews where you practice.** I chose to show each review in the session screen, in a fixed order: your answer,
-  what went wrong, the solution, why it's right.
-- **Measure the grader before trusting it.** I asked for the grader to be checked against reference scores set in
-  advance, and reviewed the results before publishing them ([Is the grader any good?](#is-the-grader-any-good)).
+- **Designed the product.** A practice screen that runs like a live round (the question, a plain code box and a clock)
+  instead of answering in a chat window, with follow-ups revealed one at a time and a Pause that stops the clock.
+- **Designed the grading approach.** Coding answers are graded on reasoning, not syntax: the approach, the assumptions
+  and how you'd check the result, with no credit for whether the code ran. The rubric's 45/30/25 split puts that into
+  numbers.
+- **Designed the think-aloud.** Three boxes per coding part (approach, assumptions, how you'd check), starting empty,
+  so each habit gets its own prompt without suggesting an answer.
+- **Caught in testing:** a score scale too coarse to tell answers apart, which I had rebuilt as a 10-point score with
+  defined bands, and sessions that didn't say how many follow-ups were coming; every session now states its questions
+  and parts up front, and the tests check the counts.
+- **Designed the review screen:** your answer, what went wrong, the solution and why it's right, in the same screen
+  you practiced in.
+- **Ran a grader-agreement study** before trusting the grader's numbers, and reviewed the results before publishing
+  ([Is the grader any good?](#is-the-grader-any-good)).
 
 The repository contains only synthetic example data.
 

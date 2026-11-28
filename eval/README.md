@@ -1,21 +1,21 @@
 # Is the grader any good?
 
-Claude Code grades every attempt in this app, so before trusting its numbers I had it measured the way the AI-evals
-sessions teach: against reference scores set in advance, on attempts whose mistakes are known.
+Claude Code grades every attempt in this app, so before trusting its numbers I ran a grader-agreement study the way
+the AI-evals sessions teach: against reference scores set in advance, on attempts whose mistakes are known.
 
 The numbers are in [RESULTS.md](RESULTS.md), and the questions where the grader and the reference disagreed are
 judged one by one in [ADJUDICATION.md](ADJUDICATION.md). This file says how the numbers were made.
 
 ## Method
 
-1. **A test set with known answers.** For each of the 4 sessions that have a written answer key, Claude Code wrote 5
-   made-up attempts at different quality levels: strong (A), one real gap (B), a main trap missed but noticed late
-   (C), a main trap missed and never noticed, so a cap applies (D), and weak (E). The mistakes come from each answer
-   key's own list of wrong answers and traps. Every run of code in an attempt was really run against the practice
-   data, and its logged result is the real one (`tests/test_grader_study.py` replays them all). The attempts are in
-   [attempts/](attempts/), in exactly the shape the app saves. The grader reads the same answer key, including the
-   wrong answers the mistakes come from and the anchors the levels were written to, so this tests how well it applies
-   the key, not whether it finds mistakes the key doesn't list.
+1. **A test set with known answers.** For each of the 4 sessions that have a written answer key, I had Claude Code
+   write 5 made-up attempts at different quality levels: strong (A), one real gap (B), a main trap missed but noticed
+   late (C), a main trap missed and never noticed, so a cap applies (D), and weak (E). The mistakes come from each
+   answer key's own list of wrong answers and traps. Every run of code in an attempt was really run against the
+   practice data, and its logged result is the real one (`tests/test_grader_study.py` replays them all). The attempts
+   are in [attempts/](attempts/), in exactly the shape the app saves. The grader reads the same answer key, including
+   the wrong answers the mistakes come from and the anchors the levels were written to, so this tests how well it
+   applies the key, not whether it finds mistakes the key doesn't list.
 2. **Reference scores set before any grading.** Each attempt's reference ([reference/](reference/)), also written by
    Claude Code from the answer key and [SCORING.md](../rubric/SCORING.md), gives every part's percentage (for coding
    parts, the approach/logic/check split), the caps that apply and those checked but not applied, the planted
