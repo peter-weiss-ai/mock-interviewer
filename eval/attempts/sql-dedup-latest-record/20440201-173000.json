@@ -1,0 +1,70 @@
+{
+ "session": "sql-dedup-latest-record",
+ "attemptId": "20440201-173000",
+ "savedAt": "2044-02-01T17:57:20",
+ "state": {
+  "startedAt": 2337960600000,
+  "current": 0,
+  "q": {
+   "dedup": {
+    "spent": 1228.7,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2337960600420,
+    "parts": {
+     "p1": {
+      "approach": "Duplicates are rows with the same update_id: the same change written twice by the load job. Comparing whole rows isn't enough, because a copy loaded in a later run has a different loaded_at (DISTINCT * leaves 1,105 rows, not 1,073). ROW_NUMBER partitioned by update_id, ordered by loaded_at, keep the first load, which is the original.",
+      "assuming": "One update_id = one real change. The copies only differ in loaded_at.",
+      "check": "1,148 rows and 1,073 distinct update_ids; the query returns 1,073. SELECT DISTINCT * gives 1,105, so 32 of the copies differ in loaded_at.",
+      "notes": "Approach: Duplicates are rows with the same update_id: the same change written twice by the load job. Comparing whole rows isn't enough, because a copy loaded in a later run has a different loaded_at (DISTINCT * leaves 1,105 rows, not 1,073). ROW_NUMBER partitioned by update_id, ordered by loaded_at, keep the first load, which is the original.\nAssuming: One update_id = one real change. The copies only differ in loaded_at.\nCheck: 1,148 rows and 1,073 distinct update_ids; the query returns 1,073. SELECT DISTINCT * gives 1,105, so 32 of the copies differ in loaded_at.",
+      "code": "WITH firsts AS (\n  SELECT *,\n         ROW_NUMBER() OVER (PARTITION BY update_id ORDER BY loaded_at) AS rn\n  FROM profile_updates\n)\nSELECT update_id, customer_id, updated_at, email, city, newsletter, source, loaded_at\nFROM firsts\nWHERE rn = 1\nORDER BY update_id;",
+      "answer": "",
+      "runs": 4,
+      "atReveal": {
+       "notes": "Approach: Duplicates are rows with the same update_id: the same change written twice by the load job. Comparing whole rows isn't enough, because a copy loaded in a later run has a different loaded_at (DISTINCT * leaves 1,105 rows, not 1,073). ROW_NUMBER partitioned by update_id, ordered by loaded_at, keep the first load, which is the original.\nAssuming: One update_id = one real change. The copies only differ in loaded_at.\nCheck: 1,148 rows and 1,073 distinct update_ids; the query returns 1,073. SELECT DISTINCT * gives 1,105, so 32 of the copies differ in loaded_at.",
+       "approach": "Duplicates are rows with the same update_id: the same change written twice by the load job. Comparing whole rows isn't enough, because a copy loaded in a later run has a different loaded_at (DISTINCT * leaves 1,105 rows, not 1,073). ROW_NUMBER partitioned by update_id, ordered by loaded_at, keep the first load, which is the original.",
+       "assuming": "One update_id = one real change. The copies only differ in loaded_at.",
+       "check": "1,148 rows and 1,073 distinct update_ids; the query returns 1,073. SELECT DISTINCT * gives 1,105, so 32 of the copies differ in loaded_at.",
+       "code": "WITH firsts AS (\n  SELECT *,\n         ROW_NUMBER() OVER (PARTITION BY update_id ORDER BY loaded_at) AS rn\n  FROM profile_updates\n)\nSELECT update_id, customer_id, updated_at, email, city, newsletter, source, loaded_at\nFROM firsts\nWHERE rn = 1\nORDER BY update_id;",
+       "answer": "",
+       "at": 2337961090000
+      }
+     },
+     "p2": {
+      "approach": "MAX(updated_at) per customer gives the time of the latest change; join back to profile_updates on the customer and that time to get the email, city and newsletter. Simpler than a window function.",
+      "assuming": "Most recent = updated_at, not loaded_at. The duplicates don't matter here: the max time is the same whichever copy you look at.",
+      "check": "Traced customer 3001 by hand: its changes go from the signup on 2043-01-05 to 2043-09-08 19:48:28, and the query returns the 2043-09-08 row (Phoenix, newsletter yes).",
+      "notes": "Approach: MAX(updated_at) per customer gives the time of the latest change; join back to profile_updates on the customer and that time to get the email, city and newsletter. Simpler than a window function.\nAssuming: Most recent = updated_at, not loaded_at. The duplicates don't matter here: the max time is the same whichever copy you look at.\nCheck: Traced customer 3001 by hand: its changes go from the signup on 2043-01-05 to 2043-09-08 19:48:28, and the query returns the 2043-09-08 row (Phoenix, newsletter yes).",
+      "code": "WITH latest AS (\n  SELECT customer_id, MAX(updated_at) AS last_change\n  FROM profile_updates\n  GROUP BY customer_id\n)\nSELECT p.customer_id, p.updated_at, p.email, p.city, p.newsletter\nFROM profile_updates p\nJOIN latest l\n  ON p.customer_id = l.customer_id\n AND p.updated_at = l.last_change\nORDER BY p.customer_id;",
+      "answer": "",
+      "runs": 2,
+      "revealedAt": 2337961090000,
+      "atReveal": {
+       "notes": "Approach: MAX(updated_at) per customer gives the time of the latest change; join back to profile_updates on the customer and that time to get the email, city and newsletter. Simpler than a window function.\nAssuming: Most recent = updated_at, not loaded_at. The duplicates don't matter here: the max time is the same whichever copy you look at.\nCheck: Traced customer 3001 by hand: its changes go from the signup on 2043-01-05 to 2043-09-08 19:48:28, and the query returns the 2043-09-08 row (Phoenix, newsletter yes).",
+       "approach": "MAX(updated_at) per customer gives the time of the latest change; join back to profile_updates on the customer and that time to get the email, city and newsletter. Simpler than a window function.",
+       "assuming": "Most recent = updated_at, not loaded_at. The duplicates don't matter here: the max time is the same whichever copy you look at.",
+       "check": "Traced customer 3001 by hand: its changes go from the signup on 2043-01-05 to 2043-09-08 19:48:28, and the query returns the 2043-09-08 row (Phoenix, newsletter yes).",
+       "code": "WITH latest AS (\n  SELECT customer_id, MAX(updated_at) AS last_change\n  FROM profile_updates\n  GROUP BY customer_id\n)\nSELECT p.customer_id, p.updated_at, p.email, p.city, p.newsletter\nFROM profile_updates p\nJOIN latest l\n  ON p.customer_id = l.customer_id\n AND p.updated_at = l.last_change\nORDER BY p.customer_id;",
+       "answer": "",
+       "at": 2337961980000
+      }
+     },
+     "f1": {
+      "answer": "1. The join matches the one latest time per customer, so my query gives one record per customer; if two have exactly the same updated_at, it's whichever row the join hits first. It should keep the later change. I'd add update_id as a tie-breaker, since ids are assigned as changes come in, so the bigger id is the later one.\n\n2. No. I ran it in part 1: DISTINCT * leaves 1,105 rows but there are 1,073 update_ids. The extra 32 are copies loaded again in a later run, so loaded_at is different and DISTINCT keeps both. You'd find out by comparing the count after DISTINCT * with COUNT(DISTINCT update_id).",
+      "revealedAt": 2337961980000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Part 1: tried QUALIFY first and forgot this editor doesn't have it.\n2. Lost my thread after the pause in part 2.\n3. Follow-up 1: wasn't completely sure which row the join keeps on a tie.",
+  "finishedAt": 2337962160000,
+  "overtimeSec": 0,
+  "pausedMs": 330000,
+  "pauses": [
+   {
+    "at": 2337961230000,
+    "until": 2337961560000
+   }
+  ]
+ }
+}

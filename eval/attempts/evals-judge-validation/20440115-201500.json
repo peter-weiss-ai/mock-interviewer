@@ -1,0 +1,71 @@
+{
+ "session": "evals-judge-validation",
+ "attemptId": "20440115-201500",
+ "savedAt": "2044-01-15T20:36:02",
+ "state": {
+  "startedAt": 2336501700000,
+  "current": 0,
+  "q": {
+   "judge": {
+    "spent": 1128.7,
+    "revealed": 4,
+    "active": 3,
+    "firstSeenAt": 2336501700450,
+    "parts": {
+     "main": {
+      "answer": "No, not yet. 90% agreement on its own doesn't say much, because most answers pass. If 90% of answers are fine, a judge that just says pass every time also gets 90% agreement and catches zero failures. So my question is what share of the labeled answers the humans failed; I'll assume around 10%.\n\nWhat I'd want to see is the confusion matrix and two numbers from it: recall on failures, meaning of the answers the humans failed, how many the judge also failed; and the pass rate on good answers, of the answers the humans passed, how many the judge passed. I'd also want to know how often the two support leads agree with each other, and whether the labeled answers are a random draw from real traffic or hand-picked, because agreement on a curated set won't carry over to releases.",
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "No, not yet. 90% agreement on its own doesn't say much, because most answers pass. If 90% of answers are fine, a judge that just says pass every time also gets 90% agreement and catches zero failures. So my question is what share of the labeled answers the humans failed; I'll assume around 10%.\n\nWhat I'd want to see is the confusion matrix and two numbers from it: recall on failures, meaning of the answers the humans failed, how many the judge also failed; and the pass rate on good answers, of the answers the humans passed, how many the judge passed. I'd also want to know how often the two support leads agree with each other, and whether the labeled answers are a random draw from real traffic or hand-picked, because agreement on a curated set won't carry over to releases.",
+       "at": 2336501905000
+      }
+     },
+     "f1": {
+      "answer": "1. The agreement is driven by the 174 passes. The judge only flags 6 of the 20 answers the humans failed, so recall on failures is 30%; it misses 14 of them. On good answers it passes 174 of 180, 96.7%. Those are the two numbers I'd report in place of 90%: 30% of failures caught, 96.7% of good answers passed. Also only 6 of its 12 fails are real failures, so a flag from it is a coin flip.\n\n2. No: a judge that misses 70% of failures can't replace the humans.",
+      "revealedAt": 2336501905000,
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "1. The agreement is driven by the 174 passes. The judge only flags 6 of the 20 answers the humans failed, so recall on failures is 30%; it misses 14 of them. On good answers it passes 174 of 180, 96.7%. Those are the two numbers I'd report in place of 90%: 30% of failures caught, 96.7% of good answers passed. Also only 6 of its 12 fails are real failures, so a flag from it is a coin flip.\n\n2. No: a judge that misses 70% of failures can't replace the humans.",
+       "at": 2336502220000
+      }
+     },
+     "f2": {
+      "approach": "Catch rate 6/20 = 0.30 applied to the real failures, false-flag rate 6/180 = 0.033 applied to the good answers. Reported = (caught + false flags) / 1000. Share real = caught / flagged.",
+      "assuming": "Same two rates on both releases as in the table.",
+      "check": "A: 30 + 30 = 60 flagged, 6.0% (true 10%), and 50% of the flags are real. B: 60 + 26.7 = 86.7 flagged, 8.7% (true 20%). Sanity check: A's 50% matches the 6 of 12 in the table, which it should since A fails at about the table's rate. So the judge understates both, and the gap shrinks from 10 points to 2.7. B still comes out higher, so it's directionally OK for comparing releases with the same judge, but a doubling of failures would look like a small bump. For finding failures it's weak: it misses 70% and half of what it hands you is fine.",
+      "notes": "Approach: Catch rate 6/20 = 0.30 applied to the real failures, false-flag rate 6/180 = 0.033 applied to the good answers. Reported = (caught + false flags) / 1000. Share real = caught / flagged.\nAssuming: Same two rates on both releases as in the table.\nCheck: A: 30 + 30 = 60 flagged, 6.0% (true 10%), and 50% of the flags are real. B: 60 + 26.7 = 86.7 flagged, 8.7% (true 20%). Sanity check: A's 50% matches the 6 of 12 in the table, which it should since A fails at about the table's rate. So the judge understates both, and the gap shrinks from 10 points to 2.7. B still comes out higher, so it's directionally OK for comparing releases with the same judge, but a doubling of failures would look like a small bump. For finding failures it's weak: it misses 70% and half of what it hands you is fine.",
+      "code": "tpr = 6 / 20\nfpr = 6 / 180\nfor rel, p in [(\"A\", 0.1), (\"B\", 0.2)]:\n    bad = 1000 * p\n    good = 1000 - bad\n    caught = tpr * bad\n    false_flags = fpr * good\n    flagged = caught + false_flags\n    print(rel, round(flagged, 1), f\"{flagged / 1000:.1%}\", f\"real {caught / flagged:.0%}\")",
+      "answer": "",
+      "runs": 3,
+      "revealedAt": 2336502220000,
+      "atReveal": {
+       "notes": "Approach: Catch rate 6/20 = 0.30 applied to the real failures, false-flag rate 6/180 = 0.033 applied to the good answers. Reported = (caught + false flags) / 1000. Share real = caught / flagged.\nAssuming: Same two rates on both releases as in the table.\nCheck: A: 30 + 30 = 60 flagged, 6.0% (true 10%), and 50% of the flags are real. B: 60 + 26.7 = 86.7 flagged, 8.7% (true 20%). Sanity check: A's 50% matches the 6 of 12 in the table, which it should since A fails at about the table's rate. So the judge understates both, and the gap shrinks from 10 points to 2.7. B still comes out higher, so it's directionally OK for comparing releases with the same judge, but a doubling of failures would look like a small bump. For finding failures it's weak: it misses 70% and half of what it hands you is fine.",
+       "approach": "Catch rate 6/20 = 0.30 applied to the real failures, false-flag rate 6/180 = 0.033 applied to the good answers. Reported = (caught + false flags) / 1000. Share real = caught / flagged.",
+       "assuming": "Same two rates on both releases as in the table.",
+       "check": "A: 30 + 30 = 60 flagged, 6.0% (true 10%), and 50% of the flags are real. B: 60 + 26.7 = 86.7 flagged, 8.7% (true 20%). Sanity check: A's 50% matches the 6 of 12 in the table, which it should since A fails at about the table's rate. So the judge understates both, and the gap shrinks from 10 points to 2.7. B still comes out higher, so it's directionally OK for comparing releases with the same judge, but a doubling of failures would look like a small bump. For finding failures it's weak: it misses 70% and half of what it hands you is fine.",
+       "code": "tpr = 6 / 20\nfpr = 6 / 180\nfor rel, p in [(\"A\", 0.1), (\"B\", 0.2)]:\n    bad = 1000 * p\n    good = 1000 - bad\n    caught = tpr * bad\n    false_flags = fpr * good\n    flagged = caught + false_flags\n    print(rel, round(flagged, 1), f\"{flagged / 1000:.1%}\", f\"real {caught / flagged:.0%}\")",
+       "answer": "",
+       "at": 2336502575000
+      }
+     },
+     "f3": {
+      "answer": "1. Look at the 14 failures the judge passed and see what they have in common; probably answers that are mostly supported with one claim that isn't. Then change the prompt: spell out that one unsupported claim fails the whole answer, have it go claim by claim and quote the sentence in the article that supports each one, and give a short reason before the verdict.\n\n2. Re-run the new prompt on the same 200 labeled answers and compare its confusion table with the old one. If recall on failures goes up from 30% without the pass rate on good answers dropping, the change worked. The support leads already labeled those, so there's no new labeling, and it's an apples-to-apples comparison with the old prompt. I'd also have both leads re-label 50 of them independently to see how much they agree with each other.\n\n3. The bar: recall on failures of at least 80% and at least 95% of good answers passed. The line for the team: \"The judge only catches 30% of real failures (6 of 20), so it can't replace hand-labeling yet; we're fixing the prompt and will report recall, not agreement.\"",
+      "revealedAt": 2336502575000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Follow-up 2: I didn't write down the real share for release B, and I'm not sure the false flags should come out of the 900 good answers rather than all 1,000.\n2. The main answer took a while to get to the point.\n3. Not sure 80% recall is the right bar.",
+  "finishedAt": 2336502830000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

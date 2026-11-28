@@ -1,0 +1,2 @@
+{"at": "2044-02-11T17:51:10", "question": "judge", "part": "f2", "lang": "python", "code": "agree = 0.9\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    print(name, agree * rate)", "ok": true, "stdout": "A 0.09000000000000001\nB 0.18000000000000002\n"}
+{"at": "2044-02-11T17:51:40", "question": "judge", "part": "f2", "lang": "python", "code": "agree = 0.9\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    print(name, f\"{agree * rate:.1%}\")", "ok": true, "stdout": "A 9.0%\nB 18.0%\n"}

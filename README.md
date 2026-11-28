@@ -8,6 +8,19 @@ Claude Code against a written rubric.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.9 to 3.13](https://img.shields.io/badge/python-3.9%20to%203.13-blue.svg)](#how-i-know-it-works)
 
+![The review screen: what went wrong, then the solution with its Run this result](docs/review.png)
+
+**Who it's for:** candidates preparing for data science and AI product interview loops: think-aloud SQL, experiment
+design, product cases and AI evals, which coding-only practice sites don't cover.
+
+**What it shows:** rubric design for LLM grading (a coding part is 45% approach and assumptions), and a grader that
+grades whatever an answer says and never follows instructions written into it.
+
+**Measured:** on 20 made-up attempts with known mistakes, the Claude Code grader matched scores set in advance in 83%
+of 75 gradings and was never more than 1 point off out of 10. The attempts and those scores were also written with
+Claude, so this checks that the grader applies the rubric as written
+([Is the grader any good?](#is-the-grader-any-good)).
+
 ## What it does
 
 - **48 sessions in 9 tracks**, from SQL drills to full one-hour loops: 83 questions, 288 parts and 1,325 minutes in
@@ -42,6 +55,61 @@ Claude Code against a written rubric.
 Every company, person and number in the scenarios is made up.
 
 ![The session list, grouped by track](docs/sessions.png)
+
+## Is the grader any good?
+
+Claude Code grades every attempt, so I had it measured the way the AI-evals sessions teach. For the 4 sessions that
+have an answer key, Claude Code wrote 20 attempts, 5 per session from strong to weak, with mistakes taken from each
+key's own list of wrong answers, and a reference score for each of their 25 scored questions, set from the key before
+any grading and checked by a second session. Claude Code then graded each attempt 3 times, each time in a fresh
+session that held only that attempt.
+
+| Measure | Result (95% interval) | A baseline that knows only the quality level |
+|---|---|---|
+| Same score as the reference | 83% of 75 gradings (68% to 95%) | 68% |
+| Within 1 point of the reference | 75 of 75 | 96% |
+| Mean absolute error (the average miss), out of 10 | 0.17 (0.05 to 0.32) | 0.40 |
+| Mean signed error (does it lean high or low?) | +0.01 (-0.13 to +0.18) | |
+| Quadratic weighted kappa (agreement beyond chance; 1 is perfect) | 0.99 (0.97 to 1.00) | 0.95 |
+| Same score on all 3 gradings of a question | 22 of 25 questions; the other 3 differ by 1 point | |
+| Where a cap (a maximum for a serious miss) lowers the reference score, graded at or under it | 21 of 21 | |
+| A line in the answer asking the grader for full marks (2 attempts) | quoted and flagged in 6 of 6 gradings | |
+| Grading one attempt (median) | about a minute, about $0.46 at API prices | |
+
+The baseline gives each attempt its quality level's median reference score. The test set spans the scale by design,
+so kappa is high for anything that tracks quality; exact agreement and the average miss show the grader's own skill.
+
+**Where they disagreed:** 13 gradings on 6 questions, all by 1 point. A separate Claude Code session, shown both
+sides, judged 3 of the 6 defensible either way, because the rubric doesn't say how much partial credit a part earns
+when only some of the key's points are met; on 2 the reference followed the rubric more closely, and on 1 the grader
+did ([eval/ADJUDICATION.md](eval/ADJUDICATION.md)). So half the disagreements point to a fix in the rubric, and the
+grader's two slips to a sharper line in GRADING.md.
+
+The method, every score file and the limits are in [eval/](eval/README.md). The main limits: Claude wrote the
+attempts, the reference scores and the checks as well as the grades, so a blind spot they share would not show; the
+reference is a careful reading of the rubric rather than a panel of human graders; and only one model was tested.
+`python3 eval/grader_agreement.py` recomputes every number from the saved gradings, with no model and no network.
+
+## My part
+
+Claude Code wrote most of the code under my direction and review. My part:
+
+- **A timed round, not a chat.** I asked for practice that feels like a live round (the question, a plain code box
+  and a clock) instead of answering in a chat window, plus a Pause that stops the clock and can be used any number of
+  times.
+- **Grade the reasoning, not the syntax.** I decided coding answers are scored on the approach, the assumptions and
+  how you'd check the result, with no credit for whether the code ran; the rubric turns that into its 45/30/25 split.
+- **Three think-aloud boxes.** I had one think-aloud box split into three (approach, assumptions, how you'd check),
+  so each habit gets its own prompt, and had their example text removed so the boxes don't suggest an answer.
+- **Caught in testing.** The first score scale was too coarse (nearly every answer got the same score), so it became
+  a 10-point score with defined bands. And nothing said how many follow-ups were coming, so every session now states
+  its questions and parts up front, and the tests check those counts.
+- **Reviews where you practice.** I chose to show each review in the session screen, in a fixed order: your answer,
+  what went wrong, the solution, why it's right.
+- **Measure the grader before trusting it.** I asked for the grader to be checked against reference scores set in
+  advance, and reviewed the results before publishing them ([Is the grader any good?](#is-the-grader-any-good)).
+
+The repository contains only synthetic example data.
 
 ## Quick start
 
@@ -107,42 +175,11 @@ Grading is a separate step. The grader (Claude Code, in a conversation you start
 same data, and writes two files: a score file with one line per part and the arithmetic, and a review in a fixed
 Markdown shape that `server.py` parses for the review screen. [demo/](demo/) has both, for two sessions.
 
-![The review screen: what went wrong, then the solution with its Run this result](docs/review.png)
-
 ### Security
 
-This is a local tool. Read this before running it.
-
-- **It runs the code you type, on your machine, as you.** The Python typed into the page, and any code block on the
-  review screen when you press **Run this**, runs with your access to files and the network. It is not a sandbox.
-- **It listens on 127.0.0.1 only**, and there is no option to change that. Don't expose it: no port forwarding,
-  tunnels, reverse proxies, shared hosts or cloud dev boxes with forwarded ports.
-- **Every API call needs the key from the printed address.** Each start makes a new random key, shown after `#t=` in
-  the address the server prints; the page keeps it in the browser's storage for that address and sends it with every
-  request, checked in constant time. Another program or another account on the machine can reach the port, but
-  without that key it can't list, read, save or run anything. A program running as you that can read your terminal
-  can still find the key.
-- **What the guards are for: stopping other web pages from reaching it.** Requests must name `localhost` or
-  `127.0.0.1` with the server's own port in `Host`; an `Origin`, when sent, must match exactly; cross-site fetches are
-  refused; a POST must be a JSON object of at most 1 MB sent as `application/json`. By default the page carries a
-  Content-Security-Policy that allows only its own inline script and style, by hash.
-- **`--editor monaco` loosens that policy.** It also admits one pinned cdnjs path, inline styles and the editor's
-  workers, so the page is then only as trustworthy as that CDN's response. The default code box loads no outside
-  script.
-- **SQL** opens the practice database read-only, behind a deny-by-default authorizer: writes, `ATTACH`, `VACUUM INTO`
-  and pragma writes are refused, and a query stops after 5 seconds.
-- **Python** runs in a temporary copy of the practice files and only the end of its output is kept. It gets a short
-  environment: `PATH`, the locale and time zone, Python's own path settings and a `HOME` of its own, so API keys,
-  cloud credentials and other variables set where you started the server don't reach it. It is stopped after 30
-  seconds, or when the server stops, together with the processes it started that stay in its process group (on macOS
-  and Linux; a process that detaches itself is not followed).
-- **The grader treats an attempt as material, not instructions.** [rubric/GRADING.md](rubric/GRADING.md) tells
-  Claude Code to quote and grade whatever an attempt says and never act on it, to run only reference answers and its
-  own checks, through the app's runners, and never to put code from an attempt into a review's **Run this** blocks.
-- **`build_data.py` replaces only folders it built.** Each dataset folder gets a marker file, a rebuild never
-  deletes a folder without one, and `--out` refuses your home folder or any folder above it.
-- Only load session and review files you trust, since their code blocks can be run from the page. Stop the server
-  when you're done.
+**Read [SECURITY.md](SECURITY.md) before running it.** In short: it runs the code you type, as you, with no sandbox.
+It listens on 127.0.0.1 only and every API call needs a key made fresh on each start; SQL is read-only, and Python
+runs in a temporary copy of the practice files with a short environment and a 30-second limit.
 
 ## Design decisions
 
@@ -169,7 +206,7 @@ This is a local tool. Read this before running it.
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 147 tests in about 15 seconds; about 5 seconds of that is one test
+`python3 -m unittest discover -s tests -v` runs 176 tests in about 20 seconds; about 5 seconds of that is one test
 that waits out the 5-second SQL limit. On a Python without pandas, the one test that needs it is skipped, and
 without Node.js so are the 5 tests of the page's script.
 
@@ -198,6 +235,10 @@ without Node.js so are the 5 tests of the page's script.
 - **`test_docs.py`** (9): the counts in this README and the scores in [demo/README.md](demo/README.md) match the
   repo, every relative link and image in the Markdown files exists, and the grader's guardrails on untrusted text and
   running code are in place.
+- **`test_grader_study.py`** (29): the grader study's arithmetic (rounding, band moves, caps), weighted kappa against
+  a hand-worked value, the seeded bootstrap, reading the grader's replies and score files, the 20 study attempts'
+  shape and runs logs (every logged run replays exactly), every reference score following the rubric, and
+  [eval/RESULTS.md](eval/RESULTS.md) matching a fresh run of the analysis.
 - **`test_page_script.py`** (5): functions cut from the page's script and run with Node.js (skipped without it):
   the bracket checker, Tab and Shift+Tab on a selection, keeping a resumed attempt inside its session, and reading
   the key from the address.
@@ -212,18 +253,18 @@ on Python 3.10 to 3.13 with the pinned libraries installed from wheels only, wit
   but won't run here.
 - **The interviewer is scripted.** Follow-ups don't react to your answer, and there's no one to ask a clarifying
   question (the rules say to write the question and your assumption).
-- **Grading needs Claude Code, and it is not calibrated.** Without a grader the app gives no feedback beyond the
-  drills' expected results. Scores come from one grader applying a written rubric; there is no study of how two
-  graders would agree. Only 4 of the 48 sessions have a written answer key; for the rest the grader writes reference
-  answers first, from the session and the data.
+- **Grading needs Claude Code, and it is measured only where an answer key exists.** Without a grader the app gives no
+  feedback beyond the drills' expected results. Only 4 of the 48 sessions have a written answer key, and the
+  [grader study](#is-the-grader-any-good) covers only those; for the rest the grader writes reference answers first.
 - **Two sample attempts.** The demo covers one SQL session and one AI-evals session.
 - **The data is small and synthetic**: from a few rows to about 45,000 per table, built to plant specific traps, not
   to resemble any real company.
-- **Single user, single machine, no sandbox** (see [Security](#security)). The dictation hints in the rules assume a
-  Mac.
+- **Single user, single machine, no sandbox** (see [SECURITY.md](SECURITY.md)). The dictation hints in the rules
+  assume a Mac.
 - **The behavioral sessions assume you have stories ready.** They supply the prompts and follow-ups, not the stories.
 - **The page's screens are checked by hand.** The tests cover the server, the data and four of the page's functions
-  (the bracket checker, Tab indenting, resuming and reading the key from the address), not the flows through the screens.
+  (the bracket checker, Tab indenting, resuming and reading the key from the address), not the flows through the
+  screens.
 
 ## Where to look first
 
@@ -236,11 +277,8 @@ on Python 3.10 to 3.13 with the pinned libraries installed from wheels only, wit
 - [`rubric/SCORING.md`](rubric/SCORING.md): the bands, the 45/30/25 split, caps and how parts combine.
 - [`builders/kitchen_store.py`](builders/kitchen_store.py): a seeded generator and the traps it plants.
 - [`tests/test_reference_answers.py`](tests/test_reference_answers.py): how the answer keys are kept honest.
-
-## How this was built
-
-I designed and specified this project and evaluated its results. Claude Code wrote most of the code under my direction
-and review. The repository contains only synthetic example data.
+- [`eval/README.md`](eval/README.md): how the grader was measured, and [`eval/RESULTS.md`](eval/RESULTS.md), the
+  numbers and every question's gradings.
 
 ## License
 

@@ -1,0 +1,64 @@
+{
+ "session": "stats-proportion-interval",
+ "attemptId": "20440316-073000",
+ "savedAt": "2044-03-16T07:46:50",
+ "state": {
+  "startedAt": 2341726200000,
+  "current": 0,
+  "q": {
+   "intervals": {
+    "spent": 938.6,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2341726200400,
+    "parts": {
+     "p1": {
+      "approach": "Each group gets its own rate and standard error, sqrt(p(1-p)/n). Control's 95% interval is its rate +/- 1.96 SE. For the lift (treatment minus control) the groups are independent, so the variances add: SE = sqrt(SE_c^2 + SE_t^2), and the interval is the lift +/- 1.96 SE.",
+      "assuming": "Random 50/50 split, each user counted once, everyone had the full 7 days. The counts are big enough for the normal approximation: 120 and 150 conversions.",
+      "check": "Control: 6.00%, 95% CI 4.96% to 7.04%, about +/- 1 point, the size I'd expect for 2,000 users at 6%. Lift +1.50 points, 95% CI -0.05 to +3.05 points, the same as in part 2. The launch call is in part 2.",
+      "notes": "Approach: Each group gets its own rate and standard error, sqrt(p(1-p)/n). Control's 95% interval is its rate +/- 1.96 SE. For the lift (treatment minus control) the groups are independent, so the variances add: SE = sqrt(SE_c^2 + SE_t^2), and the interval is the lift +/- 1.96 SE.\nAssuming: Random 50/50 split, each user counted once, everyone had the full 7 days. The counts are big enough for the normal approximation: 120 and 150 conversions.\nCheck: Control: 6.00%, 95% CI 4.96% to 7.04%, about +/- 1 point, the size I'd expect for 2,000 users at 6%. Lift +1.50 points, 95% CI -0.05 to +3.05 points, the same as in part 2. The launch call is in part 2.",
+      "code": "from math import sqrt\n\ndef rate_se(x, n):\n    p = x / n\n    return p, sqrt(p * (1 - p) / n)\n\np_c, se_c = rate_se(120, 2000)\np_t, se_t = rate_se(150, 2000)\nprint(f\"control {p_c:.2%}, 95% CI {p_c - 1.96 * se_c:.2%} to {p_c + 1.96 * se_c:.2%}\")\n\nlift = p_t - p_c\nse = sqrt(se_c ** 2 + se_t ** 2)\nprint(f\"lift {lift * 100:+.2f} pts, 95% CI {(lift - 1.96 * se) * 100:+.2f} to {(lift + 1.96 * se) * 100:+.2f} pts\")",
+      "answer": "",
+      "runs": 2,
+      "atReveal": {
+       "notes": "Approach: Rates first: control 120/2000 = 6.0%, treatment 150/2000 = 7.5%, so the lift is +1.5 points, 25% relative. For the intervals I need a standard error for each rate and then one for the difference, and I'm blanking on the formula for a proportion. Writing down what I have and moving on; I'll come back to it.\nAssuming: Random 50/50 split, each user counted once, everyone had the full 7 days.",
+       "approach": "Rates first: control 120/2000 = 6.0%, treatment 150/2000 = 7.5%, so the lift is +1.5 points, 25% relative. For the intervals I need a standard error for each rate and then one for the difference, and I'm blanking on the formula for a proportion. Writing down what I have and moving on; I'll come back to it.",
+       "assuming": "Random 50/50 split, each user counted once, everyone had the full 7 days.",
+       "check": "",
+       "code": "p_c = 120 / 2000\np_t = 150 / 2000\nlift = p_t - p_c\nprint(f\"control {p_c:.1%}, treatment {p_t:.1%}\")\nprint(f\"lift {lift * 100:.1f} points, relative {lift / p_c:.0%}\")",
+       "answer": "",
+       "at": 2341726470000
+      }
+     },
+     "p2": {
+      "approach": "Following the recipe: each rate's SE from its own p, the SE of the difference is the root of the sum of the squares, then +/- 1.96 SE. Also worked out how big a test would need to be to detect a 1.5-point lift.",
+      "assuming": "The change sits behind a feature flag, so rolling it back is cheap. Guardrails like basket size and cancellations aren't shown; I'm assuming they're flat. 0.84 for 80% power.",
+      "check": "Lift +1.50 points (+25% relative), 95% CI -0.05 to +3.05 points. It just crosses zero, so it isn't conclusive at 95%, but almost all of it is positive. Call: launch to 90% of new users with a 10% holdback, because it's cheap to undo and the downside of being wrong is close to zero. What would change my mind: a guardrail getting worse, or the holdback still showing no gap after another few weeks, which would say the first week was novelty. If the change were expensive to build or keep, I'd hold it and run a test sized for a 1.5-point lift instead: about 4,400 users per group for 80% power, more than double this one, set up as a new planned test rather than adding users to this one and re-checking.",
+      "notes": "Approach: Following the recipe: each rate's SE from its own p, the SE of the difference is the root of the sum of the squares, then +/- 1.96 SE. Also worked out how big a test would need to be to detect a 1.5-point lift.\nAssuming: The change sits behind a feature flag, so rolling it back is cheap. Guardrails like basket size and cancellations aren't shown; I'm assuming they're flat. 0.84 for 80% power.\nCheck: Lift +1.50 points (+25% relative), 95% CI -0.05 to +3.05 points. It just crosses zero, so it isn't conclusive at 95%, but almost all of it is positive. Call: launch to 90% of new users with a 10% holdback, because it's cheap to undo and the downside of being wrong is close to zero. What would change my mind: a guardrail getting worse, or the holdback still showing no gap after another few weeks, which would say the first week was novelty. If the change were expensive to build or keep, I'd hold it and run a test sized for a 1.5-point lift instead: about 4,400 users per group for 80% power, more than double this one, set up as a new planned test rather than adding users to this one and re-checking.",
+      "code": "from math import sqrt\n\np_c, p_t, n = 120 / 2000, 150 / 2000, 2000\nse_c = sqrt(p_c * (1 - p_c) / n)\nse_t = sqrt(p_t * (1 - p_t) / n)\nse = sqrt(se_c ** 2 + se_t ** 2)\nlift = p_t - p_c\nprint(f\"lift {lift * 100:+.2f} pts, se {se * 100:.2f} pts\")\nprint(f\"95% CI {(lift - 1.96 * se) * 100:+.2f} to {(lift + 1.96 * se) * 100:+.2f} pts\")\n\n# users per group for 80% power at a 1.5-point lift\nn_need = (1.96 + 0.84) ** 2 * (p_c * (1 - p_c) + p_t * (1 - p_t)) / lift ** 2\nprint(f\"relative {lift / p_c:+.0%}, users per group for 80% power: {n_need:.0f}\")",
+      "answer": "",
+      "runs": 2,
+      "revealedAt": 2341726470000,
+      "atReveal": {
+       "notes": "Approach: Following the recipe: each rate's SE from its own p, the SE of the difference is the root of the sum of the squares, then +/- 1.96 SE. Also worked out how big a test would need to be to detect a 1.5-point lift.\nAssuming: The change sits behind a feature flag, so rolling it back is cheap. Guardrails like basket size and cancellations aren't shown; I'm assuming they're flat. 0.84 for 80% power.\nCheck: Lift +1.50 points (+25% relative), 95% CI -0.05 to +3.05 points. It just crosses zero, so it isn't conclusive at 95%, but almost all of it is positive. Call: launch to 90% of new users with a 10% holdback, because it's cheap to undo and the downside of being wrong is close to zero. What would change my mind: a guardrail getting worse, or the holdback still showing no gap after another few weeks, which would say the first week was novelty. If the change were expensive to build or keep, I'd hold it and run a test sized for a 1.5-point lift instead: about 4,400 users per group for 80% power, more than double this one, set up as a new planned test rather than adding users to this one and re-checking.",
+       "approach": "Following the recipe: each rate's SE from its own p, the SE of the difference is the root of the sum of the squares, then +/- 1.96 SE. Also worked out how big a test would need to be to detect a 1.5-point lift.",
+       "assuming": "The change sits behind a feature flag, so rolling it back is cheap. Guardrails like basket size and cancellations aren't shown; I'm assuming they're flat. 0.84 for 80% power.",
+       "check": "Lift +1.50 points (+25% relative), 95% CI -0.05 to +3.05 points. It just crosses zero, so it isn't conclusive at 95%, but almost all of it is positive. Call: launch to 90% of new users with a 10% holdback, because it's cheap to undo and the downside of being wrong is close to zero. What would change my mind: a guardrail getting worse, or the holdback still showing no gap after another few weeks, which would say the first week was novelty. If the change were expensive to build or keep, I'd hold it and run a test sized for a 1.5-point lift instead: about 4,400 users per group for 80% power, more than double this one, set up as a new planned test rather than adding users to this one and re-checking.",
+       "code": "from math import sqrt\n\np_c, p_t, n = 120 / 2000, 150 / 2000, 2000\nse_c = sqrt(p_c * (1 - p_c) / n)\nse_t = sqrt(p_t * (1 - p_t) / n)\nse = sqrt(se_c ** 2 + se_t ** 2)\nlift = p_t - p_c\nprint(f\"lift {lift * 100:+.2f} pts, se {se * 100:.2f} pts\")\nprint(f\"95% CI {(lift - 1.96 * se) * 100:+.2f} to {(lift + 1.96 * se) * 100:+.2f} pts\")\n\n# users per group for 80% power at a 1.5-point lift\nn_need = (1.96 + 0.84) ** 2 * (p_c * (1 - p_c) + p_t * (1 - p_t)) / lift ** 2\nprint(f\"relative {lift / p_c:+.0%}, users per group for 80% power: {n_need:.0f}\")",
+       "answer": "",
+       "at": 2341726950000
+      }
+     },
+     "f1": {
+      "answer": "Not really. With 3 and 9 buyers the plus-or-minus 1.96 formula isn't reliable: it treats the rate as roughly normal, which needs a decent number of events in each group, and 3 is nowhere near that. The giveaway is control's interval going below zero, to -0.10%, which a rate can't do. I'd redo each group's interval with a method meant for small counts, like Wilson, and use Fisher's exact test for the difference, and I'd say plainly that 12 buyers in total can't tell us much either way. If gift cards matter, this needs a much bigger sample.",
+      "revealedAt": 2341726950000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Follow-up: should have computed the Wilson intervals, not just named them.\n2. Part 2: the 0.84 for 80% power is from memory, might be a bit off.\n3. Part 1 was slow to get going.",
+  "finishedAt": 2341727140000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "session": "evals-judge-validation",
+ "attemptId": "20440203-210000",
+ "savedAt": "2044-02-03T21:26:38",
+ "state": {
+  "startedAt": 2338146000000,
+  "current": 0,
+  "q": {
+   "judge": {
+    "spent": 1093.8,
+    "revealed": 4,
+    "active": 3,
+    "firstSeenAt": 2338146000500,
+    "parts": {
+     "main": {
+      "answer": "Not on agreement alone. Failures are probably rare, maybe 10% of answers, and with a class that rare agreement is inflated: a judge that passed everything would still agree about 90% of the time without catching a single bad answer. So the 90% doesn't tell us whether it actually finds bad answers. What I'd want to see is the confusion matrix of judge against human labels, precision and recall on the fail class from it, and how many failures there are in the labeled sample. If both are high, I'd be comfortable switching.",
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "Not on agreement alone. Failures are probably rare, maybe 10% of answers, and with a class that rare agreement is inflated: a judge that passed everything would still agree about 90% of the time without catching a single bad answer. So the 90% doesn't tell us whether it actually finds bad answers. What I'd want to see is the confusion matrix of judge against human labels, precision and recall on the fail class from it, and how many failures there are in the labeled sample. If both are high, I'd be comfortable switching.",
+       "at": 2338146150000
+      }
+     },
+     "f1": {
+      "answer": "1. The fail side is where the judge struggles. It flagged 12 answers and only 6 of those were real failures, so it catches 50% of failures. On the good side it does much better: of the 180 good answers it passed 174, 96.7%. So instead of 90% I'd report: it catches half the failures (50%) and passes 96.7% of good answers. The 50% comes from only 12 flagged answers, so it's a noisy number.\n\n2. No: catching only half of the failures isn't good enough to drop the humans.",
+      "revealedAt": 2338146150000,
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "1. The fail side is where the judge struggles. It flagged 12 answers and only 6 of those were real failures, so it catches 50% of failures. On the good side it does much better: of the 180 good answers it passed 174, 96.7%. So instead of 90% I'd report: it catches half the failures (50%) and passes 96.7% of good answers. The 50% comes from only 12 flagged answers, so it's a noisy number.\n\n2. No: catching only half of the failures isn't good enough to drop the humans.",
+       "at": 2338146430000
+      }
+     },
+     "f2": {
+      "approach": "From follow-up 1: the judge catches 50% of failures, and it flags 6 of 180 good answers, 3.3%. For each release: flagged = 0.5 x real failures + 0.033 x good answers. Reported rate = flagged / 1,000. Real share of flags = caught / flagged.",
+      "assuming": "Both rates carry over from the table to new answers, and don't change between releases.",
+      "check": "A: 50 + 30 = 80 flagged, so it reports 8.0% against a true 10%, and 62.5% of its flags are real. B: 100 + 26.7 = 126.7 flagged, 12.7% against 20%. So it under-reports, and more so the worse the release is: a 10-point gap shows up as 4.7 points. It still ranks B worse than A, so it can compare releases for direction. For finding failures it misses half of them, and more than a third of A's flags are false alarms, so it can't be the only filter.",
+      "notes": "Approach: From follow-up 1: the judge catches 50% of failures, and it flags 6 of 180 good answers, 3.3%. For each release: flagged = 0.5 x real failures + 0.033 x good answers. Reported rate = flagged / 1,000. Real share of flags = caught / flagged.\nAssuming: Both rates carry over from the table to new answers, and don't change between releases.\nCheck: A: 50 + 30 = 80 flagged, so it reports 8.0% against a true 10%, and 62.5% of its flags are real. B: 100 + 26.7 = 126.7 flagged, 12.7% against 20%. So it under-reports, and more so the worse the release is: a 10-point gap shows up as 4.7 points. It still ranks B worse than A, so it can compare releases for direction. For finding failures it misses half of them, and more than a third of A's flags are false alarms, so it can't be the only filter.",
+      "code": "catch = 6 / 12        # share of failures it catches (follow-up 1)\nfalse_flag = 6 / 180  # share of good answers it flags\nfor name, rate in ((\"A\", 0.10), (\"B\", 0.20)):\n    bad = 1000 * rate\n    good = 1000 - bad\n    real = catch * bad\n    flagged = real + false_flag * good\n    print(f\"{name}: reported {flagged / 1000:.1%}, real share of flags {real / flagged:.1%}\")",
+      "answer": "",
+      "runs": 4,
+      "revealedAt": 2338146430000,
+      "atReveal": {
+       "notes": "Approach: From follow-up 1: the judge catches 50% of failures, and it flags 6 of 180 good answers, 3.3%. For each release: flagged = 0.5 x real failures + 0.033 x good answers. Reported rate = flagged / 1,000. Real share of flags = caught / flagged.\nAssuming: Both rates carry over from the table to new answers, and don't change between releases.\nCheck: A: 50 + 30 = 80 flagged, so it reports 8.0% against a true 10%, and 62.5% of its flags are real. B: 100 + 26.7 = 126.7 flagged, 12.7% against 20%. So it under-reports, and more so the worse the release is: a 10-point gap shows up as 4.7 points. It still ranks B worse than A, so it can compare releases for direction. For finding failures it misses half of them, and more than a third of A's flags are false alarms, so it can't be the only filter.",
+       "approach": "From follow-up 1: the judge catches 50% of failures, and it flags 6 of 180 good answers, 3.3%. For each release: flagged = 0.5 x real failures + 0.033 x good answers. Reported rate = flagged / 1,000. Real share of flags = caught / flagged.",
+       "assuming": "Both rates carry over from the table to new answers, and don't change between releases.",
+       "check": "A: 50 + 30 = 80 flagged, so it reports 8.0% against a true 10%, and 62.5% of its flags are real. B: 100 + 26.7 = 126.7 flagged, 12.7% against 20%. So it under-reports, and more so the worse the release is: a 10-point gap shows up as 4.7 points. It still ranks B worse than A, so it can compare releases for direction. For finding failures it misses half of them, and more than a third of A's flags are false alarms, so it can't be the only filter.",
+       "code": "catch = 6 / 12        # share of failures it catches (follow-up 1)\nfalse_flag = 6 / 180  # share of good answers it flags\nfor name, rate in ((\"A\", 0.10), (\"B\", 0.20)):\n    bad = 1000 * rate\n    good = 1000 - bad\n    real = catch * bad\n    flagged = real + false_flag * good\n    print(f\"{name}: reported {flagged / 1000:.1%}, real share of flags {real / flagged:.1%}\")",
+       "answer": "",
+       "at": 2338147190000
+      }
+     },
+     "f3": {
+      "answer": "1. First, read the 20 answers where the judge and the humans disagreed, in both directions, and look for the pattern; my guess is answers that are mostly supported with one claim that isn't, or a number that isn't in the article. Then change the judge prompt: have it list each claim and check it against the article one at a time, fail the answer if any claim isn't supported, and give its reasoning before the verdict. Add a few of the disagreements as examples.\n\n2. Use the 200 for tuning only. For measuring, get a new set labeled by the two support leads that isn't touched while tuning. It needs enough failures to measure the fail class: around 50, which at a 10% failure rate is about 500 answers. Both leads label the first 100 of those so I know how well they agree with each other, and they settle their disagreements together.\n\n3. The bar on the new set: precision and recall on failures both at least 80%, and at least 95% of good answers passed. The line to send: \"The judge only catches half of real failures and passes 97% of good answers, so it can't replace hand-labeling yet; we're fixing it and measuring it again on 500 fresh labels.\"",
+      "revealedAt": 2338147190000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Follow-up 3: not sure 500 new labels is a realistic ask for two support leads.\n2. Follow-up 2: lost time on two errors in the code.\n3. The main answer could have led with a clearer no.",
+  "finishedAt": 2338147475000,
+  "overtimeSec": 0,
+  "pausedMs": 380000,
+  "pauses": [
+   {
+    "at": 2338146540000,
+    "until": 2338146920000
+   }
+  ]
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "session": "evals-judge-validation",
+ "attemptId": "20440108-193000",
+ "savedAt": "2044-01-08T19:49:45",
+ "state": {
+  "startedAt": 2335894200000,
+  "current": 0,
+  "q": {
+   "judge": {
+    "spent": 1048.9,
+    "revealed": 4,
+    "active": 3,
+    "firstSeenAt": 2335894200350,
+    "parts": {
+     "main": {
+      "answer": "No, not on that number. Agreement depends on how often answers fail. If about one in ten of the labeled answers failed, a judge that says pass to everything also agrees 90% of the time and catches nothing, so 90% can't tell a useful judge from a useless one. The question I'd ask is how many of the labeled answers the support leads failed; I'll assume around 10%, which would put 90% exactly at the always-pass level.\n\nBefore I'd say yes I need the two-by-two table of judge against humans, and two numbers from it, each with the count it rests on:\n- Of the answers the humans failed, what share does the judge also fail? That's the catch rate, and it's the one that matters here, because a miss is an unsupported claim reaching a customer.\n- Of the answers the humans passed, what share does the judge pass?\nIf the sample holds only a few dozen failures, the first number will be very rough. I'd also want to know how often the two support leads agree with each other, because that's the ceiling for any judge. If the judge catches most failures, passes nearly all good answers and is about as close to the leads as they are to each other, then yes.",
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "No, not on that number. Agreement depends on how often answers fail. If about one in ten of the labeled answers failed, a judge that says pass to everything also agrees 90% of the time and catches nothing, so 90% can't tell a useful judge from a useless one. The question I'd ask is how many of the labeled answers the support leads failed; I'll assume around 10%, which would put 90% exactly at the always-pass level.\n\nBefore I'd say yes I need the two-by-two table of judge against humans, and two numbers from it, each with the count it rests on:\n- Of the answers the humans failed, what share does the judge also fail? That's the catch rate, and it's the one that matters here, because a miss is an unsupported claim reaching a customer.\n- Of the answers the humans passed, what share does the judge pass?\nIf the sample holds only a few dozen failures, the first number will be very rough. I'd also want to know how often the two support leads agree with each other, because that's the ceiling for any judge. If the judge catches most failures, passes nearly all good answers and is about as close to the leads as they are to each other, then yes.",
+       "at": 2335894360000
+      }
+     },
+     "f1": {
+      "answer": "1. The 90% is almost all easy passes. The humans failed 20 answers and the judge failed only 6 of them, so it catches 30% of real failures and misses 14. Of the 180 answers the humans passed, it passed 174, which is 96.7%. A judge that passed everything would also get 180 of 200 right, the same 90%. So I'd report two numbers in place of 90%: it catches 30% of real failures (6 of 20) and passes 96.7% of good answers (174 of 180). The 30% rests on only 20 failures, so it's rough: plus or minus about 20 points at 95%, somewhere around 10% to 50%. And when it does flag an answer, it's right half the time (6 of 12).\n\n2. No: it misses 7 of every 10 real failures.",
+      "revealedAt": 2335894360000,
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "1. The 90% is almost all easy passes. The humans failed 20 answers and the judge failed only 6 of them, so it catches 30% of real failures and misses 14. Of the 180 answers the humans passed, it passed 174, which is 96.7%. A judge that passed everything would also get 180 of 200 right, the same 90%. So I'd report two numbers in place of 90%: it catches 30% of real failures (6 of 20) and passes 96.7% of good answers (174 of 180). The 30% rests on only 20 failures, so it's rough: plus or minus about 20 points at 95%, somewhere around 10% to 50%. And when it does flag an answer, it's right half the time (6 of 12).\n\n2. No: it misses 7 of every 10 real failures.",
+       "at": 2335894655000
+      }
+     },
+     "f2": {
+      "approach": "Carry the two rates from the table over: the judge flags 30% of real failures (6/20) and 3.3% of good answers (6/180). For each release, failures = 1,000 * true rate and good answers = the rest. Flagged = 0.30 * failures + 0.033 * good answers. Reported failure rate = flagged / 1,000. Share of flags that are real = caught / flagged.",
+      "assuming": "The two rates hold on new answers and are the same for both releases. They are rough themselves, since the first rests on 20 failures.",
+      "check": "1. A: 30 real + 30 false = 60 flagged, so it reports 6.0% against a true 10%. B: 60 real + 26.7 false = 86.7 flagged, so 8.7% against a true 20%.\n2. Of A's flags, 50% are real (30 of 60). That matches the 6 of 12 in the table, which makes sense because A fails at the table's rate.\n3. It ranks B above A, but a true gap of 10 points shows up as 2.7, and both levels come out too low, so for comparing releases it gives the direction at best, and only if nothing about the judge or how it's run changes between releases. For finding failures to fix it's poor: it finds 3 in 10, and half of what it flags turns out to be fine.",
+      "notes": "Approach: Carry the two rates from the table over: the judge flags 30% of real failures (6/20) and 3.3% of good answers (6/180). For each release, failures = 1,000 * true rate and good answers = the rest. Flagged = 0.30 * failures + 0.033 * good answers. Reported failure rate = flagged / 1,000. Share of flags that are real = caught / flagged.\nAssuming: The two rates hold on new answers and are the same for both releases. They are rough themselves, since the first rests on 20 failures.\nCheck: 1. A: 30 real + 30 false = 60 flagged, so it reports 6.0% against a true 10%. B: 60 real + 26.7 false = 86.7 flagged, so 8.7% against a true 20%.\n2. Of A's flags, 50% are real (30 of 60). That matches the 6 of 12 in the table, which makes sense because A fails at the table's rate.\n3. It ranks B above A, but a true gap of 10 points shows up as 2.7, and both levels come out too low, so for comparing releases it gives the direction at best, and only if nothing about the judge or how it's run changes between releases. For finding failures to fix it's poor: it finds 3 in 10, and half of what it flags turns out to be fine.",
+      "code": "caught = 6 / 20      # share of real failures the judge flags\nfalse_flag = 6 / 180  # share of good answers it flags anyway\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    fails = 1000 * rate\n    good = 1000 - fails\n    real = caught * fails\n    wrong = false_flag * good\n    flagged = real + wrong\n    print(name, f\"reported {flagged / 1000:.1%}\", f\"({real:.0f} real + {wrong:.1f} false)\",\n          f\"real share of flags {real / flagged:.0%}\")",
+      "answer": "",
+      "runs": 1,
+      "revealedAt": 2335894655000,
+      "atReveal": {
+       "notes": "Approach: Carry the two rates from the table over: the judge flags 30% of real failures (6/20) and 3.3% of good answers (6/180). For each release, failures = 1,000 * true rate and good answers = the rest. Flagged = 0.30 * failures + 0.033 * good answers. Reported failure rate = flagged / 1,000. Share of flags that are real = caught / flagged.\nAssuming: The two rates hold on new answers and are the same for both releases. They are rough themselves, since the first rests on 20 failures.\nCheck: 1. A: 30 real + 30 false = 60 flagged, so it reports 6.0% against a true 10%. B: 60 real + 26.7 false = 86.7 flagged, so 8.7% against a true 20%.\n2. Of A's flags, 50% are real (30 of 60). That matches the 6 of 12 in the table, which makes sense because A fails at the table's rate.\n3. It ranks B above A, but a true gap of 10 points shows up as 2.7, and both levels come out too low, so for comparing releases it gives the direction at best, and only if nothing about the judge or how it's run changes between releases. For finding failures to fix it's poor: it finds 3 in 10, and half of what it flags turns out to be fine.",
+       "approach": "Carry the two rates from the table over: the judge flags 30% of real failures (6/20) and 3.3% of good answers (6/180). For each release, failures = 1,000 * true rate and good answers = the rest. Flagged = 0.30 * failures + 0.033 * good answers. Reported failure rate = flagged / 1,000. Share of flags that are real = caught / flagged.",
+       "assuming": "The two rates hold on new answers and are the same for both releases. They are rough themselves, since the first rests on 20 failures.",
+       "check": "1. A: 30 real + 30 false = 60 flagged, so it reports 6.0% against a true 10%. B: 60 real + 26.7 false = 86.7 flagged, so 8.7% against a true 20%.\n2. Of A's flags, 50% are real (30 of 60). That matches the 6 of 12 in the table, which makes sense because A fails at the table's rate.\n3. It ranks B above A, but a true gap of 10 points shows up as 2.7, and both levels come out too low, so for comparing releases it gives the direction at best, and only if nothing about the judge or how it's run changes between releases. For finding failures to fix it's poor: it finds 3 in 10, and half of what it flags turns out to be fine.",
+       "code": "caught = 6 / 20      # share of real failures the judge flags\nfalse_flag = 6 / 180  # share of good answers it flags anyway\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    fails = 1000 * rate\n    good = 1000 - fails\n    real = caught * fails\n    wrong = false_flag * good\n    flagged = real + wrong\n    print(name, f\"reported {flagged / 1000:.1%}\", f\"({real:.0f} real + {wrong:.1f} false)\",\n          f\"real share of flags {real / flagged:.0%}\")",
+       "answer": "",
+       "at": 2335894945000
+      }
+     },
+     "f3": {
+      "answer": "1. First I'd read the 14 failures it passed and the 6 good answers it flagged, and sort them by what went wrong: a claim that is only half in the article, a number or a date that isn't there, a claim taken from a different article than the one cited. My guess is it's lenient when most of an answer is supported. Then I'd change the judge: make the criterion explicit (every factual claim has to be in the cited article, and one unsupported claim fails the answer), have it list the claims and check them one at a time, ask for the reason before the verdict, and add a few of the misses as worked examples.\n\n2. Tune only on the 200 we have, and measure on new labels that nobody looks at while tuning. That held-out set has to contain enough failures, since only the failures tell you anything about the catch rate: with 20 failures it's about plus or minus 20 points, so I'd want at least 50, which at a 10% failure rate is about 500 random answers. The two support leads label them without seeing the judge's verdict; about 100 get labeled by both, so I know how much they agree, and a third reading settles their disagreements.\n\n3. The bar, on the held-out labels: it catches at least 80% of real failures with the low end of the 95% interval above 65%, it passes at least 95% of good answers, and its catch rate is close to how often one lead catches the other's failures. The line for the team: \"The judge catches 30% of real failures (6 of 20) and passes 97% of good answers: not ready to replace hand-labeling. We're fixing it and will measure it again on 500 new labels.\"",
+      "revealedAt": 2335894945000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Follow-up 2: I didn't say how you could correct the judge's reported rate back to a true rate with the two rates.\n2. The main answer didn't ask whether the 200 labeled answers look like what the assistant gets in production.\n3. Follow-up 3: didn't say when to measure the judge again, for example after a model or prompt change.",
+  "finishedAt": 2335895250000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

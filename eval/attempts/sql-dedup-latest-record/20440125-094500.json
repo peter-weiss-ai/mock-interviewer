@@ -1,0 +1,64 @@
+{
+ "session": "sql-dedup-latest-record",
+ "attemptId": "20440125-094500",
+ "savedAt": "2044-01-25T10:06:05",
+ "state": {
+  "startedAt": 2337327900000,
+  "current": 0,
+  "q": {
+   "dedup": {
+    "spent": 1168.6,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2337327900380,
+    "parts": {
+     "p1": {
+      "approach": "Duplicate = the same update loaded more than once, so the same update_id. When I looked, some copies have a different loaded_at (loaded again in a later run), so a DISTINCT on the whole row wouldn't catch those. GROUP BY every column except loaded_at, and take MIN(loaded_at).",
+      "assuming": "Copies of the same update_id are the same except for loaded_at.",
+      "check": "1,148 rows to start and 1,073 distinct update_ids. The query returns 1,073 rows.",
+      "notes": "Approach: Duplicate = the same update loaded more than once, so the same update_id. When I looked, some copies have a different loaded_at (loaded again in a later run), so a DISTINCT on the whole row wouldn't catch those. GROUP BY every column except loaded_at, and take MIN(loaded_at).\nAssuming: Copies of the same update_id are the same except for loaded_at.\nCheck: 1,148 rows to start and 1,073 distinct update_ids. The query returns 1,073 rows.",
+      "code": "SELECT update_id, customer_id, updated_at, email, city, newsletter, source,\n       MIN(loaded_at) AS loaded_at\nFROM profile_updates\nGROUP BY update_id, customer_id, updated_at, email, city, newsletter, source\nORDER BY update_id;",
+      "answer": "",
+      "runs": 3,
+      "atReveal": {
+       "notes": "Approach: Duplicate = the same update loaded more than once, so the same update_id. When I looked, some copies have a different loaded_at (loaded again in a later run), so a DISTINCT on the whole row wouldn't catch those. GROUP BY every column except loaded_at, and take MIN(loaded_at).\nAssuming: Copies of the same update_id are the same except for loaded_at.\nCheck: 1,148 rows to start and 1,073 distinct update_ids. The query returns 1,073 rows.",
+       "approach": "Duplicate = the same update loaded more than once, so the same update_id. When I looked, some copies have a different loaded_at (loaded again in a later run), so a DISTINCT on the whole row wouldn't catch those. GROUP BY every column except loaded_at, and take MIN(loaded_at).",
+       "assuming": "Copies of the same update_id are the same except for loaded_at.",
+       "check": "1,148 rows to start and 1,073 distinct update_ids. The query returns 1,073 rows.",
+       "code": "SELECT update_id, customer_id, updated_at, email, city, newsletter, source,\n       MIN(loaded_at) AS loaded_at\nFROM profile_updates\nGROUP BY update_id, customer_id, updated_at, email, city, newsletter, source\nORDER BY update_id;",
+       "answer": "",
+       "at": 2337328420000
+      }
+     },
+     "p2": {
+      "approach": "ROW_NUMBER per customer, newest updated_at first, keep row 1. That gives one row per customer and keeps all the columns of that row.",
+      "assuming": "Most recent = updated_at, the time of the change (loaded_at is just when the job ran). The duplicates from part 1 don't matter because only one row per customer is kept. If two rows have the same updated_at, loaded_at DESC takes the one that was loaded last, the newest copy we received.",
+      "check": "380 rows, and COUNT(DISTINCT customer_id) is 380. Traced customer 3001 by hand: its rows go from the signup on 2043-01-05 to 2043-09-08 19:48:28, and the query returns the 09-08 row (Phoenix, yes).",
+      "notes": "Approach: ROW_NUMBER per customer, newest updated_at first, keep row 1. That gives one row per customer and keeps all the columns of that row.\nAssuming: Most recent = updated_at, the time of the change (loaded_at is just when the job ran). The duplicates from part 1 don't matter because only one row per customer is kept. If two rows have the same updated_at, loaded_at DESC takes the one that was loaded last, the newest copy we received.\nCheck: 380 rows, and COUNT(DISTINCT customer_id) is 380. Traced customer 3001 by hand: its rows go from the signup on 2043-01-05 to 2043-09-08 19:48:28, and the query returns the 09-08 row (Phoenix, yes).",
+      "code": "WITH ranked AS (\n  SELECT *,\n         ROW_NUMBER() OVER (PARTITION BY customer_id\n                            ORDER BY updated_at DESC, loaded_at DESC) AS rn\n  FROM profile_updates\n)\nSELECT customer_id, updated_at, email, city, newsletter\nFROM ranked\nWHERE rn = 1\nORDER BY customer_id;",
+      "answer": "",
+      "runs": 4,
+      "revealedAt": 2337328420000,
+      "atReveal": {
+       "notes": "Approach: ROW_NUMBER per customer, newest updated_at first, keep row 1. That gives one row per customer and keeps all the columns of that row.\nAssuming: Most recent = updated_at, the time of the change (loaded_at is just when the job ran). The duplicates from part 1 don't matter because only one row per customer is kept. If two rows have the same updated_at, loaded_at DESC takes the one that was loaded last, the newest copy we received.\nCheck: 380 rows, and COUNT(DISTINCT customer_id) is 380. Traced customer 3001 by hand: its rows go from the signup on 2043-01-05 to 2043-09-08 19:48:28, and the query returns the 09-08 row (Phoenix, yes).",
+       "approach": "ROW_NUMBER per customer, newest updated_at first, keep row 1. That gives one row per customer and keeps all the columns of that row.",
+       "assuming": "Most recent = updated_at, the time of the change (loaded_at is just when the job ran). The duplicates from part 1 don't matter because only one row per customer is kept. If two rows have the same updated_at, loaded_at DESC takes the one that was loaded last, the newest copy we received.",
+       "check": "380 rows, and COUNT(DISTINCT customer_id) is 380. Traced customer 3001 by hand: its rows go from the signup on 2043-01-05 to 2043-09-08 19:48:28, and the query returns the 09-08 row (Phoenix, yes).",
+       "code": "WITH ranked AS (\n  SELECT *,\n         ROW_NUMBER() OVER (PARTITION BY customer_id\n                            ORDER BY updated_at DESC, loaded_at DESC) AS rn\n  FROM profile_updates\n)\nSELECT customer_id, updated_at, email, city, newsletter\nFROM ranked\nWHERE rn = 1\nORDER BY customer_id;",
+       "answer": "",
+       "at": 2337328870000
+      }
+     },
+     "f1": {
+      "answer": "1. It keeps the one that was loaded last, because loaded_at DESC is my second sort key. I think that's the right one to keep: if both changes happened in the same second, the one that reached the table later is the more up-to-date copy of the profile.\n\n2. No. Some updates were loaded again in a later run, so their loaded_at is different and DISTINCT * keeps both copies. I saw that in part 1: the same update_id with two different load times. To find out, compare the row count after SELECT DISTINCT * with COUNT(DISTINCT update_id). If DISTINCT leaves more rows than there are update_ids, it isn't enough, and GROUP BY update_id HAVING COUNT(*) > 1 on the result shows which ones.",
+      "revealedAt": 2337328870000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Part 2: put rn in the WHERE on the first try and got an error.\n2. Part 1: GROUP BY with every column is clunky; ROW_NUMBER would have read better.\n3. Follow-up 2 felt rushed.",
+  "finishedAt": 2337329070000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

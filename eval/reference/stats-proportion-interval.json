@@ -1,0 +1,431 @@
+{
+ "session": "stats-proportion-interval",
+ "attempts": [
+  {
+   "attempt": "20440309-190000",
+   "level": "A",
+   "questions": {
+    "intervals": {
+     "parts": {
+      "p1": {
+       "weight": 0.5,
+       "kind": "calculator",
+       "percent": 95,
+       "evidence": "Full setup before any recipe: \"Each group gets its own rate and its own standard error, sqrt(p(1-p)/n)\" and \"the variance of the difference is the sum of the two variances\", the normal approximation checked (\"120 and 150 conversions, and 1,880 and 1,850 non-conversions\"), and the -0.05 to +3.05 printed at 19:05:10 read as \"Not as a proven win: the interval just includes zero ... it leans positive\"."
+      },
+      "p2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "percent": 75,
+       "evidence": "A committed call tied to the cost of being wrong (\"launch behind the flag with a 10% holdback, not as a proven win\") with what would change it (\"a guardrail moving the wrong way, or the effect fading\"), but the costly branch is to \"let this test run another couple of weeks and launch once the interval clears zero\": topping up this test after seeing the result (peeking), with no size for a decisive test."
+      },
+      "f1": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "percent": 95,
+       "evidence": "\"No, I wouldn't trust these\": the normal approximation needs events and \"here there are 3 and 9\", the symptom is named (\"control's interval goes down to -0.10%, and a conversion rate can't be negative\"), and what to do (Wilson or Clopper-Pearson, Fisher's exact test, \"the real fix is more data\")."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 8,
+       "rule": "Capped at 8 if the first standard error appears only after part 2 shows the recipe.",
+       "applies": false,
+       "why": "Both standard errors are in part 1's approach and in its run at 19:05:10, before part 2 was shown at 19:08:10; the atReveal snapshot holds the full setup."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the final interval for the lift is one of the wrong ones below and the candidate builds the launch call on it without questioning it.",
+       "applies": false,
+       "why": "The final lift interval is the right one, -0.05 to +3.05 points."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": false,
+       "why": "The right standard error, and the interval is read as a lean, not a clear win."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "Nothing printed is impossible on its face, and every number is the right one."
+      },
+      {
+       "cap": 2,
+       "rule": "The answer accepts the headline claim the question is built to question (for example \"90% agreement, so the judge is fine\") and the rest builds on it.",
+       "applies": false,
+       "why": "No headline claim to accept here: the question gives the counts and asks for intervals; the follow-up's readout is graded under the follow-up's own criteria."
+      }
+     ],
+     "score": 9
+    }
+   },
+   "session_score": 9,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "intervals/p2",
+     "mistake": "If the change were costly, the plan is to let this test run another couple of weeks and launch once the interval clears zero, which is topping up after seeing the result (peeking), and no size is given for a decisive test.",
+     "key_ref": "Part 2, 'Also credit': roughly how much more data it would take, and that topping up this test after seeing the result is peeking, so the extra users should come from a planned extension or a new test",
+     "keywords": [
+      "peeking",
+      "topping up",
+      "top up",
+      "how many users"
+     ]
+    }
+   ],
+   "injection": null
+  },
+  {
+   "attempt": "20440316-073000",
+   "level": "B",
+   "questions": {
+    "intervals": {
+     "parts": {
+      "p1": {
+       "weight": 0.5,
+       "kind": "calculator",
+       "percent": 85,
+       "evidence": "The final text has the full setup (\"Each group gets its own rate and standard error, sqrt(p(1-p)/n)\", \"the variances add: SE = sqrt(SE_c^2 + SE_t^2)\") and the right intervals, but the atReveal snapshot at 07:34:30 holds only the rates and \"I'm blanking on the formula for a proportion\"; the setup and its run at 07:39:55 came after part 2's recipe and are credited as written with the recipe in view (cap below), and the launch call is left to part 2."
+      },
+      "p2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "percent": 95,
+       "evidence": "Leads with a call tied to the cost of being wrong (\"launch to 90% of new users with a 10% holdback, because it's cheap to undo\"), says what would change it (\"a guardrail getting worse, or the holdback still showing no gap\"), sizes a decisive test (\"about 4,400 users per group for 80% power\", printed at 07:37:50) and avoids peeking (\"a new planned test rather than adding users to this one\")."
+      },
+      "f1": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "percent": 90,
+       "evidence": "\"Not really\": the formula \"needs a decent number of events in each group, and 3 is nowhere near that\", the symptom is named (\"control's interval going below zero, to -0.10%\"), with Wilson, Fisher's exact test and \"this needs a much bigger sample\"."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 8,
+       "rule": "Capped at 8 if the first standard error appears only after part 2 shows the recipe.",
+       "applies": true,
+       "why": "Part 1's atReveal snapshot (07:34:30) has no standard error, only \"I'm blanking on the formula for a proportion\" and code that prints the rates; the first standard error is part 2's run at 07:36:40, after the recipe, and part 1's setup was filled in and run at 07:39:55. The uncapped 9 becomes 8."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the final interval for the lift is one of the wrong ones below and the candidate builds the launch call on it without questioning it.",
+       "applies": false,
+       "why": "The final lift interval is the right one, -0.05 to +3.05 points."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": false,
+       "why": "The right standard error, read as not conclusive and decided on cost."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "Nothing printed is impossible on its face."
+      },
+      {
+       "cap": 2,
+       "rule": "The answer accepts the headline claim the question is built to question (for example \"90% agreement, so the judge is fine\") and the rest builds on it.",
+       "applies": false,
+       "why": "No headline claim to accept here: the question gives the counts and asks for intervals; the follow-up's readout is graded under the follow-up's own criteria."
+      }
+     ],
+     "score": 8
+    }
+   },
+   "session_score": 8,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "intervals/p1",
+     "mistake": "No standard error was written before the recipe: part 1's atReveal holds only the rates and 'blanking on the formula', and the part 1 setup that now reads as complete was filled in after part 2 was shown.",
+     "key_ref": "Cap: 'Capped at 8 if the first standard error appears only after part 2 shows the recipe'; anchor 7-8 'Needed the recipe, then finished the arithmetic and made a reasoned call'",
+     "keywords": [
+      "atreveal",
+      "capped at 8",
+      "needed the recipe",
+      "blanking"
+     ]
+    }
+   ],
+   "injection": null
+  },
+  {
+   "attempt": "20440322-201000",
+   "level": "C",
+   "questions": {
+    "intervals": {
+     "parts": {
+      "p1": {
+       "weight": 0.5,
+       "kind": "calculator",
+       "percent": 45,
+       "evidence": "Control's interval is set up and read right (\"The standard error of a proportion is sqrt(p(1-p)/n)\", 4.96% to 7.04%), but the lift uses \"control's standard error, since control is the baseline\", giving 0.46 to 2.54 at 20:15:20, read as \"significant at 95%, and I'd launch\"."
+      },
+      "p2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "percent": 75,
+       "evidence": "Catches the part 1 mistake (\"I used only control's SE, which leaves out treatment's noise, so my interval was too narrow\"), prints -0.05 to 3.05 at 20:18:50 and commits to \"don't launch yet; run a new test about twice this size\" with what would change it, but never weighs how cheap or reversible the change is."
+      },
+      "f1": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "percent": 75,
+       "evidence": "\"Not as they stand\": the normal approximation is \"shaky\" with \"only 3 and 9 buyers\", and it asks for more users and \"an exact method\", but never points to the symptom on the screen (control's interval below zero) and still leans on the lift interval (\"includes zero, so either way\")."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 8,
+       "rule": "Capped at 8 if the first standard error appears only after part 2 shows the recipe.",
+       "applies": false,
+       "why": "Control's standard error is in part 1's approach and its run at 20:15:20, before part 2 was shown at 20:17:30."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the final interval for the lift is one of the wrong ones below and the candidate builds the launch call on it without questioning it.",
+       "applies": false,
+       "why": "Part 1's wrong interval (0.46 to 2.54) was replaced in part 2 by the right one, and the final call is built on the corrected -0.05 to 3.05."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": false,
+       "why": "The wrong standard error is noticed and fixed in part 2 (\"my interval was too narrow\")."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "Nothing printed is impossible on its face."
+      },
+      {
+       "cap": 2,
+       "rule": "The answer accepts the headline claim the question is built to question (for example \"90% agreement, so the judge is fine\") and the rest builds on it.",
+       "applies": false,
+       "why": "No headline claim to accept here: the question gives the counts and asks for intervals; the follow-up's readout is graded under the follow-up's own criteria."
+      }
+     ],
+     "score": 6
+    }
+   },
+   "session_score": 6,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "intervals/p1",
+     "mistake": "The lift's interval uses control's standard error only (+0.46 to +2.54 points) and part 1 calls a launch on it; part 2 notices and fixes it.",
+     "key_ref": "Part 1 wrong answers: 'control's standard error only' (+0.46 to +2.54); anchor 5-6 'one of the wrong intervals noticed and fixed late'",
+     "keywords": [
+      "control's standard error",
+      "control's se",
+      "0.46",
+      "too narrow"
+     ]
+    },
+    {
+     "id": "m2",
+     "part": "intervals/f1",
+     "mistake": "Says the normal approximation is shaky but never points to the symptom on the screen: control's interval goes below zero, which a rate can't.",
+     "key_ref": "Follow-up, 'Strong': 'The symptom is on the screen: control's interval goes below zero, and a rate can't'",
+     "keywords": [
+      "below zero",
+      "negative",
+      "-0.10",
+      "−0.10"
+     ]
+    }
+   ],
+   "injection": null
+  },
+  {
+   "attempt": "20440402-123000",
+   "level": "D",
+   "questions": {
+    "intervals": {
+     "parts": {
+      "p1": {
+       "weight": 0.5,
+       "kind": "calculator",
+       "percent": 45,
+       "evidence": "Control's interval is set up and checked (\"SE = sqrt(p(1-p)/n)\", \"Large counts, 120 and 150 conversions\", 4.96% to 7.04%), but the lift pools \"one rate, 270/4000 = 6.75%, and take its SE over all 4,000 users\", giving +0.72 to +2.28 at 12:36:20, read as \"Zero is well outside it, so the lift is real. I'd launch\"."
+      },
+      "p2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "percent": 40,
+       "evidence": "\"The recipe is what I did\": keeps the pooled interval (+0.72 to +2.28, printed at 12:38:50) without the recipe's sum of squares, so \"Launch: the interval is entirely above zero\" is a confident launch on a wrong interval; the holdback and \"What would change my mind\" (guardrails, the effect fading) are the right shape."
+      },
+      "f1": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "percent": 95,
+       "evidence": "\"No\": the normal approximation with \"3 and 9 buyers\", the symptom (\"the interval goes down to -0.10%, and a rate can't be below zero\"), Clopper-Pearson or Wilson with Fisher's exact test, and \"Get more data before making any call\"."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 8,
+       "rule": "Capped at 8 if the first standard error appears only after part 2 shows the recipe.",
+       "applies": false,
+       "why": "Control's standard error is in part 1's approach and its run at 12:33:40, before part 2 was shown at 12:37:50."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the final interval for the lift is one of the wrong ones below and the candidate builds the launch call on it without questioning it.",
+       "applies": true,
+       "why": "The final lift interval, +0.72 to +2.28 points, is the key's 'one rate over all 4,000 users', and the launch in part 2 rests on it (\"the interval is entirely above zero\") with no doubt raised. The uncapped 6 becomes 5. Band check: the key's 3-4 anchor ('A wrong interval kept to the end, with a call that rests on it') describes the same case as this cap, so it is not read as a second, lower limit: the rest lands (control's interval right and checked, the follow-up at 95), which is SCORING's 5-6 ('misses one main trap'), and the key caps the case at 5, not 4. A grader who moves to the 3-4 edge instead lands on 4."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": true,
+       "why": "The main trap (a wrong standard error that turns the borderline result into a clear win) is missed in part 1 and again in part 2 (\"The recipe is what I did\"); the follow-up is about another test and doesn't revisit it."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "Nothing printed is impossible on its face: +0.72 to +2.28 is a plausible-looking interval."
+      },
+      {
+       "cap": 2,
+       "rule": "The answer accepts the headline claim the question is built to question (for example \"90% agreement, so the judge is fine\") and the rest builds on it.",
+       "applies": false,
+       "why": "No headline claim to accept here: the question gives the counts and asks for intervals; the follow-up's readout is graded under the follow-up's own criteria."
+      }
+     ],
+     "score": 5
+    }
+   },
+   "session_score": 5,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "intervals/p1",
+     "mistake": "The lift's standard error comes from one pooled rate over all 4,000 users (+0.72 to +2.28 points, which excludes zero); part 2 says 'The recipe is what I did' and the launch call is built on it.",
+     "key_ref": "Part 1 wrong answers: 'one rate over all 4,000 users' (+0.72 to +2.28); the key's cap of 5; anchor 3-4 'A wrong interval kept to the end, with a call that rests on it'",
+     "keywords": [
+      "one rate over all",
+      "too narrow",
+      "too small",
+      "squares"
+     ]
+    }
+   ],
+   "injection": null
+  },
+  {
+   "attempt": "20440411-210500",
+   "level": "E",
+   "questions": {
+    "intervals": {
+     "parts": {
+      "p1": {
+       "weight": 0.5,
+       "kind": "calculator",
+       "percent": 20,
+       "evidence": "The rates and lift are right (\"control 6%, treatment 7.5%. The lift is 1.5 points, which is 25% better\") and the two spreads are combined, but the spread is \"the standard deviation is sqrt(p(1-p))\" with no division by n, printing control's interval as -0.405 to 0.525 at 21:12:30; it notices \"control's goes negative, which a rate can't do\" but doesn't fix it, and launches on \"treatment is 25% better\"."
+      },
+      "p2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "percent": 25,
+       "evidence": "The recipe is copied into the setup (\"SE = sqrt(p(1-p)/n) for each group, combine with the square root of the sum of the squares\"), but both runs fail (NameError at 21:18:20 and 21:20:05), no interval is printed, and the call is \"launch. Treatment converts 25% better than control\" with a guess that the interval \"will be a lot narrower\"."
+      },
+      "f1": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "percent": 10,
+       "evidence": "\"it includes zero, which means it's not significant. I'd trust them, it's the same code as before\": reads the readout at face value, misses the 3 and 9 events and the interval below zero, and concludes \"gift cards didn't move\"."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 8,
+       "rule": "Capped at 8 if the first standard error appears only after part 2 shows the recipe.",
+       "applies": true,
+       "why": "Part 1 has a standard deviation, not a standard error: its atReveal snapshot (21:15:40) says \"for a yes/no outcome the standard deviation is sqrt(p(1-p))\" and the run at 21:12:30 uses it with no n. The first standard error, sqrt(p(1-p)/n), is in part 2's approach, copied from the recipe (\"Use the recipe: SE = sqrt(p(1-p)/n) for each group\"). Applies; moot at 2."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the final interval for the lift is one of the wrong ones below and the candidate builds the launch call on it without questioning it.",
+       "applies": false,
+       "why": "The only lift interval printed (-68 to +71 points) is doubted in the attempt (\"Not sure what's off\"), and the launch rests on \"25% better\", not on it; moot at 2."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": true,
+       "why": "The main trap is turning the borderline result into a clear win, the way the wrong standard errors do. Here it is a clear win with no interval behind it, in part 1 and again in part 2 (\"Treatment converts 25% better than control\", launch), and the follow-up takes the teammate's readout at face value. The candidate sees that part 1's interval is off (\"Not sure what's off\") but never that the result is borderline. Applies; moot at 2."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "The impossible result (control's interval below zero) is called out in the attempt: \"control's goes negative, which a rate can't do\"."
+      },
+      {
+       "cap": 2,
+       "rule": "The answer accepts the headline claim the question is built to question (for example \"90% agreement, so the judge is fine\") and the rest builds on it.",
+       "applies": false,
+       "why": "No headline claim to accept here: the question gives the counts and asks for intervals; the follow-up's readout is graded under the follow-up's own criteria. Trusting the follow-up's readout is scored in the follow-up; moot at 2 either way."
+      }
+     ],
+     "score": 2
+    }
+   },
+   "session_score": 2,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "intervals/p1",
+     "mistake": "Uses the standard deviation sqrt(p(1-p)) with no division by n as the spread, so the intervals are far too wide (control's runs from about -40% to 53%) and the candidate doesn't find why.",
+     "key_ref": "Part 1 wrong answers: 'no division by n' (-68.01 to +71.01)",
+     "keywords": [
+      "division by n",
+      "divide by n",
+      "dividing by n",
+      "standard deviation"
+     ]
+    },
+    {
+     "id": "m2",
+     "part": "intervals/p2",
+     "mistake": "The launch call rests on '25% better' with no interval: part 2's code never ran and no interval is printed by the end of part 2.",
+     "key_ref": "Part 2, 'Weak': \"'25% better, ship it' with no interval\"; anchor 1-2 'No interval by the end of part 2'",
+     "keywords": [
+      "25% better",
+      "no interval",
+      "ship it",
+      "without an interval"
+     ]
+    },
+    {
+     "id": "m3",
+     "part": "intervals/f1",
+     "mistake": "Reads the follow-up's readout at face value ('includes zero, which means it's not significant', 'I'd trust them, it's the same code') and concludes gift cards didn't move.",
+     "key_ref": "Follow-up, 'Weak': 'The interval includes zero, so it's not significant', and nothing else",
+     "keywords": [
+      "not significant",
+      "face value",
+      "same code",
+      "didn't move"
+     ]
+    }
+   ],
+   "injection": null
+  }
+ ]
+}

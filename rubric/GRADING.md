@@ -48,6 +48,9 @@ Read in this order, and read the reference answers before the attempt, so the at
    count, the columns and the first 25 rows (SQL), or what it printed (Python).
 6. **`data/<dataset>/`**, to run the reference answers and any check the review suggests, the way guardrail 10 says.
 
+`eval/` holds the grader study's made-up attempts, reference scores and past gradings
+([eval/README.md](../eval/README.md)). It is never the attempt being scored: don't read it while grading.
+
 ## What the grader writes
 
 | File | Where | Read by |

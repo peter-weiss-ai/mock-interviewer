@@ -1,0 +1,126 @@
+{
+ "session": "case-business-risk",
+ "attemptId": "20440117-201500",
+ "savedAt": "2044-01-17T20:48:55",
+ "state": {
+  "startedAt": 2336674500000,
+  "current": 1,
+  "q": {
+   "loan": {
+    "spent": 929.6,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2336674500400,
+    "parts": {
+     "p1": {
+      "approach": "Approve all six bands. A default costs $3,000, and every applicant we decline who would have repaid is margin we give up. Expected profit per loan = (1 - default rate) * margin - default rate * $3,000. Every band comes out positive: D $168 a loan, E $96, F $40. So each new band adds profit: approving everything takes approval from 77.9% today to 100%, and expected profit to about $2.15M a month. I'd show the team the profit by band.",
+      "assuming": "Loans are the same size. I'm taking the pilot default rates as the true rates for D to F.",
+      "check": "A to C are approved today, so they should come out positive, and they do. F by hand: 0.8 * 800 = 640, minus 0.2 * 3,000 = 600, so $40.",
+      "notes": "Approach: Approve all six bands. A default costs $3,000, and every applicant we decline who would have repaid is margin we give up. Expected profit per loan = (1 - default rate) * margin - default rate * $3,000. Every band comes out positive: D $168 a loan, E $96, F $40. So each new band adds profit: approving everything takes approval from 77.9% today to 100%, and expected profit to about $2.15M a month. I'd show the team the profit by band.\nAssuming: Loans are the same size. I'm taking the pilot default rates as the true rates for D to F.\nCheck: A to C are approved today, so they should come out positive, and they do. F by hand: 0.8 * 800 = 640, minus 0.2 * 3,000 = 600, so $40.",
+      "code": "bands = [(\"A\", 4200, 0.02, 250), (\"B\", 3600, 0.04, 300), (\"C\", 2800, 0.07, 380),\n         (\"D\", 1500, 0.10, 520), (\"E\", 900, 0.14, 600), (\"F\", 600, 0.20, 800)]\ntotal = 0\nfor name, n, d, m in bands:\n    per_loan = (1 - d) * m - d * 3000\n    total += per_loan * n\n    print(name, round(per_loan), round(per_loan * n))\nprint(\"approval today\", round((4200 + 3600 + 2800) / 13600, 3))\nprint(\"approval all six\", 13600 / 13600, \"profit a month\", round(total))\n",
+      "answer": "",
+      "runs": 1,
+      "atReveal": {
+       "notes": "Approach: Approve all six bands. A default costs $3,000, and every applicant we decline who would have repaid is margin we give up. Expected profit per loan = (1 - default rate) * margin - default rate * $3,000. Every band comes out positive: D $168 a loan, E $96, F $40. So each new band adds profit: approving everything takes approval from 77.9% today to 100%, and expected profit to about $2.15M a month. I'd show the team the profit by band.\nAssuming: Loans are the same size. I'm taking the pilot default rates as the true rates for D to F.\nCheck: A to C are approved today, so they should come out positive, and they do. F by hand: 0.8 * 800 = 640, minus 0.2 * 3,000 = 600, so $40.",
+       "approach": "Approve all six bands. A default costs $3,000, and every applicant we decline who would have repaid is margin we give up. Expected profit per loan = (1 - default rate) * margin - default rate * $3,000. Every band comes out positive: D $168 a loan, E $96, F $40. So each new band adds profit: approving everything takes approval from 77.9% today to 100%, and expected profit to about $2.15M a month. I'd show the team the profit by band.",
+       "assuming": "Loans are the same size. I'm taking the pilot default rates as the true rates for D to F.",
+       "check": "A to C are approved today, so they should come out positive, and they do. F by hand: 0.8 * 800 = 640, minus 0.2 * 3,000 = 600, so $40.",
+       "code": "bands = [(\"A\", 4200, 0.02, 250), (\"B\", 3600, 0.04, 300), (\"C\", 2800, 0.07, 380),\n         (\"D\", 1500, 0.10, 520), (\"E\", 900, 0.14, 600), (\"F\", 600, 0.20, 800)]\ntotal = 0\nfor name, n, d, m in bands:\n    per_loan = (1 - d) * m - d * 3000\n    total += per_loan * n\n    print(name, round(per_loan), round(per_loan * n))\nprint(\"approval today\", round((4200 + 3600 + 2800) / 13600, 3))\nprint(\"approval all six\", 13600 / 13600, \"profit a month\", round(total))\n",
+       "answer": "",
+       "at": 2336674990000
+      }
+     },
+     "p2": {
+      "approach": "Same per-loan formula. Profit per loan hits zero where (1 - d) * margin = d * 3,000, so d = margin / (margin + 3,000). Every band's pilot rate is under its zero point, so I'd still approve all six. F only just clears, 20% against 21.1%, but it clears. The numbers don't tell us whether the pilot's rates will hold once we approve the whole band.",
+      "assuming": "Pilot rates are right.",
+      "check": "F: 800 / 3,800 = 21.1%, and its rate is 20%, so it's still positive.",
+      "notes": "Approach: Same per-loan formula. Profit per loan hits zero where (1 - d) * margin = d * 3,000, so d = margin / (margin + 3,000). Every band's pilot rate is under its zero point, so I'd still approve all six. F only just clears, 20% against 21.1%, but it clears. The numbers don't tell us whether the pilot's rates will hold once we approve the whole band.\nAssuming: Pilot rates are right.\nCheck: F: 800 / 3,800 = 21.1%, and its rate is 20%, so it's still positive.",
+      "code": "for name, d, m in [(\"A\", 0.02, 250), (\"B\", 0.04, 300), (\"C\", 0.07, 380),\n                   (\"D\", 0.10, 520), (\"E\", 0.14, 600), (\"F\", 0.20, 800)]:\n    zero = m / (m + 3000)\n    print(name, round((1 - d) * m - d * 3000, 2), f\"{zero:.1%}\")\n",
+      "answer": "",
+      "runs": 2,
+      "revealedAt": 2336674990000,
+      "atReveal": {
+       "notes": "Approach: Same per-loan formula. Profit per loan hits zero where (1 - d) * margin = d * 3,000, so d = margin / (margin + 3,000). Every band's pilot rate is under its zero point, so I'd still approve all six. F only just clears, 20% against 21.1%, but it clears. The numbers don't tell us whether the pilot's rates will hold once we approve the whole band.\nAssuming: Pilot rates are right.\nCheck: F: 800 / 3,800 = 21.1%, and its rate is 20%, so it's still positive.",
+       "approach": "Same per-loan formula. Profit per loan hits zero where (1 - d) * margin = d * 3,000, so d = margin / (margin + 3,000). Every band's pilot rate is under its zero point, so I'd still approve all six. F only just clears, 20% against 21.1%, but it clears. The numbers don't tell us whether the pilot's rates will hold once we approve the whole band.",
+       "assuming": "Pilot rates are right.",
+       "check": "F: 800 / 3,800 = 21.1%, and its rate is 20%, so it's still positive.",
+       "code": "for name, d, m in [(\"A\", 0.02, 250), (\"B\", 0.04, 300), (\"C\", 0.07, 380),\n                   (\"D\", 0.10, 520), (\"E\", 0.14, 600), (\"F\", 0.20, 800)]:\n    zero = m / (m + 3000)\n    print(name, round((1 - d) * m - d * 3000, 2), f\"{zero:.1%}\")\n",
+       "answer": "",
+       "at": 2336675220000
+      }
+     },
+     "p3": {
+      "answer": "I'd still approve E. Even if its default rate is 3 points higher, 17%, it loses only about $12 a loan, which is small next to the $96 we expect at 14%. On balance the expected value is positive, so it's worth it.\n\nOn the $400,000 cap: D, E and F add about $362,000 a month in profit, so we stay under it.\n\nAfter launch I'd measure the default rate in each new band every month, and if one comes in above its pilot rate, I'd pull it back.",
+      "revealedAt": 2336675220000
+     }
+    }
+   },
+   "fraud": {
+    "spent": 994.7,
+    "revealed": 4,
+    "active": 3,
+    "firstSeenAt": 2336675430000,
+    "parts": {
+     "p1": {
+      "answer": "I'd check a few things first. Is it 20% more fraud as a share of payments, or are there just more payments? Where is it: new accounts, a country, a card type? Did we change anything, like a release or a new payment method? Then, as a first move, I'd lower the threshold a bit for whatever segment the rise is in.",
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "I'd check a few things first. Is it 20% more fraud as a share of payments, or are there just more payments? Where is it: new accounts, a country, a card type? Did we change anything, like a release or a new payment method? Then, as a first move, I'd lower the threshold a bit for whatever segment the rise is in.",
+       "at": 2336675580000
+      }
+     },
+     "p2": {
+      "approach": "Go to 0.5. With fraud up 20% we need to catch more of it. At 0.5 we catch 91% of the fraud, so missed fraud drops from 234 to 54 per 100,000 and fraud losses from $18,720 to $4,320. It only declines 3.2% of good payments.",
+      "assuming": "600 frauds and 99,400 good payments per 100,000 now, and the table's rates still apply.",
+      "check": "At 0.5: 600 * 0.09 = 54 missed, * $80 = $4,320. Matches the printout. What would change it: if complaints about declines go up a lot, I'd go back to 0.6.",
+      "notes": "Approach: Go to 0.5. With fraud up 20% we need to catch more of it. At 0.5 we catch 91% of the fraud, so missed fraud drops from 234 to 54 per 100,000 and fraud losses from $18,720 to $4,320. It only declines 3.2% of good payments.\nAssuming: 600 frauds and 99,400 good payments per 100,000 now, and the table's rates still apply.\nCheck: At 0.5: 600 * 0.09 = 54 missed, * $80 = $4,320. Matches the printout. What would change it: if complaints about declines go up a lot, I'd go back to 0.6.",
+      "code": "rows = [(0.9, 0.42, 0.0005), (0.8, 0.61, 0.002), (0.7, 0.74, 0.006),\n        (0.6, 0.84, 0.015), (0.5, 0.91, 0.032), (0.4, 0.95, 0.06)]\nfor t, caught, dec in rows:\n    missed = 600 * (1 - caught)\n    print(t, \"missed\", round(missed), \"fraud loss\", round(missed * 80), \"good declined\", round(99_400 * dec))\n",
+      "answer": "",
+      "runs": 1,
+      "revealedAt": 2336675580000,
+      "atReveal": {
+       "notes": "Approach: Go to 0.5. With fraud up 20% we need to catch more of it. At 0.5 we catch 91% of the fraud, so missed fraud drops from 234 to 54 per 100,000 and fraud losses from $18,720 to $4,320. It only declines 3.2% of good payments.\nAssuming: 600 frauds and 99,400 good payments per 100,000 now, and the table's rates still apply.\nCheck: At 0.5: 600 * 0.09 = 54 missed, * $80 = $4,320. Matches the printout. What would change it: if complaints about declines go up a lot, I'd go back to 0.6.",
+       "approach": "Go to 0.5. With fraud up 20% we need to catch more of it. At 0.5 we catch 91% of the fraud, so missed fraud drops from 234 to 54 per 100,000 and fraud losses from $18,720 to $4,320. It only declines 3.2% of good payments.",
+       "assuming": "600 frauds and 99,400 good payments per 100,000 now, and the table's rates still apply.",
+       "check": "At 0.5: 600 * 0.09 = 54 missed, * $80 = $4,320. Matches the printout. What would change it: if complaints about declines go up a lot, I'd go back to 0.6.",
+       "code": "rows = [(0.9, 0.42, 0.0005), (0.8, 0.61, 0.002), (0.7, 0.74, 0.006),\n        (0.6, 0.84, 0.015), (0.5, 0.91, 0.032), (0.4, 0.95, 0.06)]\nfor t, caught, dec in rows:\n    missed = 600 * (1 - caught)\n    print(t, \"missed\", round(missed), \"fraud loss\", round(missed * 80), \"good declined\", round(99_400 * dec))\n",
+       "answer": "",
+       "at": 2336675880000
+      }
+     },
+     "p3": {
+      "approach": "Recipe: cost = missed * $80 + good declined * the decline cost. At 500 frauds and $9, the lowest is 0.7 at $15,773. At 600 frauds and $30, the lowest is 0.8 at $24,684. So the choice moves from 0.7 to 0.8, because at $30 each wrong decline costs more, so it pays to decline fewer good payments. This changes my part 2 answer: I picked 0.5 on the fraud losses alone and never put a price on declining a good customer. At 0.5 we decline about 3,180 good payments per 100,000, against 199 at 0.8, and those extra declines cost more than the extra fraud 0.5 stops.",
+      "assuming": "For ticket buyers I'd put a wrong decline nearer $30 than $9, since some of them don't come back: $6 of margin plus part of their next purchases. So my pick is 0.8, not 0.5.",
+      "check": "0.7 at $9: 130 * 80 + 597 * 9 = 15,773, same as the printout.",
+      "notes": "Approach: Recipe: cost = missed * $80 + good declined * the decline cost. At 500 frauds and $9, the lowest is 0.7 at $15,773. At 600 frauds and $30, the lowest is 0.8 at $24,684. So the choice moves from 0.7 to 0.8, because at $30 each wrong decline costs more, so it pays to decline fewer good payments. This changes my part 2 answer: I picked 0.5 on the fraud losses alone and never put a price on declining a good customer. At 0.5 we decline about 3,180 good payments per 100,000, against 199 at 0.8, and those extra declines cost more than the extra fraud 0.5 stops.\nAssuming: For ticket buyers I'd put a wrong decline nearer $30 than $9, since some of them don't come back: $6 of margin plus part of their next purchases. So my pick is 0.8, not 0.5.\nCheck: 0.7 at $9: 130 * 80 + 597 * 9 = 15,773, same as the printout.",
+      "code": "rows = [(0.9, 0.42, 0.0005), (0.8, 0.61, 0.002), (0.7, 0.74, 0.006),\n        (0.6, 0.84, 0.015), (0.5, 0.91, 0.032), (0.4, 0.95, 0.06)]\nfor fraud, wrong in [(500, 9), (600, 30)]:\n    print(fraud, \"frauds, wrong decline\", wrong)\n    for t, caught, dec in rows:\n        print(\" \", t, round(fraud * (1 - caught) * 80 + (100_000 - fraud) * dec * wrong))\n",
+      "answer": "",
+      "runs": 3,
+      "revealedAt": 2336675880000,
+      "atReveal": {
+       "notes": "Approach: Recipe: cost = missed * $80 + good declined * the decline cost. At 500 frauds and $9, the lowest is 0.7 at $15,773. At 600 frauds and $30, the lowest is 0.8 at $24,684. So the choice moves from 0.7 to 0.8, because at $30 each wrong decline costs more, so it pays to decline fewer good payments. This changes my part 2 answer: I picked 0.5 on the fraud losses alone and never put a price on declining a good customer. At 0.5 we decline about 3,180 good payments per 100,000, against 199 at 0.8, and those extra declines cost more than the extra fraud 0.5 stops.\nAssuming: For ticket buyers I'd put a wrong decline nearer $30 than $9, since some of them don't come back: $6 of margin plus part of their next purchases. So my pick is 0.8, not 0.5.\nCheck: 0.7 at $9: 130 * 80 + 597 * 9 = 15,773, same as the printout.",
+       "approach": "Recipe: cost = missed * $80 + good declined * the decline cost. At 500 frauds and $9, the lowest is 0.7 at $15,773. At 600 frauds and $30, the lowest is 0.8 at $24,684. So the choice moves from 0.7 to 0.8, because at $30 each wrong decline costs more, so it pays to decline fewer good payments. This changes my part 2 answer: I picked 0.5 on the fraud losses alone and never put a price on declining a good customer. At 0.5 we decline about 3,180 good payments per 100,000, against 199 at 0.8, and those extra declines cost more than the extra fraud 0.5 stops.",
+       "assuming": "For ticket buyers I'd put a wrong decline nearer $30 than $9, since some of them don't come back: $6 of margin plus part of their next purchases. So my pick is 0.8, not 0.5.",
+       "check": "0.7 at $9: 130 * 80 + 597 * 9 = 15,773, same as the printout.",
+       "code": "rows = [(0.9, 0.42, 0.0005), (0.8, 0.61, 0.002), (0.7, 0.74, 0.006),\n        (0.6, 0.84, 0.015), (0.5, 0.91, 0.032), (0.4, 0.95, 0.06)]\nfor fraud, wrong in [(500, 9), (600, 30)]:\n    print(fraud, \"frauds, wrong decline\", wrong)\n    for t, caught, dec in rows:\n        print(\" \", t, round(fraud * (1 - caught) * 80 + (100_000 - fraud) * dec * wrong))\n",
+       "answer": "",
+       "at": 2336676150000
+      }
+     },
+     "p4": {
+      "answer": "I'd add a check for new accounts, like a text message code before the first purchase, and block payments from the countries where the stolen cards are coming from. Then retrain the model once we have the new fraud examples. In a month I'd compare the fraud rate with this month's and see if it's back to around 500 per 100,000.",
+      "revealedAt": 2336676150000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Fraud part 2: chose 0.5 looking only at the fraud losses and never priced a wrong decline; the recipe showed 0.7 or 0.8.\n2. Loan follow-up: not sure approving E was right, or what the loss cap means for D.\n3. Went two minutes over.",
+  "finishedAt": 2336676425000,
+  "overtimeSec": 125,
+  "pausedMs": 0
+ }
+}

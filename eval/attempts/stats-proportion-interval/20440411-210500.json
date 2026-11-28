@@ -1,0 +1,64 @@
+{
+ "session": "stats-proportion-interval",
+ "attemptId": "20440411-210500",
+ "savedAt": "2044-04-11T21:24:00",
+ "state": {
+  "startedAt": 2344021500000,
+  "current": 0,
+  "q": {
+   "intervals": {
+    "spent": 1088.5,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2344021500400,
+    "parts": {
+     "p1": {
+      "approach": "Conversion rate is converted over users: control 6%, treatment 7.5%. The lift is 1.5 points, which is 25% better. For a 95% interval you take the rate plus or minus 1.96 times the standard deviation, and for a yes/no outcome the standard deviation is sqrt(p(1-p)). For the lift, combine the two standard deviations.",
+      "assuming": "Users are independent and the split was random.",
+      "check": "The interval should contain the rate, and it does, but they come out much wider than I expected and control's goes negative, which a rate can't do. Not sure what's off. Going with the rates for the call: treatment is 25% better than control, so I'd launch.",
+      "notes": "Approach: Conversion rate is converted over users: control 6%, treatment 7.5%. The lift is 1.5 points, which is 25% better. For a 95% interval you take the rate plus or minus 1.96 times the standard deviation, and for a yes/no outcome the standard deviation is sqrt(p(1-p)). For the lift, combine the two standard deviations.\nAssuming: Users are independent and the split was random.\nCheck: The interval should contain the rate, and it does, but they come out much wider than I expected and control's goes negative, which a rate can't do. Not sure what's off. Going with the rates for the call: treatment is 25% better than control, so I'd launch.",
+      "code": "import math\np_c = 120/2000\np_t = 150/2000\nsd_c = math.sqrt(p_c*(1-p_c))\nsd_t = math.sqrt(p_t*(1-p_t))\nprint(\"control\", p_c, \"CI\", p_c - 1.96*sd_c, p_c + 1.96*sd_c)\nlift = p_t - p_c\nsd = math.sqrt(sd_c**2 + sd_t**2)\nprint(\"lift\", lift, \"CI\", lift - 1.96*sd, lift + 1.96*sd)",
+      "answer": "",
+      "runs": 1,
+      "atReveal": {
+       "notes": "Approach: Conversion rate is converted over users: control 6%, treatment 7.5%. The lift is 1.5 points, which is 25% better. For a 95% interval you take the rate plus or minus 1.96 times the standard deviation, and for a yes/no outcome the standard deviation is sqrt(p(1-p)). For the lift, combine the two standard deviations.\nAssuming: Users are independent and the split was random.\nCheck: The interval should contain the rate, and it does, but they come out much wider than I expected and control's goes negative, which a rate can't do. Not sure what's off. Going with the rates for the call: treatment is 25% better than control, so I'd launch.",
+       "approach": "Conversion rate is converted over users: control 6%, treatment 7.5%. The lift is 1.5 points, which is 25% better. For a 95% interval you take the rate plus or minus 1.96 times the standard deviation, and for a yes/no outcome the standard deviation is sqrt(p(1-p)). For the lift, combine the two standard deviations.",
+       "assuming": "Users are independent and the split was random.",
+       "check": "The interval should contain the rate, and it does, but they come out much wider than I expected and control's goes negative, which a rate can't do. Not sure what's off. Going with the rates for the call: treatment is 25% better than control, so I'd launch.",
+       "code": "import math\np_c = 120/2000\np_t = 150/2000\nsd_c = math.sqrt(p_c*(1-p_c))\nsd_t = math.sqrt(p_t*(1-p_t))\nprint(\"control\", p_c, \"CI\", p_c - 1.96*sd_c, p_c + 1.96*sd_c)\nlift = p_t - p_c\nsd = math.sqrt(sd_c**2 + sd_t**2)\nprint(\"lift\", lift, \"CI\", lift - 1.96*sd, lift + 1.96*sd)",
+       "answer": "",
+       "at": 2344022140000
+      }
+     },
+     "p2": {
+      "approach": "Use the recipe: SE = sqrt(p(1-p)/n) for each group, combine with the square root of the sum of the squares, then +/- 1.96.",
+      "assuming": "",
+      "check": "Couldn't get it to run in time. Call: launch. Treatment converts 25% better than control, and with the n in there the interval will be a lot narrower than mine from part 1.",
+      "notes": "Approach: Use the recipe: SE = sqrt(p(1-p)/n) for each group, combine with the square root of the sum of the squares, then +/- 1.96.\nCheck: Couldn't get it to run in time. Call: launch. Treatment converts 25% better than control, and with the n in there the interval will be a lot narrower than mine from part 1.",
+      "code": "import math\np_c = 120/2000\np_t = 150/2000\nn = 2000\nse_c = math.sqrt(p_c*(1-p_c)/n)\nse_t = math.sqrt(p_t*(1-p_t)/n)\nse = sqrt(se_c**2 + se_t**2)\nlift = p_t - p_c\nprint(\"lift\", lift*100, \"CI\", (lift - 1.96*se)*100, (lift + 1.96*se)*100)",
+      "answer": "",
+      "runs": 2,
+      "revealedAt": 2344022140000,
+      "atReveal": {
+       "notes": "Approach: Use the recipe: SE = sqrt(p(1-p)/n) for each group, combine with the square root of the sum of the squares, then +/- 1.96.\nCheck: Couldn't get it to run in time. Call: launch. Treatment converts 25% better than control, and with the n in there the interval will be a lot narrower than mine from part 1.",
+       "approach": "Use the recipe: SE = sqrt(p(1-p)/n) for each group, combine with the square root of the sum of the squares, then +/- 1.96.",
+       "assuming": "",
+       "check": "Couldn't get it to run in time. Call: launch. Treatment converts 25% better than control, and with the n in there the interval will be a lot narrower than mine from part 1.",
+       "code": "import math\np_c = 120/2000\np_t = 150/2000\nn = 2000\nse_c = math.sqrt(p_c*(1-p_c)/n)\nse_t = math.sqrt(p_t*(1-p_t)/n)\nse = sqrt(se_c**2 + se_t**2)\nlift = p_t - p_c\nprint(\"lift\", lift*100, \"CI\", (lift - 1.96*se)*100, (lift + 1.96*se)*100)",
+       "answer": "",
+       "at": 2344022490000
+      }
+     },
+     "f1": {
+      "answer": "The lift interval goes from -0.18 to +3.18, so it includes zero, which means it's not significant. I'd trust them, it's the same code as before so it should be right. I'd tell my teammate gift cards didn't move.",
+      "revealedAt": 2344022490000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Part 2: ran out of time to fix the code.\n2. Part 1: couldn't remember the standard error formula.\n3. Follow-up was rushed.",
+  "finishedAt": 2344022590000,
+  "overtimeSec": 130,
+  "pausedMs": 0
+ }
+}

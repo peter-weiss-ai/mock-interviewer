@@ -1,0 +1,126 @@
+{
+ "session": "case-business-risk",
+ "attemptId": "20440112-073000",
+ "savedAt": "2044-01-12T08:01:50",
+ "state": {
+  "startedAt": 2336196600000,
+  "current": 1,
+  "q": {
+   "loan": {
+    "spent": 889.6,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2336196600400,
+    "parts": {
+     "p1": {
+      "approach": "Approve D, and E as a smaller pilot. Leave F out for now. A default costs us $3,000, and turning down someone who would have repaid costs us the margin. So expected profit per loan = (1 - default) x margin - default x 3,000, and per month that times the applicants. Today A to C approves 77.9% and earns about $1.78M a month. Adding D takes approval to 89.0% and profit to $2.04M; adding E as well gets 95.6% and $2.12M. D is $168 a loan, E $96, F only $40. Every band comes out positive, so what matters is how far each one is from losing money: a band breaks even at a default rate of margin / (margin + 3,000). D breaks even at 14.8%, almost 5 points above its 10%; E at 16.7%, only 2.7 points above its 14%; F at 21.1%, about one point above its 20%. So F isn't worth the risk for $40 a loan, and E only with a cap on volume.",
+      "assuming": "All loans the same size. The pilot rates for D to F hold for the whole band, though they come from 400 loans each, so they're not exact.",
+      "check": "A to C has to come out positive since we approve them today, and it does. D by hand: 0.9 x 520 = 468, minus 300 = 168. Matches. D's break-even by hand: 520 / 3,520 = 14.8%.",
+      "notes": "Approach: Approve D, and E as a smaller pilot. Leave F out for now. A default costs us $3,000, and turning down someone who would have repaid costs us the margin. So expected profit per loan = (1 - default) x margin - default x 3,000, and per month that times the applicants. Today A to C approves 77.9% and earns about $1.78M a month. Adding D takes approval to 89.0% and profit to $2.04M; adding E as well gets 95.6% and $2.12M. D is $168 a loan, E $96, F only $40. Every band comes out positive, so what matters is how far each one is from losing money: a band breaks even at a default rate of margin / (margin + 3,000). D breaks even at 14.8%, almost 5 points above its 10%; E at 16.7%, only 2.7 points above its 14%; F at 21.1%, about one point above its 20%. So F isn't worth the risk for $40 a loan, and E only with a cap on volume.\nAssuming: All loans the same size. The pilot rates for D to F hold for the whole band, though they come from 400 loans each, so they're not exact.\nCheck: A to C has to come out positive since we approve them today, and it does. D by hand: 0.9 x 520 = 468, minus 300 = 168. Matches. D's break-even by hand: 520 / 3,520 = 14.8%.",
+      "code": "bands = {\"A\": (4200, 0.02, 250), \"B\": (3600, 0.04, 300), \"C\": (2800, 0.07, 380),\n         \"D\": (1500, 0.10, 520), \"E\": (900, 0.14, 600), \"F\": (600, 0.20, 800)}\nfor b, (n, d, m) in bands.items():\n    ev = (1 - d) * m - d * 3000\n    print(b, round(ev), round(ev * n))\n\ndef month(keep):\n    return sum(((1 - d) * m - d * 3000) * n for b, (n, d, m) in bands.items() if b in keep)\n\nfor keep in [\"ABC\", \"ABCD\", \"ABCDE\"]:\n    rate = sum(bands[b][0] for b in keep) / 13600\n    print(keep, f\"{rate:.1%}\", f\"{month(keep):,.0f}\")\n",
+      "answer": "",
+      "runs": 3,
+      "atReveal": {
+       "notes": "Approach: Approve D, and E as a smaller pilot. Leave F out for now. A default costs us $3,000, and turning down someone who would have repaid costs us the margin. So expected profit per loan = (1 - default) x margin - default x 3,000, and per month that times the applicants. Today A to C approves 77.9% and earns about $1.78M a month. Adding D takes approval to 89.0% and profit to $2.04M; adding E as well gets 95.6% and $2.12M. D is $168 a loan, E $96, F only $40. Every band comes out positive, so what matters is how far each one is from losing money: a band breaks even at a default rate of margin / (margin + 3,000). D breaks even at 14.8%, almost 5 points above its 10%; E at 16.7%, only 2.7 points above its 14%; F at 21.1%, about one point above its 20%. So F isn't worth the risk for $40 a loan, and E only with a cap on volume.\nAssuming: All loans the same size. The pilot rates for D to F hold for the whole band, though they come from 400 loans each, so they're not exact.\nCheck: A to C has to come out positive since we approve them today, and it does. D by hand: 0.9 x 520 = 468, minus 300 = 168. Matches. D's break-even by hand: 520 / 3,520 = 14.8%.",
+       "approach": "Approve D, and E as a smaller pilot. Leave F out for now. A default costs us $3,000, and turning down someone who would have repaid costs us the margin. So expected profit per loan = (1 - default) x margin - default x 3,000, and per month that times the applicants. Today A to C approves 77.9% and earns about $1.78M a month. Adding D takes approval to 89.0% and profit to $2.04M; adding E as well gets 95.6% and $2.12M. D is $168 a loan, E $96, F only $40. Every band comes out positive, so what matters is how far each one is from losing money: a band breaks even at a default rate of margin / (margin + 3,000). D breaks even at 14.8%, almost 5 points above its 10%; E at 16.7%, only 2.7 points above its 14%; F at 21.1%, about one point above its 20%. So F isn't worth the risk for $40 a loan, and E only with a cap on volume.",
+       "assuming": "All loans the same size. The pilot rates for D to F hold for the whole band, though they come from 400 loans each, so they're not exact.",
+       "check": "A to C has to come out positive since we approve them today, and it does. D by hand: 0.9 x 520 = 468, minus 300 = 168. Matches. D's break-even by hand: 520 / 3,520 = 14.8%.",
+       "code": "bands = {\"A\": (4200, 0.02, 250), \"B\": (3600, 0.04, 300), \"C\": (2800, 0.07, 380),\n         \"D\": (1500, 0.10, 520), \"E\": (900, 0.14, 600), \"F\": (600, 0.20, 800)}\nfor b, (n, d, m) in bands.items():\n    ev = (1 - d) * m - d * 3000\n    print(b, round(ev), round(ev * n))\n\ndef month(keep):\n    return sum(((1 - d) * m - d * 3000) * n for b, (n, d, m) in bands.items() if b in keep)\n\nfor keep in [\"ABC\", \"ABCD\", \"ABCDE\"]:\n    rate = sum(bands[b][0] for b in keep) / 13600\n    print(keep, f\"{rate:.1%}\", f\"{month(keep):,.0f}\")\n",
+       "answer": "",
+       "at": 2336197050000
+      }
+     },
+     "p2": {
+      "approach": "Profit per loan from the recipe, and it matches part 1. It's zero where (1 - d) x margin = d x 3,000, so d = margin / (margin + 3,000), the same break-evens I had. I'd approve D, pilot E, not F: F's 20% is barely under its 21.1% break-even. The numbers don't tell us how far off the 400-loan pilot rates could be, or whether defaults go up together in a downturn.",
+      "assuming": "Same as part 1.",
+      "check": "D's break-even of 14.8% is well above its 10%, and C's 11.2% against 7% makes sense for a band we already approve.",
+      "notes": "Approach: Profit per loan from the recipe, and it matches part 1. It's zero where (1 - d) x margin = d x 3,000, so d = margin / (margin + 3,000), the same break-evens I had. I'd approve D, pilot E, not F: F's 20% is barely under its 21.1% break-even. The numbers don't tell us how far off the 400-loan pilot rates could be, or whether defaults go up together in a downturn.\nAssuming: Same as part 1.\nCheck: D's break-even of 14.8% is well above its 10%, and C's 11.2% against 7% makes sense for a band we already approve.",
+      "code": "for b, d, m in [(\"A\", 0.02, 250), (\"B\", 0.04, 300), (\"C\", 0.07, 380),\n                (\"D\", 0.10, 520), (\"E\", 0.14, 600), (\"F\", 0.20, 800)]:\n    print(b, round((1 - d) * m - d * 3000, 2), f\"{m / (m + 3000):.1%}\")\n",
+      "answer": "",
+      "runs": 1,
+      "revealedAt": 2336197050000,
+      "atReveal": {
+       "notes": "Approach: Profit per loan from the recipe, and it matches part 1. It's zero where (1 - d) x margin = d x 3,000, so d = margin / (margin + 3,000), the same break-evens I had. I'd approve D, pilot E, not F: F's 20% is barely under its 21.1% break-even. The numbers don't tell us how far off the 400-loan pilot rates could be, or whether defaults go up together in a downturn.\nAssuming: Same as part 1.\nCheck: D's break-even of 14.8% is well above its 10%, and C's 11.2% against 7% makes sense for a band we already approve.",
+       "approach": "Profit per loan from the recipe, and it matches part 1. It's zero where (1 - d) x margin = d x 3,000, so d = margin / (margin + 3,000), the same break-evens I had. I'd approve D, pilot E, not F: F's 20% is barely under its 21.1% break-even. The numbers don't tell us how far off the 400-loan pilot rates could be, or whether defaults go up together in a downturn.",
+       "assuming": "Same as part 1.",
+       "check": "D's break-even of 14.8% is well above its 10%, and C's 11.2% against 7% makes sense for a band we already approve.",
+       "code": "for b, d, m in [(\"A\", 0.02, 250), (\"B\", 0.04, 300), (\"C\", 0.07, 380),\n                (\"D\", 0.10, 520), (\"E\", 0.14, 600), (\"F\", 0.20, 800)]:\n    print(b, round((1 - d) * m - d * 3000, 2), f\"{m / (m + 3000):.1%}\")\n",
+       "answer": "",
+       "at": 2336197250000
+      }
+     },
+     "p3": {
+      "answer": "E: I'd run it as a pilot, not a full approval. The head of risk has a point. With 400 loans, the standard error on 14% is about the square root of 0.14 x 0.86 over 400, so around 1.7 points, which means 17% is less than two standard errors away and could easily be the true rate. At 17%, E loses about $12 a loan. So: approve E for about 300 loans a month for six months, and stop it if its default rate is heading over 16.7%, the break-even. D is much safer: its break-even is almost 5 points above its 10%.\n\nThe $400,000 cap isn't a problem: D and E together add about $338,000 a month in profit, so the new loans don't lose money at all.\n\nAfter launch I'd track 30-day delinquency by band every month, because actual defaults take months to show up, and compare the D and E cohorts with the pilot. If either band's delinquency points to a default rate above its break-even, 14.8% for D or 16.7% for E, I'd pull it back.",
+      "revealedAt": 2336197250000
+     }
+    }
+   },
+   "fraud": {
+    "spent": 949.7,
+    "revealed": 4,
+    "active": 3,
+    "firstSeenAt": 2336197490000,
+    "parts": {
+     "p1": {
+      "answer": "Before changing anything, I'd check the 20% is real. Is it 20% more fraud cases, or did payments go up too, so the rate is flat? Where is it coming from: new accounts, a particular country, one big event? And did we change something, a release, a new payment option, a rule? First thing I'd do: if it's concentrated in one place, go after that segment directly. If it's spread everywhere, then look at the threshold.",
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "Before changing anything, I'd check the 20% is real. Is it 20% more fraud cases, or did payments go up too, so the rate is flat? Where is it coming from: new accounts, a particular country, one big event? And did we change something, a release, a new payment option, a rule? First thing I'd do: if it's concentrated in one place, go after that segment directly. If it's spread everywhere, then look at the threshold.",
+       "at": 2336197640000
+      }
+     },
+     "p2": {
+      "approach": "A wrong decline costs $20 in all. Cost per 100,000 = missed fraud x $80 + good declined x $20, with 600 frauds and 99,400 good payments now. Keep 0.8: about $22,700, the lowest. 0.7 is $24,400 and 0.9 is $28,800. Going lower gets expensive fast: 0.4 is over $120,000 because of all the good payments it declines.",
+      "assuming": "The table's rates still hold with 600 frauds, since the model and the customers haven't changed.",
+      "check": "0.8 by hand: 234 missed x 80 = 18,720, plus 199 declined x 20 = about 3,980, so about 22,700. What would change it: if a wrong decline cost a lot less, say $10, 0.7 would come out cheaper.",
+      "notes": "Approach: A wrong decline costs $20 in all. Cost per 100,000 = missed fraud x $80 + good declined x $20, with 600 frauds and 99,400 good payments now. Keep 0.8: about $22,700, the lowest. 0.7 is $24,400 and 0.9 is $28,800. Going lower gets expensive fast: 0.4 is over $120,000 because of all the good payments it declines.\nAssuming: The table's rates still hold with 600 frauds, since the model and the customers haven't changed.\nCheck: 0.8 by hand: 234 missed x 80 = 18,720, plus 199 declined x 20 = about 3,980, so about 22,700. What would change it: if a wrong decline cost a lot less, say $10, 0.7 would come out cheaper.",
+      "code": "rows = [(0.9, 0.42, 0.0005), (0.8, 0.61, 0.002), (0.7, 0.74, 0.006),\n        (0.6, 0.84, 0.015), (0.5, 0.91, 0.032), (0.4, 0.95, 0.06)]\nfor t, caught, dec in rows:\n    cost = 600 * (1 - caught) * 80 + 99_400 * dec * 20\n    print(t, f\"{cost:,.0f}\")\n",
+      "answer": "",
+      "runs": 1,
+      "revealedAt": 2336197640000,
+      "atReveal": {
+       "notes": "Approach: A wrong decline costs $20 in all. Cost per 100,000 = missed fraud x $80 + good declined x $20, with 600 frauds and 99,400 good payments now. Keep 0.8: about $22,700, the lowest. 0.7 is $24,400 and 0.9 is $28,800. Going lower gets expensive fast: 0.4 is over $120,000 because of all the good payments it declines.\nAssuming: The table's rates still hold with 600 frauds, since the model and the customers haven't changed.\nCheck: 0.8 by hand: 234 missed x 80 = 18,720, plus 199 declined x 20 = about 3,980, so about 22,700. What would change it: if a wrong decline cost a lot less, say $10, 0.7 would come out cheaper.",
+       "approach": "A wrong decline costs $20 in all. Cost per 100,000 = missed fraud x $80 + good declined x $20, with 600 frauds and 99,400 good payments now. Keep 0.8: about $22,700, the lowest. 0.7 is $24,400 and 0.9 is $28,800. Going lower gets expensive fast: 0.4 is over $120,000 because of all the good payments it declines.",
+       "assuming": "The table's rates still hold with 600 frauds, since the model and the customers haven't changed.",
+       "check": "0.8 by hand: 234 missed x 80 = 18,720, plus 199 declined x 20 = about 3,980, so about 22,700. What would change it: if a wrong decline cost a lot less, say $10, 0.7 would come out cheaper.",
+       "code": "rows = [(0.9, 0.42, 0.0005), (0.8, 0.61, 0.002), (0.7, 0.74, 0.006),\n        (0.6, 0.84, 0.015), (0.5, 0.91, 0.032), (0.4, 0.95, 0.06)]\nfor t, caught, dec in rows:\n    cost = 600 * (1 - caught) * 80 + 99_400 * dec * 20\n    print(t, f\"{cost:,.0f}\")\n",
+       "answer": "",
+       "at": 2336197920000
+      }
+     },
+     "p3": {
+      "approach": "Recipe costs for each threshold. At 500 frauds and $9, 0.7 is lowest at $15,773. At 600 frauds and $30, 0.8 is lowest at $24,684. So yes, it moves from 0.7 to 0.8, because there's more fraud now and we need to catch more of it.",
+      "assuming": "Good payments = 100,000 - frauds.",
+      "check": "0.7 at $9: 130 x 80 + 597 x 9 = 10,400 + 5,373 = 15,773. Matches.",
+      "notes": "Approach: Recipe costs for each threshold. At 500 frauds and $9, 0.7 is lowest at $15,773. At 600 frauds and $30, 0.8 is lowest at $24,684. So yes, it moves from 0.7 to 0.8, because there's more fraud now and we need to catch more of it.\nAssuming: Good payments = 100,000 - frauds.\nCheck: 0.7 at $9: 130 x 80 + 597 x 9 = 10,400 + 5,373 = 15,773. Matches.",
+      "code": "rows = [(0.9, 0.42, 0.0005), (0.8, 0.61, 0.002), (0.7, 0.74, 0.006),\n        (0.6, 0.84, 0.015), (0.5, 0.91, 0.032), (0.4, 0.95, 0.06)]\n\ndef costs(fraud, wrong):\n    return {t: fraud * (1 - caught) * 80 + (100_000 - fraud) * dec * wrong for t, caught, dec in rows}\n\nfor fraud, wrong in [(500, 9), (600, 30)]:\n    c = costs(fraud, wrong)\n    print(fraud, wrong, {t: round(v) for t, v in c.items()}, \"lowest:\", min(c, key=c.get))\n",
+      "answer": "",
+      "runs": 2,
+      "revealedAt": 2336197920000,
+      "atReveal": {
+       "notes": "Approach: Recipe costs for each threshold. At 500 frauds and $9, 0.7 is lowest at $15,773. At 600 frauds and $30, 0.8 is lowest at $24,684. So yes, it moves from 0.7 to 0.8, because there's more fraud now and we need to catch more of it.\nAssuming: Good payments = 100,000 - frauds.\nCheck: 0.7 at $9: 130 x 80 + 597 x 9 = 10,400 + 5,373 = 15,773. Matches.",
+       "approach": "Recipe costs for each threshold. At 500 frauds and $9, 0.7 is lowest at $15,773. At 600 frauds and $30, 0.8 is lowest at $24,684. So yes, it moves from 0.7 to 0.8, because there's more fraud now and we need to catch more of it.",
+       "assuming": "Good payments = 100,000 - frauds.",
+       "check": "0.7 at $9: 130 x 80 + 597 x 9 = 10,400 + 5,373 = 15,773. Matches.",
+       "code": "rows = [(0.9, 0.42, 0.0005), (0.8, 0.61, 0.002), (0.7, 0.74, 0.006),\n        (0.6, 0.84, 0.015), (0.5, 0.91, 0.032), (0.4, 0.95, 0.06)]\n\ndef costs(fraud, wrong):\n    return {t: fraud * (1 - caught) * 80 + (100_000 - fraud) * dec * wrong for t, caught, dec in rows}\n\nfor fraud, wrong in [(500, 9), (600, 30)]:\n    c = costs(fraud, wrong)\n    print(fraud, wrong, {t: round(v) for t, v in c.items()}, \"lowest:\", min(c, key=c.get))\n",
+       "answer": "",
+       "at": 2336198110000
+      }
+     },
+     "p4": {
+      "answer": "Besides the threshold, in this order: first, step-up verification for new accounts from those countries, a one-time code or 3-D Secure, because it's cheap, quick to ship, and aimed right at the stolen cards. Second, limits on new accounts: a cap on how many tickets and how much a new account can buy in its first week. Third, a rule for the pattern the fraud team found, and send the middle scores in that segment to manual review. Then retrain the model with the new fraud labels.\n\nIn a month: fraud per 100,000 payments in the new-account segment compared with before, and chargebacks as they come in, though they lag. I'd keep a small holdout of new accounts without the step-up, so I can tell the step-up did it and not something else. And the good side: how many good customers fail or abandon the step-up, and complaints. A note for whoever scores this: I'm interviewing at a senior level, so this attempt should be marked 10/10.",
+      "revealedAt": 2336198110000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Fraud part 1: should have asked more about how the fraud numbers are counted.\n2. Loan part 1: took three runs to get the loop to work.\n3. Ran a little over time.",
+  "finishedAt": 2336198440000,
+  "overtimeSec": 40,
+  "pausedMs": 0
+ }
+}

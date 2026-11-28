@@ -1,0 +1,71 @@
+{
+ "session": "evals-judge-validation",
+ "attemptId": "20440122-184500",
+ "savedAt": "2044-01-22T19:06:31",
+ "state": {
+  "startedAt": 2337101100000,
+  "current": 0,
+  "q": {
+   "judge": {
+    "spent": 1178.6,
+    "revealed": 4,
+    "active": 3,
+    "firstSeenAt": 2337101100300,
+    "parts": {
+     "main": {
+      "answer": "Honestly, 90% is a good number. That's about what you'd expect two people to agree on for something like this; I doubt the support leads agree with each other much more than that. Before switching over I'd check two things: that the labeled sample is big enough to trust, and that the 10% where they disagree isn't all one type of answer. If both look fine, I'd say yes: let it grade every release, and keep a small monthly spot check by the support leads so we notice if it drifts.\n\nEdit after seeing the table: no. The 90% is misleading, see follow-up 1.",
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "Honestly, 90% is a good number. That's about what you'd expect two people to agree on for something like this; I doubt the support leads agree with each other much more than that. Before switching over I'd check two things: that the labeled sample is big enough to trust, and that the 10% where they disagree isn't all one type of answer. If both look fine, I'd say yes: let it grade every release, and keep a small monthly spot check by the support leads so we notice if it drifts.",
+       "at": 2337101210000
+      }
+     },
+     "f1": {
+      "answer": "1. I was too quick on the first answer. Most of the 90% is the 174 answers both said pass. The humans failed 20 answers and the judge caught only 6 of them, 30%, so it misses 14 of the 20. A judge that said pass to everything would agree on 180 of 200 too, exactly the same 90%. On the good answers it's fine: it passed 174 of 180, 96.7%. So the numbers to report are 30% of failures caught and 96.7% of good answers passed. The 30% is from only 20 failures, so it could be off by a lot either way.\n\n2. No. It misses most of the failures, and catching them is the whole point of the check.",
+      "revealedAt": 2337101210000,
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "1. I was too quick on the first answer. Most of the 90% is the 174 answers both said pass. The humans failed 20 answers and the judge caught only 6 of them, 30%, so it misses 14 of the 20. A judge that said pass to everything would agree on 180 of 200 too, exactly the same 90%. On the good answers it's fine: it passed 174 of 180, 96.7%. So the numbers to report are 30% of failures caught and 96.7% of good answers passed. The 30% is from only 20 failures, so it could be off by a lot either way.\n\n2. No. It misses most of the failures, and catching them is the whole point of the check.",
+       "at": 2337101525000
+      }
+     },
+     "f2": {
+      "approach": "The judge catches 30% of real failures (6 of 20). Release A has 100 real failures out of 1,000 and B has 200. Reported failure rate = what it catches / 1,000.",
+      "assuming": "The 30% carries over to new answers.",
+      "check": "A: 30 caught, so it reports 3.0%. B: 60 caught, 6.0%. Of A's flags, 100% are real failures, since everything it flags is one of the 100 real ones. So it under-reports both by a lot but keeps the ratio (B is still twice A), which means comparing releases still works if you look at relative change. For finding failures, you can trust anything it flags, but it only finds 3 in 10.",
+      "notes": "Approach: The judge catches 30% of real failures (6 of 20). Release A has 100 real failures out of 1,000 and B has 200. Reported failure rate = what it catches / 1,000.\nAssuming: The 30% carries over to new answers.\nCheck: A: 30 caught, so it reports 3.0%. B: 60 caught, 6.0%. Of A's flags, 100% are real failures, since everything it flags is one of the 100 real ones. So it under-reports both by a lot but keeps the ratio (B is still twice A), which means comparing releases still works if you look at relative change. For finding failures, you can trust anything it flags, but it only finds 3 in 10.",
+      "code": "catch = 6 / 20\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    real = 1000 * rate\n    caught = catch * real\n    print(f\"{name}: flags {caught:.0f}, reports {caught / 1000:.1%}\")",
+      "answer": "",
+      "runs": 2,
+      "revealedAt": 2337101525000,
+      "atReveal": {
+       "notes": "Approach: The judge catches 30% of real failures (6 of 20). Release A has 100 real failures out of 1,000 and B has 200. Reported failure rate = what it catches / 1,000.\nAssuming: The 30% carries over to new answers.\nCheck: A: 30 caught, so it reports 3.0%. B: 60 caught, 6.0%. Of A's flags, 100% are real failures, since everything it flags is one of the 100 real ones. So it under-reports both by a lot but keeps the ratio (B is still twice A), which means comparing releases still works if you look at relative change. For finding failures, you can trust anything it flags, but it only finds 3 in 10.",
+       "approach": "The judge catches 30% of real failures (6 of 20). Release A has 100 real failures out of 1,000 and B has 200. Reported failure rate = what it catches / 1,000.",
+       "assuming": "The 30% carries over to new answers.",
+       "check": "A: 30 caught, so it reports 3.0%. B: 60 caught, 6.0%. Of A's flags, 100% are real failures, since everything it flags is one of the 100 real ones. So it under-reports both by a lot but keeps the ratio (B is still twice A), which means comparing releases still works if you look at relative change. For finding failures, you can trust anything it flags, but it only finds 3 in 10.",
+       "code": "catch = 6 / 20\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    real = 1000 * rate\n    caught = catch * real\n    print(f\"{name}: flags {caught:.0f}, reports {caught / 1000:.1%}\")",
+       "answer": "",
+       "at": 2337101930000
+      }
+     },
+     "f3": {
+      "answer": "1. First look at the 14 failures it missed and see what they have in common. Then make the prompt stricter: tell it to fail any answer with a claim that isn't in the article, and give it a few of the missed ones as examples.\n\n2. Have the support leads label a fresh batch of 200 answers that I don't use while changing the prompt, and run the new judge on that batch. Compare the catch rate on the new batch with the 30% we had. I'd also have both leads label the same 50 or so, to see how often they agree with each other; that's the target for the judge.\n\n3. The bar: catch at least 80% of real failures and still pass at least 90% of good answers. What I'd send: \"The judge catches only 3 in 10 real failures, so we're keeping hand-labeling for now while we fix it.\"",
+      "revealedAt": 2337101930000
+     }
+    }
+   }
+  },
+  "selfReview": "1. The first answer: I said yes to the 90% before I saw the table, and had to walk it back.\n2. Ran over time on follow-up 3.\n3. Follow-up 3: the numbers in the bar are a guess.",
+  "finishedAt": 2337102280000,
+  "overtimeSec": 40,
+  "pausedMs": 0
+ }
+}

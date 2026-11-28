@@ -1,0 +1,126 @@
+{
+ "session": "case-business-risk",
+ "attemptId": "20440126-213000",
+ "savedAt": "2044-01-26T21:49:50",
+ "state": {
+  "startedAt": 2337456600000,
+  "current": 1,
+  "q": {
+   "loan": {
+    "spent": 799.6,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2337456600400,
+    "parts": {
+     "p1": {
+      "approach": "Keep approving A to C only. D to F are too risky: their default rates are 10%, 14% and 20%, against 7% for C, and every default costs $3,000. Approving D alone would add $450,000 a month in default losses.",
+      "assuming": "The pilot default rates are right.",
+      "check": "Approval today = 10,600 / 13,600 = 77.9%. With D it would be 89.0%.",
+      "notes": "Approach: Keep approving A to C only. D to F are too risky: their default rates are 10%, 14% and 20%, against 7% for C, and every default costs $3,000. Approving D alone would add $450,000 a month in default losses.\nAssuming: The pilot default rates are right.\nCheck: Approval today = 10,600 / 13,600 = 77.9%. With D it would be 89.0%.",
+      "code": "approved = 4200 + 3600 + 2800\nprint(\"approval today\", approved / 13600)\nprint(\"D default losses a month\", 1500 * 0.10 * 3000)\nprint(\"approval with D\", (approved + 1500) / 13600)\n",
+      "answer": "",
+      "runs": 2,
+      "atReveal": {
+       "notes": "Approach: Keep approving A to C only. D to F are too risky: their default rates are 10%, 14% and 20%, against 7% for C, and every default costs $3,000. Approving D alone would add $450,000 a month in default losses.\nAssuming: The pilot default rates are right.\nCheck: Approval today = 10,600 / 13,600 = 77.9%. With D it would be 89.0%.",
+       "approach": "Keep approving A to C only. D to F are too risky: their default rates are 10%, 14% and 20%, against 7% for C, and every default costs $3,000. Approving D alone would add $450,000 a month in default losses.",
+       "assuming": "The pilot default rates are right.",
+       "check": "Approval today = 10,600 / 13,600 = 77.9%. With D it would be 89.0%.",
+       "code": "approved = 4200 + 3600 + 2800\nprint(\"approval today\", approved / 13600)\nprint(\"D default losses a month\", 1500 * 0.10 * 3000)\nprint(\"approval with D\", (approved + 1500) / 13600)\n",
+       "answer": "",
+       "at": 2337457080000
+      }
+     },
+     "p2": {
+      "approach": "The default losses for D to F alone are over $1.1M a month, so I'd still keep A to C. The numbers don't tell you how much of that the margins would make back.",
+      "assuming": "",
+      "check": "",
+      "notes": "Approach: The default losses for D to F alone are over $1.1M a month, so I'd still keep A to C. The numbers don't tell you how much of that the margins would make back.",
+      "code": "for band, n, d in [(\"D\", 1500, 0.10), (\"E\", 900, 0.14), (\"F\", 600, 0.20)]:\n    print(band, n * d * 3000)\n",
+      "answer": "",
+      "runs": 1,
+      "revealedAt": 2337457080000,
+      "atReveal": {
+       "notes": "Approach: The default losses for D to F alone are over $1.1M a month, so I'd still keep A to C. The numbers don't tell you how much of that the margins would make back.",
+       "approach": "The default losses for D to F alone are over $1.1M a month, so I'd still keep A to C. The numbers don't tell you how much of that the margins would make back.",
+       "assuming": "",
+       "check": "",
+       "code": "for band, n, d in [(\"D\", 1500, 0.10), (\"E\", 900, 0.14), (\"F\", 600, 0.20)]:\n    print(band, n * d * 3000)\n",
+       "answer": "",
+       "at": 2337457260000
+      }
+     },
+     "p3": {
+      "answer": "Since I'm not approving E, the head of risk's worry is covered. The $400,000 cap actually backs up keeping D to F out: D's default losses alone would be $450,000 a month, over the cap. If we did add D later, I'd watch its default rate each month and pull it back if it went over 10%.",
+      "revealedAt": 2337457260000
+     }
+    }
+   },
+   "fraud": {
+    "spent": 329.7,
+    "revealed": 4,
+    "active": 3,
+    "firstSeenAt": 2337457400000,
+    "parts": {
+     "p1": {
+      "answer": "Lower the threshold so the model catches more of the new fraud, maybe to 0.7.",
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "Lower the threshold so the model catches more of the new fraud, maybe to 0.7.",
+       "at": 2337457470000
+      }
+     },
+     "p2": {
+      "approach": "0.4, because it catches 95% of the fraud.",
+      "assuming": "",
+      "check": "",
+      "notes": "Approach: 0.4, because it catches 95% of the fraud.",
+      "code": "",
+      "answer": "",
+      "runs": 0,
+      "revealedAt": 2337457470000,
+      "atReveal": {
+       "notes": "Approach: 0.4, because it catches 95% of the fraud.",
+       "approach": "0.4, because it catches 95% of the fraud.",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "",
+       "at": 2337457570000
+      }
+     },
+     "p3": {
+      "approach": "",
+      "assuming": "",
+      "check": "",
+      "notes": "",
+      "code": "",
+      "answer": "",
+      "runs": 0,
+      "revealedAt": 2337457570000,
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "",
+       "at": 2337457600000
+      }
+     },
+     "p4": {
+      "answer": "Use more machine learning: add more features to the model and retrain it. Then check next month if fraud went down.",
+      "revealedAt": 2337457600000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Fraud: didn't get to the recipe part, wasn't sure what numbers to use.\n2. Loan felt fine: D to F default far too often to approve.",
+  "finishedAt": 2337457730000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

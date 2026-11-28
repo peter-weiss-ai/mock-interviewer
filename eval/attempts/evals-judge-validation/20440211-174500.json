@@ -1,0 +1,71 @@
+{
+ "session": "evals-judge-validation",
+ "attemptId": "20440211-174500",
+ "savedAt": "2044-02-11T17:59:11",
+ "state": {
+  "startedAt": 2338825500000,
+  "current": 0,
+  "q": {
+   "judge": {
+    "spent": 754.0,
+    "revealed": 4,
+    "active": 3,
+    "firstSeenAt": 2338825500400,
+    "parts": {
+     "main": {
+      "answer": "Probably yes. 90% is a strong result, about what two people would agree on for a judgment call like \"is this supported\". Before signing off I'd want to see the two-by-two table, to see which way the disagreements go and how many of the labeled answers the humans failed; whether they were a random sample of real answers rather than hand-picked ones; and how often the two support leads agree with each other, since the judge can't be expected to beat that. If it's about as close to them as they are to each other, I'd switch it on for every release and keep a small spot check.",
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "Probably yes. 90% is a strong result, about what two people would agree on for a judgment call like \"is this supported\". Before signing off I'd want to see the two-by-two table, to see which way the disagreements go and how many of the labeled answers the humans failed; whether they were a random sample of real answers rather than hand-picked ones; and how often the two support leads agree with each other, since the judge can't be expected to beat that. If it's about as close to them as they are to each other, I'd switch it on for every release and keep a small spot check.",
+       "at": 2338825595000
+      }
+     },
+     "f1": {
+      "answer": "1. The table mostly backs up the 90%: 180 of the 200 are on the diagonal. Of the 20 disagreements, 14 are answers the humans failed and the judge passed, and 6 the other way, so the judge is a bit more lenient than the humans: it fails 6% of answers (12 of 200) where the humans fail 10% (20 of 200). I'd report the 90% agreement together with that lean, the judge's fail rate 4 points under the humans'.\n\n2. Yes, with a spot check on each release to keep an eye on the leniency.",
+      "revealedAt": 2338825595000,
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "1. The table mostly backs up the 90%: 180 of the 200 are on the diagonal. Of the 20 disagreements, 14 are answers the humans failed and the judge passed, and 6 the other way, so the judge is a bit more lenient than the humans: it fails 6% of answers (12 of 200) where the humans fail 10% (20 of 200). I'd report the 90% agreement together with that lean, the judge's fail rate 4 points under the humans'.\n\n2. Yes, with a spot check on each release to keep an eye on the leniency.",
+       "at": 2338825750000
+      }
+     },
+     "f2": {
+      "approach": "The judge agrees with the humans 90% of the time, so I'll assume it gets 90% of the real failures on new answers too. Reported failure rate = 0.9 * true rate.",
+      "assuming": "The 90% holds on both releases.",
+      "check": "A: 9.0%, B: 18.0%, both close to the true 10% and 20%. Of the answers it flags in release A, about 90% should be real failures. So it's fine for comparing releases (B comes out at twice A, like the truth) and for finding failures to fix, since 9 in 10 of its flags are real.",
+      "notes": "Approach: The judge agrees with the humans 90% of the time, so I'll assume it gets 90% of the real failures on new answers too. Reported failure rate = 0.9 * true rate.\nAssuming: The 90% holds on both releases.\nCheck: A: 9.0%, B: 18.0%, both close to the true 10% and 20%. Of the answers it flags in release A, about 90% should be real failures. So it's fine for comparing releases (B comes out at twice A, like the truth) and for finding failures to fix, since 9 in 10 of its flags are real.",
+      "code": "agree = 0.9\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    print(name, f\"{agree * rate:.1%}\")",
+      "answer": "",
+      "runs": 2,
+      "revealedAt": 2338825750000,
+      "atReveal": {
+       "notes": "Approach: The judge agrees with the humans 90% of the time, so I'll assume it gets 90% of the real failures on new answers too. Reported failure rate = 0.9 * true rate.\nAssuming: The 90% holds on both releases.\nCheck: A: 9.0%, B: 18.0%, both close to the true 10% and 20%. Of the answers it flags in release A, about 90% should be real failures. So it's fine for comparing releases (B comes out at twice A, like the truth) and for finding failures to fix, since 9 in 10 of its flags are real.",
+       "approach": "The judge agrees with the humans 90% of the time, so I'll assume it gets 90% of the real failures on new answers too. Reported failure rate = 0.9 * true rate.",
+       "assuming": "The 90% holds on both releases.",
+       "check": "A: 9.0%, B: 18.0%, both close to the true 10% and 20%. Of the answers it flags in release A, about 90% should be real failures. So it's fine for comparing releases (B comes out at twice A, like the truth) and for finding failures to fix, since 9 in 10 of its flags are real.",
+       "code": "agree = 0.9\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    print(name, f\"{agree * rate:.1%}\")",
+       "answer": "",
+       "at": 2338825970000
+      }
+     },
+     "f3": {
+      "answer": "1. I'd read the 20 answers where it disagreed with the humans and look for a pattern, probably answers that are mostly supported with one small claim that isn't. Then tighten the judge prompt: say explicitly that one unsupported claim fails the answer, have it explain its reasoning before giving the verdict, and add a few of those 20 as examples. I'd also try a bigger model as the judge.\n\n2. Tune on the 200 we have, then have both support leads label a fresh set of 150 answers that I don't look at while tuning, and measure the new judge on that. Both label all 150, so I also get their agreement with each other.\n\n3. The bar: at least 95% agreement with the support leads on the fresh set. The line: \"The LLM judge matches the support leads on 90% of answers; we're tightening it and will move release grading over to it once it reaches 95% on a fresh set.\"",
+      "revealedAt": 2338825970000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Follow-up 2: wasn't sure how to use the table for the two releases, so I went with the 90%.\n2. Should have given kappa in follow-up 1 as well as the agreement.\n3. Follow-up 3: 150 fresh labels might be on the small side.",
+  "finishedAt": 2338826255000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

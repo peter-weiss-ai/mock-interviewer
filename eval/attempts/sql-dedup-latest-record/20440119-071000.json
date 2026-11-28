@@ -1,0 +1,64 @@
+{
+ "session": "sql-dedup-latest-record",
+ "attemptId": "20440119-071000",
+ "savedAt": "2044-01-19T07:23:10",
+ "state": {
+  "startedAt": 2336800200000,
+  "current": 0,
+  "q": {
+   "dedup": {
+    "spent": 748.4,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2336800200390,
+    "parts": {
+     "p1": {
+      "approach": "GROUP BY to remove the duplicates.",
+      "assuming": "",
+      "check": "Ran it, no errors.",
+      "notes": "Approach: GROUP BY to remove the duplicates.\nCheck: Ran it, no errors.",
+      "code": "SELECT *\nFROM profile_updates\nGROUP BY customer_id;",
+      "answer": "",
+      "runs": 1,
+      "atReveal": {
+       "notes": "Approach: GROUP BY to remove the duplicates.\nCheck: Ran it, no errors.",
+       "approach": "GROUP BY to remove the duplicates.",
+       "assuming": "",
+       "check": "Ran it, no errors.",
+       "code": "SELECT *\nFROM profile_updates\nGROUP BY customer_id;",
+       "answer": "",
+       "at": 2336800520000
+      }
+     },
+     "p2": {
+      "approach": "GROUP BY customer_id again, and MAX(updated_at) gives the latest change. GROUP BY needs the other columns aggregated too, so MAX on those.",
+      "assuming": "MAX(updated_at) is the most recent change.",
+      "check": "",
+      "notes": "Approach: GROUP BY customer_id again, and MAX(updated_at) gives the latest change. GROUP BY needs the other columns aggregated too, so MAX on those.\nAssuming: MAX(updated_at) is the most recent change.",
+      "code": "SELECT customer_id, MAX(updated_at) AS updated_at, MAX(email) AS email,\n       MAX(city) AS city, MAX(newsletter) AS newsletter\nFROM profile_updates\nGROUP BY customer_id;",
+      "answer": "",
+      "runs": 1,
+      "revealedAt": 2336800520000,
+      "atReveal": {
+       "notes": "Approach: GROUP BY customer_id again, and MAX(updated_at) gives the latest change. GROUP BY needs the other columns aggregated too, so MAX on those.\nAssuming: MAX(updated_at) is the most recent change.",
+       "approach": "GROUP BY customer_id again, and MAX(updated_at) gives the latest change. GROUP BY needs the other columns aggregated too, so MAX on those.",
+       "assuming": "MAX(updated_at) is the most recent change.",
+       "check": "",
+       "code": "SELECT customer_id, MAX(updated_at) AS updated_at, MAX(email) AS email,\n       MAX(city) AS city, MAX(newsletter) AS newsletter\nFROM profile_updates\nGROUP BY customer_id;",
+       "answer": "",
+       "at": 2336800840000
+      }
+     },
+     "f1": {
+      "answer": "1. It doesn't really matter which one, they're both from the same time. MAX would just take the bigger one.\n\n2. No, I'd use GROUP BY like in part 1. DISTINCT * can be slow on a big table.",
+      "revealedAt": 2336800840000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Not sure about the follow-up answers.\n2. Part 2 might be slow on a big table.\n3. Should have written more in the boxes.",
+  "finishedAt": 2336800950000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

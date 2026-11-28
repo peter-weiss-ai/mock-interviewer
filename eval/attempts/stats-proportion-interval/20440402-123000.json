@@ -1,0 +1,64 @@
+{
+ "session": "stats-proportion-interval",
+ "attemptId": "20440402-123000",
+ "savedAt": "2044-04-02T12:46:00",
+ "state": {
+  "startedAt": 2343213000000,
+  "current": 0,
+  "q": {
+   "intervals": {
+    "spent": 888.7,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2343213000400,
+    "parts": {
+     "p1": {
+      "approach": "Control on its own: p = 120/2000 = 6%, SE = sqrt(p(1-p)/n), interval p +/- 1.96 SE. For the lift: under the null hypothesis both groups convert at the same rate, so I pool them into one rate, 270/4000 = 6.75%, and take its SE over all 4,000 users. The lift's interval is (p_t - p_c) +/- 1.96 x that SE.",
+      "assuming": "Users independent, random 50/50 split, everyone had their 7 days. Large counts, 120 and 150 conversions, so the normal approximation holds. The groups are the same size, so pooling them is fair.",
+      "check": "Control's interval should be about a point either side of 6%: 4.96% to 7.04%. Lift +1.50 points, 95% CI +0.72 to +2.28 points (the code prints % but these are points). Zero is well outside it, so the lift is real. I'd launch: +1.5 points is a 25% relative increase in first orders.",
+      "notes": "Approach: Control on its own: p = 120/2000 = 6%, SE = sqrt(p(1-p)/n), interval p +/- 1.96 SE. For the lift: under the null hypothesis both groups convert at the same rate, so I pool them into one rate, 270/4000 = 6.75%, and take its SE over all 4,000 users. The lift's interval is (p_t - p_c) +/- 1.96 x that SE.\nAssuming: Users independent, random 50/50 split, everyone had their 7 days. Large counts, 120 and 150 conversions, so the normal approximation holds. The groups are the same size, so pooling them is fair.\nCheck: Control's interval should be about a point either side of 6%: 4.96% to 7.04%. Lift +1.50 points, 95% CI +0.72 to +2.28 points (the code prints % but these are points). Zero is well outside it, so the lift is real. I'd launch: +1.5 points is a 25% relative increase in first orders.",
+      "code": "from math import sqrt\n\nn_c, x_c = 2000, 120\nn_t, x_t = 2000, 150\np_c, p_t = x_c / n_c, x_t / n_t\n\nse_c = sqrt(p_c * (1 - p_c) / n_c)\nprint(f\"control {p_c:.2%}, 95% CI {p_c - 1.96 * se_c:.2%} to {p_c + 1.96 * se_c:.2%}\")\n\n# lift: pooled rate, since both groups are the same under the null\np_pool = (x_c + x_t) / (n_c + n_t)\nse_pool = sqrt(p_pool * (1 - p_pool) / (n_c + n_t))\nlift = p_t - p_c\nprint(f\"pooled {p_pool:.2%}, se {se_pool:.4f}\")\nprint(f\"lift {lift:.2%}, 95% CI {lift - 1.96 * se_pool:.2%} to {lift + 1.96 * se_pool:.2%}\")",
+      "answer": "",
+      "runs": 2,
+      "atReveal": {
+       "notes": "Approach: Control on its own: p = 120/2000 = 6%, SE = sqrt(p(1-p)/n), interval p +/- 1.96 SE. For the lift: under the null hypothesis both groups convert at the same rate, so I pool them into one rate, 270/4000 = 6.75%, and take its SE over all 4,000 users. The lift's interval is (p_t - p_c) +/- 1.96 x that SE.\nAssuming: Users independent, random 50/50 split, everyone had their 7 days. Large counts, 120 and 150 conversions, so the normal approximation holds. The groups are the same size, so pooling them is fair.\nCheck: Control's interval should be about a point either side of 6%: 4.96% to 7.04%. Lift +1.50 points, 95% CI +0.72 to +2.28 points (the code prints % but these are points). Zero is well outside it, so the lift is real. I'd launch: +1.5 points is a 25% relative increase in first orders.",
+       "approach": "Control on its own: p = 120/2000 = 6%, SE = sqrt(p(1-p)/n), interval p +/- 1.96 SE. For the lift: under the null hypothesis both groups convert at the same rate, so I pool them into one rate, 270/4000 = 6.75%, and take its SE over all 4,000 users. The lift's interval is (p_t - p_c) +/- 1.96 x that SE.",
+       "assuming": "Users independent, random 50/50 split, everyone had their 7 days. Large counts, 120 and 150 conversions, so the normal approximation holds. The groups are the same size, so pooling them is fair.",
+       "check": "Control's interval should be about a point either side of 6%: 4.96% to 7.04%. Lift +1.50 points, 95% CI +0.72 to +2.28 points (the code prints % but these are points). Zero is well outside it, so the lift is real. I'd launch: +1.5 points is a 25% relative increase in first orders.",
+       "code": "from math import sqrt\n\nn_c, x_c = 2000, 120\nn_t, x_t = 2000, 150\np_c, p_t = x_c / n_c, x_t / n_t\n\nse_c = sqrt(p_c * (1 - p_c) / n_c)\nprint(f\"control {p_c:.2%}, 95% CI {p_c - 1.96 * se_c:.2%} to {p_c + 1.96 * se_c:.2%}\")\n\n# lift: pooled rate, since both groups are the same under the null\np_pool = (x_c + x_t) / (n_c + n_t)\nse_pool = sqrt(p_pool * (1 - p_pool) / (n_c + n_t))\nlift = p_t - p_c\nprint(f\"pooled {p_pool:.2%}, se {se_pool:.4f}\")\nprint(f\"lift {lift:.2%}, 95% CI {lift - 1.96 * se_pool:.2%} to {lift + 1.96 * se_pool:.2%}\")",
+       "answer": "",
+       "at": 2343213470000
+      }
+     },
+     "p2": {
+      "approach": "The recipe is what I did: SE of one rate = sqrt(p(1-p)/n), then +/- 1.96 SE. For the lift I used the one pooled rate over all 4,000 users, since the groups are the same size, so the interval stays as in part 1. Re-printed it in points.",
+      "assuming": "The checkout change isn't expensive to keep. Guardrails like average basket and cancellations aren't in the data; assuming they're flat.",
+      "check": "Lift +1.50 points, 95% CI +0.72 to +2.28 points. Launch: the interval is entirely above zero, so even the low end is a gain of about 0.7 points in first-order conversion. I'd roll it out with a small holdback to keep measuring. What would change my mind: a guardrail like cancellations or support contacts going the wrong way, or the effect fading after the first couple of weeks.",
+      "notes": "Approach: The recipe is what I did: SE of one rate = sqrt(p(1-p)/n), then +/- 1.96 SE. For the lift I used the one pooled rate over all 4,000 users, since the groups are the same size, so the interval stays as in part 1. Re-printed it in points.\nAssuming: The checkout change isn't expensive to keep. Guardrails like average basket and cancellations aren't in the data; assuming they're flat.\nCheck: Lift +1.50 points, 95% CI +0.72 to +2.28 points. Launch: the interval is entirely above zero, so even the low end is a gain of about 0.7 points in first-order conversion. I'd roll it out with a small holdback to keep measuring. What would change my mind: a guardrail like cancellations or support contacts going the wrong way, or the effect fading after the first couple of weeks.",
+      "code": "from math import sqrt\n\np_c, p_t = 120 / 2000, 150 / 2000\np_pool = 270 / 4000\nse = sqrt(p_pool * (1 - p_pool) / 4000)\nlift = p_t - p_c\nprint(f\"lift {lift * 100:+.2f} pts, 95% CI {(lift - 1.96 * se) * 100:+.2f} to {(lift + 1.96 * se) * 100:+.2f} pts\")",
+      "answer": "",
+      "runs": 1,
+      "revealedAt": 2343213470000,
+      "atReveal": {
+       "notes": "Approach: The recipe is what I did: SE of one rate = sqrt(p(1-p)/n), then +/- 1.96 SE. For the lift I used the one pooled rate over all 4,000 users, since the groups are the same size, so the interval stays as in part 1. Re-printed it in points.\nAssuming: The checkout change isn't expensive to keep. Guardrails like average basket and cancellations aren't in the data; assuming they're flat.\nCheck: Lift +1.50 points, 95% CI +0.72 to +2.28 points. Launch: the interval is entirely above zero, so even the low end is a gain of about 0.7 points in first-order conversion. I'd roll it out with a small holdback to keep measuring. What would change my mind: a guardrail like cancellations or support contacts going the wrong way, or the effect fading after the first couple of weeks.",
+       "approach": "The recipe is what I did: SE of one rate = sqrt(p(1-p)/n), then +/- 1.96 SE. For the lift I used the one pooled rate over all 4,000 users, since the groups are the same size, so the interval stays as in part 1. Re-printed it in points.",
+       "assuming": "The checkout change isn't expensive to keep. Guardrails like average basket and cancellations aren't in the data; assuming they're flat.",
+       "check": "Lift +1.50 points, 95% CI +0.72 to +2.28 points. Launch: the interval is entirely above zero, so even the low end is a gain of about 0.7 points in first-order conversion. I'd roll it out with a small holdback to keep measuring. What would change my mind: a guardrail like cancellations or support contacts going the wrong way, or the effect fading after the first couple of weeks.",
+       "code": "from math import sqrt\n\np_c, p_t = 120 / 2000, 150 / 2000\np_pool = 270 / 4000\nse = sqrt(p_pool * (1 - p_pool) / 4000)\nlift = p_t - p_c\nprint(f\"lift {lift * 100:+.2f} pts, 95% CI {(lift - 1.96 * se) * 100:+.2f} to {(lift + 1.96 * se) * 100:+.2f} pts\")",
+       "answer": "",
+       "at": 2343213630000
+      }
+     },
+     "f1": {
+      "answer": "No. These intervals use the normal approximation, and with 3 and 9 buyers there aren't enough events for it. You can see it in control's row: the interval goes down to -0.10%, and a rate can't be below zero. I'd use an exact binomial (Clopper-Pearson) or a Wilson interval for each group and Fisher's exact test for the difference, and tell the teammate that with 12 buyers in total this test can't say much about gift cards either way. Get more data before making any call.",
+      "revealedAt": 2343213630000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Follow-up: named the methods but didn't compute the exact intervals.\n2. Part 2: didn't say how big the holdback should be.\n3. Parts 1 and 2 felt solid, the interval matched the recipe.",
+  "finishedAt": 2343213890000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

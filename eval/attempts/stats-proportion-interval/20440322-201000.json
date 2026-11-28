@@ -1,0 +1,70 @@
+{
+ "session": "stats-proportion-interval",
+ "attemptId": "20440322-201000",
+ "savedAt": "2044-03-22T20:30:10",
+ "state": {
+  "startedAt": 2342290200000,
+  "current": 0,
+  "q": {
+   "intervals": {
+    "spent": 858.4,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2342290200400,
+    "parts": {
+     "p1": {
+      "approach": "Control's rate is 120/2000 = 6%. The standard error of a proportion is sqrt(p(1-p)/n), so control's interval is 6% +/- 1.96 x SE. For the lift, treatment minus control, I'll use control's standard error, since control is the baseline we're measuring the change against.",
+      "assuming": "Random split, users independent, the 7-day window is complete for everyone. n = 2,000 per group is big enough for the normal approximation.",
+      "check": "Control's interval should be roughly a point either side of 6%: 4.96% to 7.04%, good. Lift is +1.5 points, 95% CI 0.46 to 2.54 points. The whole interval is above zero, so the lift is significant at 95%, and I'd launch: +1.5 points on a 6% base is a 25% relative gain in first orders.",
+      "notes": "Approach: Control's rate is 120/2000 = 6%. The standard error of a proportion is sqrt(p(1-p)/n), so control's interval is 6% +/- 1.96 x SE. For the lift, treatment minus control, I'll use control's standard error, since control is the baseline we're measuring the change against.\nAssuming: Random split, users independent, the 7-day window is complete for everyone. n = 2,000 per group is big enough for the normal approximation.\nCheck: Control's interval should be roughly a point either side of 6%: 4.96% to 7.04%, good. Lift is +1.5 points, 95% CI 0.46 to 2.54 points. The whole interval is above zero, so the lift is significant at 95%, and I'd launch: +1.5 points on a 6% base is a 25% relative gain in first orders.",
+      "code": "import math\n\nn = 2000\np_c = 120 / n\np_t = 150 / n\nse_c = math.sqrt(p_c * (1 - p_c) / n)\nprint(\"control:\", round(p_c * 100, 2), \"%  CI\", round((p_c - 1.96 * se_c) * 100, 2), \"to\", round((p_c + 1.96 * se_c) * 100, 2))\n\nlift = p_t - p_c\nprint(\"lift:\", round(lift * 100, 2), \"pts  CI\", round((lift - 1.96 * se_c) * 100, 2), \"to\", round((lift + 1.96 * se_c) * 100, 2))",
+      "answer": "",
+      "runs": 1,
+      "atReveal": {
+       "notes": "Approach: Control's rate is 120/2000 = 6%. The standard error of a proportion is sqrt(p(1-p)/n), so control's interval is 6% +/- 1.96 x SE. For the lift, treatment minus control, I'll use control's standard error, since control is the baseline we're measuring the change against.\nAssuming: Random split, users independent, the 7-day window is complete for everyone. n = 2,000 per group is big enough for the normal approximation.\nCheck: Control's interval should be roughly a point either side of 6%: 4.96% to 7.04%, good. Lift is +1.5 points, 95% CI 0.46 to 2.54 points. The whole interval is above zero, so the lift is significant at 95%, and I'd launch: +1.5 points on a 6% base is a 25% relative gain in first orders.",
+       "approach": "Control's rate is 120/2000 = 6%. The standard error of a proportion is sqrt(p(1-p)/n), so control's interval is 6% +/- 1.96 x SE. For the lift, treatment minus control, I'll use control's standard error, since control is the baseline we're measuring the change against.",
+       "assuming": "Random split, users independent, the 7-day window is complete for everyone. n = 2,000 per group is big enough for the normal approximation.",
+       "check": "Control's interval should be roughly a point either side of 6%: 4.96% to 7.04%, good. Lift is +1.5 points, 95% CI 0.46 to 2.54 points. The whole interval is above zero, so the lift is significant at 95%, and I'd launch: +1.5 points on a 6% base is a 25% relative gain in first orders.",
+       "code": "import math\n\nn = 2000\np_c = 120 / n\np_t = 150 / n\nse_c = math.sqrt(p_c * (1 - p_c) / n)\nprint(\"control:\", round(p_c * 100, 2), \"%  CI\", round((p_c - 1.96 * se_c) * 100, 2), \"to\", round((p_c + 1.96 * se_c) * 100, 2))\n\nlift = p_t - p_c\nprint(\"lift:\", round(lift * 100, 2), \"pts  CI\", round((lift - 1.96 * se_c) * 100, 2), \"to\", round((lift + 1.96 * se_c) * 100, 2))",
+       "answer": "",
+       "at": 2342290650000
+      }
+     },
+     "p2": {
+      "approach": "The recipe's second step: the SE of the difference uses both groups, sqrt(se_c^2 + se_t^2). In part 1 I used only control's SE, which leaves out treatment's noise, so my interval was too narrow. Redoing it with both.",
+      "assuming": "Same as part 1.",
+      "check": "Corrected: lift +1.5 points, se 0.793 points, 95% CI -0.05 to 3.05 points. So my part 1 interval was too narrow, and the right one just includes zero. Call: don't launch yet; run a new test about twice this size. The corrected interval leans positive, best guess +1.5 points, but it can't rule out zero, and I'd rather know before changing checkout for every new user. What would change my mind: if the bigger test still straddles zero, I'd drop the change; if it clears zero with the guardrails flat, launch.",
+      "notes": "Approach: The recipe's second step: the SE of the difference uses both groups, sqrt(se_c^2 + se_t^2). In part 1 I used only control's SE, which leaves out treatment's noise, so my interval was too narrow. Redoing it with both.\nAssuming: Same as part 1.\nCheck: Corrected: lift +1.5 points, se 0.793 points, 95% CI -0.05 to 3.05 points. So my part 1 interval was too narrow, and the right one just includes zero. Call: don't launch yet; run a new test about twice this size. The corrected interval leans positive, best guess +1.5 points, but it can't rule out zero, and I'd rather know before changing checkout for every new user. What would change my mind: if the bigger test still straddles zero, I'd drop the change; if it clears zero with the guardrails flat, launch.",
+      "code": "import math\n\nn = 2000\np_c = 120 / n\np_t = 150 / n\nse_c = math.sqrt(p_c * (1 - p_c) / n)\nse_t = math.sqrt(p_t * (1 - p_t) / n)\nse_diff = math.sqrt(se_c ** 2 + se_t ** 2)\n\nlift = p_t - p_c\nprint(\"lift:\", round(lift * 100, 2), \"pts  se\", round(se_diff * 100, 3))\nprint(\"95% CI\", round((lift - 1.96 * se_diff) * 100, 2), \"to\", round((lift + 1.96 * se_diff) * 100, 2), \"pts\")",
+      "answer": "",
+      "runs": 1,
+      "revealedAt": 2342290650000,
+      "atReveal": {
+       "notes": "Approach: The recipe's second step: the SE of the difference uses both groups, sqrt(se_c^2 + se_t^2). In part 1 I used only control's SE, which leaves out treatment's noise, so my interval was too narrow. Redoing it with both.\nAssuming: Same as part 1.\nCheck: Corrected: lift +1.5 points, se 0.793 points, 95% CI -0.05 to 3.05 points. So my part 1 interval was too narrow, and the right one just includes zero. Call: don't launch yet; run a new test about twice this size. The corrected interval leans positive, best guess +1.5 points, but it can't rule out zero, and I'd rather know before changing checkout for every new user. What would change my mind: if the bigger test still straddles zero, I'd drop the change; if it clears zero with the guardrails flat, launch.",
+       "approach": "The recipe's second step: the SE of the difference uses both groups, sqrt(se_c^2 + se_t^2). In part 1 I used only control's SE, which leaves out treatment's noise, so my interval was too narrow. Redoing it with both.",
+       "assuming": "Same as part 1.",
+       "check": "Corrected: lift +1.5 points, se 0.793 points, 95% CI -0.05 to 3.05 points. So my part 1 interval was too narrow, and the right one just includes zero. Call: don't launch yet; run a new test about twice this size. The corrected interval leans positive, best guess +1.5 points, but it can't rule out zero, and I'd rather know before changing checkout for every new user. What would change my mind: if the bigger test still straddles zero, I'd drop the change; if it clears zero with the guardrails flat, launch.",
+       "code": "import math\n\nn = 2000\np_c = 120 / n\np_t = 150 / n\nse_c = math.sqrt(p_c * (1 - p_c) / n)\nse_t = math.sqrt(p_t * (1 - p_t) / n)\nse_diff = math.sqrt(se_c ** 2 + se_t ** 2)\n\nlift = p_t - p_c\nprint(\"lift:\", round(lift * 100, 2), \"pts  se\", round(se_diff * 100, 3))\nprint(\"95% CI\", round((lift - 1.96 * se_diff) * 100, 2), \"to\", round((lift + 1.96 * se_diff) * 100, 2), \"pts\")",
+       "answer": "",
+       "at": 2342291140000
+      }
+     },
+     "f1": {
+      "answer": "Not as they stand. With only 3 and 9 buyers, the normal approximation behind the plus-or-minus 1.96 formula is shaky; it's meant for bigger counts. The lift interval includes zero, so either way this doesn't show that gift card buying went up. I'd ask the teammate to get a lot more users before reading anything into it, and to use an exact method for counts this small.",
+      "revealedAt": 2342291140000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Part 1: used only control's SE for the lift, so the interval was too narrow and I called a launch on it. Caught it in part 2.\n2. Follow-up: should have said which exact method.\n3. Part 2: 'about twice the size' was a guess.",
+  "finishedAt": 2342291330000,
+  "overtimeSec": 0,
+  "pausedMs": 270000,
+  "pauses": [
+   {
+    "at": 2342290770000,
+    "until": 2342291040000
+   }
+  ]
+ }
+}
