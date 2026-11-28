@@ -1,0 +1,156 @@
+{
+ "id": "behavioral-stories-6-10",
+ "title": "STAR stories 6–10",
+ "summary": "5 questions, 15 parts: Influencing another team (3 parts); Biggest mistake (3 parts); Something you pushed for (3 parts); A trade-off (3 parts); Feedback you received (3 parts).",
+ "minutes": 35,
+ "scoreSay": "score behavioral-stories-6-10",
+ "rules": [
+  "**35 minutes, 5 questions, 15 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat, your notes and other tabs first.",
+  "**Answer the way you'd say it to an interviewer.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typing is fine too, but write sentences, not bullets: the length is part of what gets scored.",
+  "**These are stories 6 to 10.** A main answer is about 2 minutes spoken, which is 250 to 300 words. Say \"I\" more than \"we\", name the people who disagreed and their reasoning, and end with a number. Use 5 stories you did not use in the stories 1–5 session.",
+  "**Tell each story as a decision.** Whatever the work was, say what was decided, for whom, and what it cost.",
+  "**If you didn't measure something, say so, then say how you would.** Don't fill a gap with a number you don't have. \"I measured it and I don't remember the exact figure\" is a fine start if the reasoning follows.",
+  "**Every story has 2 follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would. A part that asks more than one thing says how many and numbers them.",
+  "**The interviewer is scripted.** The follow-ups are the same whatever story or project you pick. If one doesn't fit, say so in a sentence and answer the nearest thing that does. If one asks for something you already said, say it again in a line and go further.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "influence-team",
+   "label": "Influencing another team",
+   "minutes": 7,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Tell me about a time you influenced a team you didn't manage.**"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**Why wasn't your ask already that team's priority?** Give me their side: what they were working on, and what doing it your way would have cost them."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What did that team do differently afterwards? Give me a number, or the concrete thing that changed.\n\n**2.** How do you know it was because of you?"
+    }
+   ]
+  },
+  {
+   "id": "mistake",
+   "label": "Biggest mistake",
+   "minutes": 7,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Tell me about your biggest mistake.**"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What exactly was your error? Not the circumstances: the judgment you made that you would now call wrong.\n\n**2.** What did it cost? Put a number on it if you can."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** Who did you have to tell, and how did that conversation go?\n\n**2.** What do you do differently now? Give me one occasion since."
+    }
+   ]
+  },
+  {
+   "id": "pushed",
+   "label": "Something you pushed for",
+   "minutes": 7,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**What is something you had to push for in your work?** Something that would not have happened if you had let it go."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**Give me the case against it.** Whoever didn't want it, or didn't care: their reasoning, the way they would put it."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What did you do after the first no?\n\n**2.** Was it worth it? Give me the number, or the concrete change, that says so."
+    }
+   ]
+  },
+  {
+   "id": "tradeoff",
+   "label": "A trade-off",
+   "minutes": 6,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Tell me about a decision where you had to trade quality against speed or cost.** What did you decide?"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**Take me into the conversation with whoever lost out because of that choice.** What did you say to them?"
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** How did you know afterwards that it was the right call? Give me the number or the evidence.\n\n**2.** What result would have told you it was the wrong call?"
+    }
+   ]
+  },
+  {
+   "id": "feedback",
+   "label": "Feedback you received",
+   "minutes": 6,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**What is the most constructive feedback you have received in your career?**"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**Did you agree with it when you heard it?** Tell me what you thought in the moment."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What did you change? Give me one occasion since where you did it differently.\n\n**2.** How would the person who gave you the feedback know that you had changed?"
+    }
+   ]
+  }
+ ]
+}

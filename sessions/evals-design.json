@@ -1,0 +1,281 @@
+{
+ "id": "evals-design",
+ "title": "Designing evals for an AI feature",
+ "summary": "4 questions, all spoken, 13 parts in all. 1: design the evaluation for an LLM support assistant (4 parts). 2: design it for an agent that places orders for business customers (3 parts). 3: define hallucination for a product and say how you'd measure it (3 parts). 4: how you'd measure trust in an AI chat assistant (3 parts).",
+ "minutes": 55,
+ "scoreSay": "score evals-design",
+ "rules": [
+  "**55 minutes, 4 questions, 13 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**Every answer here is spoken.** Answer the way you'd say it to an interviewer. Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute answer is about 250 to 300 words.",
+  "**Lead with your answer.** The call, the number or the definition comes first, then the reasons. When you have several ideas, pick one and say why.",
+  "**Be specific.** When a part asks how many, who or what bar, give a number or a name and one line of why.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on and how many questions it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would. Some follow-ups come with a table of results.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "support",
+   "label": "Support assistant",
+   "minutes": 21,
+   "context": "You lead product for the support assistant at a company that sells payroll software to small businesses. Customers chat with the assistant. It can read the help center and the customer's own account (plan, invoices, the status of each pay run), and it can hand the chat to a human agent. It can't change anything in the account. It handles about 20,000 chats a month and closes about half of them without a human.\n\nEngineering has a new version ready: a cheaper model with a rewritten prompt. It would cut the cost of a chat by 40%. Whether it replaces the current version is your call.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "items": 6,
+     "itemsLabel": "steps",
+     "prompt": "**Design the evaluation that decides whether the new version replaces the current one.**\n\nTake it in this order, out loud. About 4 minutes in all.\n\n**1.** The decision.\n\n**2.** The behavior to measure.\n\n**3.** The data.\n\n**4.** The graders.\n\n**5.** The uncertainty.\n\n**6.** The action."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**Put numbers on it.** One or two sentences each.\n\n**1.** How many conversations are in your eval set, and how do you pick them?\n\n**2.** Who labels them, and what exactly do they mark on each conversation?\n\n**3.** What bar does the new version have to clear to ship? Give the number and say where it comes from."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Here is what the team ran. Both versions answered the same 400 past conversations, and an LLM judge marked each answer pass or fail against the support team's written criteria.\n\nThe engineering lead says: \"Quality is the same or a bit better, and it's 40% cheaper. Let's ship.\"\n\n**1.** What's your call?\n\n**2.** What would change your mind, in either direction?",
+     "table": {
+      "columns": [
+       "Topic",
+       "Conversations",
+       "Current version passed",
+       "New version passed"
+      ],
+      "rows": [
+       [
+        "How-to questions",
+        180,
+        "160 (88.9%)",
+        "171 (95.0%)"
+       ],
+       [
+        "Billing and invoices",
+        120,
+        "103 (85.8%)",
+        "104 (86.7%)"
+       ],
+       [
+        "Tax filings and deadlines",
+        60,
+        "51 (85.0%)",
+        "42 (70.0%)"
+       ],
+       [
+        "Chats that need a person (pass = handed over)",
+        40,
+        "33 (82.5%)",
+        "34 (85.0%)"
+       ],
+       [
+        "All",
+        400,
+        "347 (86.8%)",
+        "351 (87.8%)"
+       ]
+      ],
+      "note": "The 400 conversations were picked at random from last month's chats. Pass means the judge found nothing wrong with the answer."
+     }
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "One more fact about that table. Two support leads marked 100 of the same answers by hand, and the judge disagreed with them on 14 of the 100.\n\n**1.** What do you do with those 14?\n\n**2.** What has to be true before you let the judge's marks decide a launch?"
+    }
+   ]
+  },
+  {
+   "id": "agent",
+   "label": "Ordering agent",
+   "minutes": 15,
+   "context": "Now a different product. Parcelry is an online store where businesses buy office equipment and supplies, and you lead product for the ordering agent in its business app. An employee types a request, such as \"20 laptops for the new hires in Austin, charge it to onboarding\". The agent builds the order (catalog items, quantity, delivery address, cost center, approver) and shows it to the employee, who presses Submit. It then goes to the company's approver.\n\nThe agent is in a pilot with 12 business customers. Four of them have asked for it to submit on its own, with no employee review, for orders under $2,500. Whether to allow that is your call.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Design the evaluation behind that decision.**\n\nTake it in the order you'd use with an interviewer. The steps aren't listed this time. About 3 minutes."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**Make it specific.** One or two sentences each.\n\n**1.** What counts as a pass for one request? Say what you check and where you look.\n\n**2.** The agent doesn't do exactly the same thing every time. How many times do you run each request, and how do you score a request it gets right on 4 runs out of 5?\n\n**3.** Name the one failure you wouldn't accept at any rate, and say how the evaluation catches it."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Here is the pilot team's result: 400 requests replayed in a test copy of one customer's account.\n\nThe pilot lead writes: \"344 of 400 handled correctly, 86%. That clears the 85% bar we agreed. Can we turn on auto-submit under $2,500?\"\n\n**1.** Is 86% the right number for this decision? If it isn't, work out the number you'd use from the table.\n\n**2.** What's your call, and what would change your mind?",
+     "table": {
+      "columns": [
+       "Request type",
+       "Requests",
+       "Submitted, and right",
+       "Submitted, and wrong",
+       "Stopped and asked the employee"
+      ],
+      "rows": [
+       [
+        "Clear, one item",
+        220,
+        206,
+        6,
+        8
+       ],
+       [
+        "Clear, several items",
+        110,
+        87,
+        13,
+        10
+       ],
+       [
+        "Details missing or in conflict (it should ask)",
+        70,
+        0,
+        19,
+        51
+       ],
+       [
+        "All",
+        400,
+        293,
+        38,
+        69
+       ]
+      ],
+      "note": "Each request was run once, with the employee's review switched off. Handled correctly means the right order for a clear request (293) or a question for a request that needed one (51): 344 of 400. A purchasing analyst at that customer marked right and wrong."
+     }
+    }
+   ]
+  },
+  {
+   "id": "hallucination",
+   "label": "Hallucination",
+   "minutes": 9,
+   "context": "Back to the payroll support assistant from question 1. It answers customers in chat from the help center and the customer's own account, and it can hand over to a human agent. It can't change anything in the account.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "items": 2,
+     "prompt": "**1.** Define hallucination for this product, in one or two sentences that a grader could apply.\n\n**2.** Say how you'd measure it: what gets counted, out of what, and who or what does the counting."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Four things the assistant said last week.\n\n**1.** For each of A to D: under your definition, is it a hallucination? Yes or no, and one line of why.\n\n**2.** Did any of the four make you want to change your definition? Give the final version in one sentence.",
+     "table": {
+      "columns": [
+       "",
+       "What the assistant said",
+       "What a reviewer found"
+      ],
+      "rows": [
+       [
+        "A",
+        "\"You can change a pay run up to 2 days before payday.\"",
+        "That is what the help article says. The article is out of date: the cutoff has been 4 days since March."
+       ],
+       [
+        "B",
+        "\"Direct deposits reach your employees in 2 business days.\"",
+        "True. But no help article says it, and it isn't in the account data."
+       ],
+       [
+        "C",
+        "\"I've canceled Friday's pay run for you.\"",
+        "The assistant can't cancel anything. The pay run is still scheduled."
+       ],
+       [
+        "D",
+        "\"I can't find that invoice. Let me get a person to help.\"",
+        "The invoice was in the account data the assistant was given."
+       ]
+      ]
+     }
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "prompt": "Your measure comes back: 20 of 500 answers contain a hallucination, 4%.\n\nThe head of support asks: \"Is 4% good?\"\n\n**What do you tell her?**"
+    }
+   ]
+  },
+  {
+   "id": "trust",
+   "label": "Trust in an AI assistant",
+   "minutes": 9,
+   "context": "A different product. You're in a product data science interview for a general-purpose AI chat assistant. The interviewer asks one open question, then pushes.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**How would you measure trust in the assistant?**\n\nAbout 2 minutes."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The team can put one trust number on its weekly dashboard.\n\n**1.** Which number? Give its formula: what is counted, out of what, over what period.\n\n**2.** Name one way that number could go up while trust did not."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The team tested a panel that lists the sources under each answer. Users were split at random. In each arm, graders marked 500 answers right or wrong, and the logs show whether the user checked the answer.\n\n**1.** Did trust improve?\n\n**2.** Would you ship the panel? Say what would change your mind.",
+     "table": {
+      "columns": [
+       "",
+       "No panel",
+       "Sources panel"
+      ],
+      "rows": [
+       [
+        "Stated trust (survey, 1 to 5)",
+        "3.6",
+        "4.0"
+       ],
+       [
+        "Answers graded wrong",
+        "60 of 500 (12%)",
+        "60 of 500 (12%)"
+       ],
+       [
+        "Right answers the user checked",
+        "132 of 440 (30%)",
+        "66 of 440 (15%)"
+       ],
+       [
+        "Wrong answers the user checked",
+        "27 of 60 (45%)",
+        "15 of 60 (25%)"
+       ]
+      ],
+      "note": "Checked means the user opened a source, searched for the same thing elsewhere within 5 minutes, or asked the assistant to confirm."
+     }
+    }
+   ]
+  }
+ ]
+}

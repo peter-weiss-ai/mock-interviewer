@@ -1,0 +1,304 @@
+{
+ "id": "sql-basics",
+ "title": "SQL basics refresher",
+ "summary": "1 question, 6 parts: six short SQL drills, each with the result to match. Not scored out of 10.",
+ "minutes": 25,
+ "scoreSay": "check sql-basics",
+ "dataset": "workout-app",
+ "runHint": "Run every drill, then compare your result with the table under the drill. If it doesn't match, read the error or find the difference and fix it before you move on.",
+ "rules": [
+  "**25 minutes, 1 question, 6 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later. Each part is one short drill, about 4 minutes.",
+  "**Not scored out of 10.** This rebuilds the SQL basics. What counts is whether each query runs and matches the result shown under the drill.",
+  "**No AI, no search.** One thing is allowed and encouraged: the \"SQL notes for this editor\" box under the tables. Open it whenever you need a form.",
+  "**Type everything by hand.** Don't paste: the typing is the point.",
+  "**Think out loud is optional here.** One line in Approach is enough: what you're counting, and from which table.",
+  "**You get the next drill when you say you're done with this one.** Make each one match before you move on, if you can.",
+  "**The company and its data are made up.** The data comes from a seeded generator, not from a real business or real people.",
+  "**The times are suggestions.** You can go back to an earlier drill, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "drills",
+   "label": "SQL basics drills",
+   "minutes": 25,
+   "unscored": true,
+   "context": "You're on the data team for a home-workout app. The app is free to download and sells training plans. The two tables below are a snapshot taken at the end of Sunday, November 8, 2043. It's raw production data.",
+   "tables": [
+    {
+     "name": "users",
+     "note": "One row per account.",
+     "columns": [
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "signup_date",
+       "date",
+       "'2043-09-14', the day the account was created"
+      ],
+      [
+       "channel",
+       "text",
+       "organic, paid_social, referral or partner"
+      ],
+      [
+       "country",
+       "text",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "events",
+     "note": "What people do in the app. Loaded once a day.",
+     "columns": [
+      [
+       "event_id",
+       "integer",
+       ""
+      ],
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "event_type",
+       "text",
+       "app_open, workout_started, workout_completed or purchase (bought a training plan)"
+      ],
+      [
+       "event_at",
+       "timestamp",
+       "'2043-09-14 18:22:05'"
+      ],
+      [
+       "platform",
+       "text",
+       "ios, android or web"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "This editor runs SQLite. Dates are stored as text, in the formats shown in the schema. These are forms to copy, not answers.",
+    "- Clause order: `SELECT … FROM … JOIN … ON … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT …`",
+    "- CTE: `WITH a AS (SELECT …), b AS (SELECT … FROM a) SELECT … FROM b`. One `WITH`, a comma between the blocks, and the last `SELECT` is the result.",
+    "- Join: `FROM users u LEFT JOIN events e ON e.user_id = u.user_id`. A `LEFT JOIN` keeps every row of the left table. Where nothing matches, the right table's columns are `NULL`.",
+    "- Conditional count: `COUNT(DISTINCT CASE WHEN condition THEN user_id END)`. `COUNT` skips `NULL`, and a `CASE` with no `ELSE` gives `NULL`.",
+    "- A share: `ROUND(100.0 * a / b, 1)`. Without the `100.0`, SQLite divides two whole numbers and drops the decimals.",
+    "- `date(event_at)` gives the day of a timestamp. `date(d, '+7 days')` adds days.",
+    "- `datediff(later, earlier)` gives whole days between two dates or timestamps, and 0 when they're on the same day (added for this editor).",
+    "- `date_trunc('week', d)` gives the Monday of that week, and `date_trunc('month', d)` the first of the month (added for this editor).",
+    "- `x BETWEEN a AND b` includes both ends. Text and dates go in single quotes: `'2043-10-05'`. Comments start with `--`.",
+    "- Window functions work as usual. There is no `QUALIFY`.",
+    "If you'd write something differently in the dialect you know, say so in the talk-through and move on. Correct syntax from another dialect isn't marked down."
+   ],
+   "dialectOpen": true,
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Drill 1",
+     "kind": "sql",
+     "prompt": "**GROUP BY and HAVING.** Signups per country, keeping only the countries with at least 60 signups. Most signups first; break a tie by country name.\n\nColumns: `country`, `users`.",
+     "table": {
+      "columns": [
+       "country",
+       "users"
+      ],
+      "rows": [
+       [
+        "US",
+        281
+       ],
+       [
+        "BR",
+        71
+       ],
+       [
+        "AU",
+        69
+       ],
+       [
+        "CA",
+        61
+       ],
+       [
+        "MX",
+        61
+       ]
+      ],
+      "note": "Your result should match this table. WHERE filters rows before they are grouped; HAVING filters the groups afterwards."
+     }
+    },
+    {
+     "id": "p2",
+     "label": "Drill 2",
+     "kind": "sql",
+     "prompt": "**COUNT(\\*) against COUNT(DISTINCT …).** One row from `events`: how many rows it has, how many distinct events (`event_id`) and how many distinct users.\n\nColumns: `event_rows`, `events`, `users_with_events`.",
+     "table": {
+      "columns": [
+       "event_rows",
+       "events",
+       "users_with_events"
+      ],
+      "rows": [
+       [
+        8132,
+        7853,
+        597
+       ]
+      ],
+      "note": "Your result should match this table. When the first two differ, some events are in the table twice. It's a 10-second check worth running on any table before you count from it."
+     }
+    },
+    {
+     "id": "p3",
+     "label": "Drill 3",
+     "kind": "sql",
+     "prompt": "**LEFT JOIN and IS NULL.** Per channel, how many users have no events at all? Most first; break a tie by channel.\n\nColumns: `channel`, `users_without_events`.",
+     "table": {
+      "columns": [
+       "channel",
+       "users_without_events"
+      ],
+      "rows": [
+       [
+        "paid_social",
+        31
+       ],
+       [
+        "organic",
+        24
+       ],
+       [
+        "partner",
+        3
+       ],
+       [
+        "referral",
+        3
+       ]
+      ],
+      "note": "Your result should match this table. That's 61 users in all. An inner join drops them without any warning, which is why a rate starts from `users` with a LEFT JOIN."
+     }
+    },
+    {
+     "id": "p4",
+     "label": "Drill 4",
+     "kind": "sql",
+     "prompt": "**A conditional count and a share.** Per channel: all users, the users who have ever bought a plan (any event of type `purchase`), and that share as a percentage rounded to 1 decimal. Most users first.\n\nColumns: `channel`, `users`, `buyers`, `pct_buyers`.",
+     "table": {
+      "columns": [
+       "channel",
+       "users",
+       "buyers",
+       "pct_buyers"
+      ],
+      "rows": [
+       [
+        "organic",
+        305,
+        77,
+        25.2
+       ],
+       [
+        "paid_social",
+        190,
+        30,
+        15.8
+       ],
+       [
+        "referral",
+        86,
+        22,
+        25.6
+       ],
+       [
+        "partner",
+        77,
+        20,
+        26.0
+       ]
+      ],
+      "note": "Your result should match this table. If pct_buyers comes out as 25, 15, 25, 25, the division ran on whole numbers: multiply by 100.0 before dividing."
+     }
+    },
+    {
+     "id": "p5",
+     "label": "Drill 5",
+     "kind": "sql",
+     "prompt": "**Counting days from signup.** For the users who signed up before October 5: per signup week (weeks start on Monday), how many users, and how many of them had any event on days 1 to 3 after signing up. The signup day is day 0.\n\nColumns: `signup_week`, `users`, `active_day_1_to_3`.",
+     "table": {
+      "columns": [
+       "signup_week",
+       "users",
+       "active_day_1_to_3"
+      ],
+      "rows": [
+       [
+        "2043-08-31",
+        58,
+        31
+       ],
+       [
+        "2043-09-07",
+        64,
+        38
+       ],
+       [
+        "2043-09-14",
+        61,
+        34
+       ],
+       [
+        "2043-09-21",
+        92,
+        38
+       ],
+       [
+        "2043-09-28",
+        70,
+        36
+       ]
+      ],
+      "note": "Your result should match this table. If you get 29, 35, 29, 31, 31, a timestamp was compared with dates, so anything after midnight on day 3 dropped out. Compare days with days: `datediff(e.event_at, u.signup_date) BETWEEN 1 AND 3`."
+     }
+    },
+    {
+     "id": "p6",
+     "label": "Drill 6",
+     "kind": "sql",
+     "prompt": "**ROW_NUMBER() = 1 in a subquery.** Each buyer's first purchase: which platform was it on? Count buyers by the platform of their first purchase. If two purchases have the same time, the lower `event_id` comes first. Most first.\n\nColumns: `platform`, `buyers`.",
+     "table": {
+      "columns": [
+       "platform",
+       "buyers"
+      ],
+      "rows": [
+       [
+        "ios",
+        66
+       ],
+       [
+        "android",
+        46
+       ],
+       [
+        "web",
+        30
+       ],
+       [
+        null,
+        7
+       ]
+      ],
+      "note": "Your result should match this table. That's 149 buyers in all. The 7 whose first purchase has no platform show up as their own NULL group: keep them and say so, rather than filtering them out."
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,220 @@
+{
+ "id": "mock-diagnostic",
+ "title": "Diagnostic mock",
+ "summary": "Mixed mock: 1 SQL question, 1 product case, 1 experiment question, 1 behavioral question.",
+ "minutes": 45,
+ "scoreSay": "score mock-diagnostic",
+ "dataset": "assistant-app",
+ "runHint": "Running is optional in this session. If the query doesn't run, leave it as written and say in the box above what you meant it to do.",
+ "rules": [
+  "**45 minutes.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**The SQL is graded on what you mean, not on whether it runs.** Say your approach and what you're assuming first, then write the query as far as you can. Half-remembered syntax and pseudo-code are fine. Running it is optional.",
+  "**Answer the spoken questions the way you'd say them.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "sql",
+   "label": "SQL",
+   "minutes": 15,
+   "context": "You're on the data team for a study-help assistant app with free, standard and premium plans. The two tables below are a snapshot taken at the end of November 15, 2043. It's raw production data.",
+   "tables": [
+    {
+     "name": "users",
+     "note": "One row per person who signed up.",
+     "columns": [
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "signup_date",
+       "date",
+       "'2043-10-03'"
+      ],
+      [
+       "plan",
+       "text",
+       "free, standard or premium"
+      ],
+      [
+       "country",
+       "text",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "sessions",
+     "note": "Each time someone opens the assistant. Loaded by a nightly job.",
+     "columns": [
+      [
+       "session_id",
+       "integer",
+       ""
+      ],
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "started_at",
+       "timestamp",
+       "'2043-10-03 14:05:09'"
+      ],
+      [
+       "messages",
+       "integer",
+       "messages the user sent in the session"
+      ],
+      [
+       "device",
+       "text",
+       "web, ios or android"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "This editor runs SQLite. Dates are stored as text, in the formats shown in the schema.",
+    "- `date(started_at)` gives the day of a timestamp",
+    "- `date(signup_date, '+7 days')` adds days",
+    "- `datediff(later, earlier)` gives whole days between two dates (added for this editor)",
+    "- `date_trunc('week', d)` and `date_trunc('month', d)` work (added for this editor)",
+    "- CTEs and window functions work as usual. There is no `QUALIFY`.",
+    "If you'd write something differently in the dialect you know, say so in the talk-through and move on. Correct syntax from another dialect isn't marked down."
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "sql",
+     "prompt": "**Week-2 retention by plan.** Take the users who signed up in October 2043. A user counts as retained if they were active on at least one day from day 7 to day 13 after signing up (the signup day is day 0).\n\nReturn one row per plan: the plan, how many users signed up, how many were retained, and the retention rate."
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "sql",
+     "prompt": "**Top users by plan.** For each plan, who are the 3 users who sent the most messages in October 2043?\n\nReturn the plan, the user, their total messages and their rank within the plan."
+    },
+    {
+     "id": "p3",
+     "label": "Follow-up",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two quick ones, no code needed.\n\n**1.** Before these numbers go to a PM, what did you check, or what would you check, to trust them?\n\n**2.** Your manager asks for the same retention table for November signups, today. What do you tell them?"
+    }
+   ]
+  },
+  {
+   "id": "case",
+   "label": "Product case",
+   "minutes": 10,
+   "context": "You're the product lead for an AI assistant built into a workplace messaging app. Employees ask it questions and it answers from the company's past messages and documents, with links to its sources. It launched to 10% of customer workspaces a month ago.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**How would you measure whether this assistant is successful?**"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "Here's the first month. Adoption looks strong: 40% of people in those workspaces asked at least one question last week. But the thumbs-down rate on answers has gone from 6% to 9% over the month.\n\n**What do you make of that, and what would you look at first?**"
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "prompt": "Leadership wants to roll out to 100% of workspaces next week.\n\n**What's your recommendation, and what would change your mind?**"
+    }
+   ]
+  },
+  {
+   "id": "experiment",
+   "label": "Experiment",
+   "minutes": 10,
+   "context": "Same assistant. The team tested suggested prompts on its empty state: three example questions a new user can tap instead of facing a blank box. New users were randomized 50/50 and the test was planned to run 14 days.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "It's day 6. The PM sends you this readout and wants to ship today.\n\n**What do you tell them?**",
+     "table": {
+      "columns": [
+       "",
+       "Control",
+       "Treatment"
+      ],
+      "rows": [
+       [
+        "Users in the test",
+        "50,400",
+        "48,100"
+       ],
+       [
+        "Asked a question in their first 7 days",
+        "6,048 (12.0%)",
+        "6,205 (12.9%)"
+       ]
+      ],
+      "note": "Difference: +0.9 points, p < 0.001"
+     }
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "Suppose the split had come out clean and the test ran the full 14 days: 12.0% of 50,000 users in control and 12.9% of 50,000 in treatment.\n\n**Roughly what is the 95% interval on the lift, and would you launch?** Rough arithmetic is fine. Show how you got there."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "prompt": "The dashboard splits the result into 12 segments. One of them, Android, shows −2 points with p = 0.03.\n\n**Does that change your recommendation?**"
+    }
+   ]
+  },
+  {
+   "id": "behavioral",
+   "label": "Behavioral",
+   "minutes": 8,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Tell me about a time you disagreed with a decision about what to ship, or when to ship it.** What was the situation, and what did you do?"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**What did you do yourself, as opposed to the team?** And what was the hardest conversation in it?"
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "prompt": "**How did it turn out?** What changed because of you, and how do you know?"
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "prompt": "**What would you do differently now?**"
+    }
+   ]
+  }
+ ]
+}

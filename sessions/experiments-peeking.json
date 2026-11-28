@@ -1,0 +1,67 @@
+{
+ "id": "experiments-peeking",
+ "title": "Peeking and stopping early",
+ "summary": "1 question, 3 parts: Significant on day 3 (3 parts).",
+ "minutes": 16,
+ "scoreSay": "score experiments-peeking",
+ "rules": [
+  "**16 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** First sentence: what you'd do or what you think is wrong. Then the reasons, then what would change your mind. Choose one option and give the reason; don't list options you haven't chosen.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "peek",
+   "label": "Significant on day 3",
+   "minutes": 15,
+   "context": "You're the data scientist at an online store for household essentials. The growth team tested a new prompt that nudges new users to set up a repeat delivery. Users were randomized 50/50 as they signed up. About 5,200 new users sign up each day, and the plan was written before the test: **14 days, about 36,400 users per group**, primary metric the share of users who set up a repeat delivery within 7 days of signing up.",
+   "parts": [
+    {
+     "id": "call",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "It's the end of day 3. The PM sends you the dashboard, which updates daily. \"It's significant. Every day we wait costs us. Can we ship today?\"\n\n**What do you say?** Give it as a 2-minute answer: your recommendation first, then why, then what you'd do instead.",
+     "table": {
+      "columns": [
+       "",
+       "Control",
+       "New prompt"
+      ],
+      "rows": [
+       [
+        "Users in the test (day 3)",
+        "7,800",
+        "7,800"
+       ],
+       [
+        "Set up a repeat delivery",
+        "702 (9.0%)",
+        "780 (10.0%)"
+       ]
+      ],
+      "note": "Difference: +1.0 point, p = 0.03. Planned run: 14 days."
+     }
+    },
+    {
+     "id": "rate",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The PM: \"p = 0.03 means a 3% chance this is luck. That's what the 0.05 rule says. Why does it matter when I look?\"\n\n**1.** Suppose the new prompt does nothing at all, and the team looks at the dashboard every day for 14 days and ships the first time it shows p < 0.05. Roughly how often does the team ship a do-nothing change? Give a number or a range, and say how you'd get it if you had a minute with a computer.\n\n**2.** Say in plain words why looking every day does that."
+    },
+    {
+     "id": "fix",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 3,
+     "prompt": "The PM: \"We can't just wait blindly. Sometimes a test is going badly and we should stop, and sometimes the lift is huge.\"\n\n**1.** Give two ways to let the team look early without inflating false positives. Say what each one asks the team to do.\n\n**2.** Which would you set up for this team, and why?\n\n**3.** The team ships on day 3 anyway, and the PM expects \"+1 point\" in the quarterly forecast. Is +1 point a number to forecast with? Give two reasons it may not hold."
+    }
+   ]
+  }
+ ]
+}

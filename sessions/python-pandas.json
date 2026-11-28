@@ -1,0 +1,193 @@
+{
+ "id": "python-pandas",
+ "title": "pandas without autocomplete",
+ "summary": "2 questions, 4 parts, starting with a 5-minute warm-up that isn't scored: pandas (3 parts).",
+ "minutes": 32,
+ "scoreSay": "score python-pandas",
+ "dataset": "grocery-app",
+ "runHint": "Running is encouraged but optional. Only what you print() shows here. The first run takes a few seconds. If the code doesn't run, leave it as written and say in the box above what you meant it to do.",
+ "rules": [
+  "**32 minutes, 2 questions, 4 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later. Question 1 is a 5-minute warm-up and isn't scored.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. The one exception is the Python reminders box under each question: open it whenever you like.",
+  "**The code is graded on what you mean, not on whether it runs.** For every coding part, say first: your approach and why, what you're assuming, and how you'd check the result. Then write the code as far as you can. If you forget a method name, write what it does and keep going. Pseudo-code is fine.",
+  "**Running the code is encouraged, and still optional.** Only what you `print()` shows up. The first run takes a few seconds while pandas loads; after that, about one.",
+  "**Answer the spoken questions the way you'd say them.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**The company and its data are made up.** The data comes from a seeded generator, not from a real business or real people.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "warmup",
+   "label": "Warm-up (not scored)",
+   "minutes": 5,
+   "context": "This one isn't scored. It gets your hands moving and checks that code runs on this screen. You're on the data team for a grocery delivery app.\n\n- `users.csv`: one row per person who signed up in September 2043: `user_id`, `signup_date`, `channel` (how they found the app: organic, paid or referral)\n\nThe file is in the folder your code runs in, so `pd.read_csv(\"users.csv\")` finds it.",
+   "tables": [
+    {
+     "name": "users.csv",
+     "note": "One row per person who signed up in September 2043.",
+     "columns": [
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "signup_date",
+       "date",
+       "2043-09-14"
+      ],
+      [
+       "channel",
+       "text",
+       "organic, paid or referral"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "Your code runs with pandas, numpy and scipy installed, in the folder that holds this session's files. Only what you `print()` shows up. These say what a call does. If you forget one, write what it does and keep going.",
+    "- `import pandas as pd`, `import numpy as np`, `from scipy import stats`",
+    "- `pd.read_csv(\"file.csv\", parse_dates=[\"col\"])` reads a file into a dataframe; the columns you list are read as dates, the rest as numbers or text",
+    "- `df.head()`, `len(df)`, `df.info()`, `df.describe()` show what you have: first rows, row count, column types, summary numbers",
+    "- `df[df[\"x\"] > 5]` keeps the rows where a condition is true; join conditions with `&` or `|`, each one in its own brackets",
+    "- `a.merge(b, on=\"key\", how=\"left\")` joins two dataframes; `how` is `inner` (the default), `left`, `right` or `outer`",
+    "- `df.groupby(\"col\").agg(total=(\"x\", \"sum\"), n=(\"id\", \"count\"))` gives one row per group; other functions: `mean`, `median`, `min`, `max`, `nunique`",
+    "- `df[\"ts\"].dt.normalize()` sets a timestamp's time of day to midnight; `(d2 - d1).dt.days` is the whole days between two date columns; `d + pd.Timedelta(days=7)` moves a date by 7 days",
+    "- `x = df[\"col\"].to_numpy()` turns a column into a numpy array",
+    "- `np.mean(x)`, `np.median(x)`, `np.sqrt(x)`; `np.var(x, ddof=1)` is the variance dividing by n - 1 (without `ddof` it divides by n)",
+    "- `rng = np.random.default_rng(seed)` makes a random generator; the same seed gives the same draws",
+    "- `rng.choice(x, size=len(x), replace=True)` draws that many values from `x` at random; `replace=True` lets a value be drawn more than once",
+    "- `rng.permutation(x)` returns the values of `x` in a random order",
+    "- `np.concatenate([a, b])` joins two arrays end to end; `x[:k]` is the first k values and `x[k:]` is the rest",
+    "- `np.percentile(x, 90)` is the value that 90% of `x` falls below; pass a list to get several at once",
+    "- `stats.ttest_ind(a, b, equal_var=False)` runs a two-sample t-test and returns the t statistic and the p-value; `equal_var=False` is Welch's version, `True` (the default) pools the two variances",
+    "- `stats.t.sf(t, dof)` is the area to the right of `t` under a t distribution with `dof` degrees of freedom: one tail",
+    "- `stats.norm.ppf(0.975)` is the point on a standard normal curve with 97.5% of the area below it, about 1.96"
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Warm-up",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**Retype, run, change one thing.** Nothing to say out loud for this one.\n\n**1.** Type these five lines into the editor by hand (no pasting) and run them:\n\n```python\nimport pandas as pd\nusers = pd.read_csv(\"users.csv\", parse_dates=[\"signup_date\"])\nprint(users.head())\nby_channel = users.groupby(\"channel\").agg(signups=(\"user_id\", \"count\"))\nprint(by_channel)\n```\n\n**2.** Then make one change: have the table also show each channel's earliest and latest signup date. Run it again.\n\nThe Python reminders box below lists the calls this session uses. Open it once now, so you know what's in it.",
+     "itemsLabel": "steps"
+    }
+   ],
+   "unscored": true
+  },
+  {
+   "id": "pandas",
+   "label": "pandas",
+   "minutes": 25,
+   "context": "You're on the data team for a grocery delivery app. Three files, a snapshot taken at the end of November 15, 2043. It's raw production data.\n\n- `users.csv`: one row per person who signed up in September 2043: `user_id`, `signup_date`, `channel` (organic, paid or referral)\n\n- `visits.csv`: one row each time one of those users opened the app: `user_id`, `visited_at`\n\n- `orders.csv`: one row per order those users placed: `order_id`, `user_id`, `ordered_at`, `amount` (the order total in dollars)\n\nAll three are in the folder your code runs in.",
+   "tables": [
+    {
+     "name": "users.csv",
+     "note": "One row per person who signed up in September 2043.",
+     "columns": [
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "signup_date",
+       "date",
+       "2043-09-14"
+      ],
+      [
+       "channel",
+       "text",
+       "organic, paid or referral"
+      ]
+     ]
+    },
+    {
+     "name": "visits.csv",
+     "note": "One row each time one of those users opened the app.",
+     "columns": [
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "visited_at",
+       "timestamp",
+       "2043-09-14 18:22:05"
+      ]
+     ]
+    },
+    {
+     "name": "orders.csv",
+     "note": "One row per order those users placed. Loaded by a nightly job.",
+     "columns": [
+      [
+       "order_id",
+       "integer",
+       ""
+      ],
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "ordered_at",
+       "timestamp",
+       "2043-09-14 18:22:05"
+      ],
+      [
+       "amount",
+       "number",
+       "order total in dollars"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "Your code runs with pandas, numpy and scipy installed, in the folder that holds this session's files. Only what you `print()` shows up. These say what a call does. If you forget one, write what it does and keep going.",
+    "- `import pandas as pd`, `import numpy as np`, `from scipy import stats`",
+    "- `pd.read_csv(\"file.csv\", parse_dates=[\"col\"])` reads a file into a dataframe; the columns you list are read as dates, the rest as numbers or text",
+    "- `df.head()`, `len(df)`, `df.info()`, `df.describe()` show what you have: first rows, row count, column types, summary numbers",
+    "- `df[df[\"x\"] > 5]` keeps the rows where a condition is true; join conditions with `&` or `|`, each one in its own brackets",
+    "- `a.merge(b, on=\"key\", how=\"left\")` joins two dataframes; `how` is `inner` (the default), `left`, `right` or `outer`",
+    "- `df.groupby(\"col\").agg(total=(\"x\", \"sum\"), n=(\"id\", \"count\"))` gives one row per group; other functions: `mean`, `median`, `min`, `max`, `nunique`",
+    "- `df[\"ts\"].dt.normalize()` sets a timestamp's time of day to midnight; `(d2 - d1).dt.days` is the whole days between two date columns; `d + pd.Timedelta(days=7)` moves a date by 7 days",
+    "- `x = df[\"col\"].to_numpy()` turns a column into a numpy array",
+    "- `np.mean(x)`, `np.median(x)`, `np.sqrt(x)`; `np.var(x, ddof=1)` is the variance dividing by n - 1 (without `ddof` it divides by n)",
+    "- `rng = np.random.default_rng(seed)` makes a random generator; the same seed gives the same draws",
+    "- `rng.choice(x, size=len(x), replace=True)` draws that many values from `x` at random; `replace=True` lets a value be drawn more than once",
+    "- `rng.permutation(x)` returns the values of `x` in a random order",
+    "- `np.concatenate([a, b])` joins two arrays end to end; `x[:k]` is the first k values and `x[k:]` is the rest",
+    "- `np.percentile(x, 90)` is the value that 90% of `x` falls below; pass a list to get several at once",
+    "- `stats.ttest_ind(a, b, equal_var=False)` runs a two-sample t-test and returns the t statistic and the p-value; `equal_var=False` is Welch's version, `True` (the default) pools the two variances",
+    "- `stats.t.sf(t, dof)` is the area to the right of `t` under a t distribution with `dof` degrees of freedom: one tail",
+    "- `stats.norm.ppf(0.975)` is the point on a standard normal curve with 97.5% of the area below it, about 1.96"
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "python",
+     "prompt": "**Week-2 retention by channel.** A user counts as retained if they opened the app on at least one day from day 7 to day 13 after signing up (the signup day is day 0).\n\nPrint one row per channel: the channel, how many users signed up, how many were retained, and the retention rate.\n\nSay it before you type it: your approach and why, what you're assuming, and how you'd check the result."
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "python",
+     "prompt": "**Revenue per user in their first 30 days.** Using `orders.csv`, work out how much each user spent in their first 30 days after signing up.\n\nBuild one row per user with that amount. Print the first few rows and the average revenue per user.\n\nAgain, say it first: approach and why, assumptions, and how you'd check it."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up",
+     "kind": "text",
+     "prompt": "**How would you check that these two results are right?** No code needed.\n\nBe specific: what would you run or look at, and what would you expect to see if the numbers are right?"
+    }
+   ]
+  }
+ ]
+}

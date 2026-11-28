@@ -1,0 +1,295 @@
+{
+ "id": "sql-cohort-retention",
+ "title": "Cohort retention",
+ "summary": "2 questions, 4 parts, starting with a 5-minute warm-up that isn't scored: Cohort retention (3 parts).",
+ "minutes": 31,
+ "scoreSay": "score sql-cohort-retention",
+ "dataset": "workout-app",
+ "runHint": "Running is encouraged in this session, and still optional. If the query doesn't run, read the error and fix what you can. If it still won't run, leave it as written and say in the box above what you meant it to do.",
+ "rules": [
+  "**31 minutes, 2 questions, 4 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later. Question 1 is a 5-minute warm-up and isn't scored.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. One thing on the screen is allowed: the \"SQL notes for this editor\" box under the tables. Open it whenever you want a form.",
+  "**The SQL is graded on what you mean, not on whether it runs.** Say your approach and what you're assuming first, then write the query as far as you can. Half-remembered syntax and pseudo-code are fine.",
+  "**Running the query is encouraged in this session, and still optional.** An error message is the quickest way back to the syntax. If it won't run, leave it as written and say what you meant it to do.",
+  "**Answer the spoken questions the way you'd say them.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**The company and its data are made up.** The data comes from a seeded generator, not from a real business or real people.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "warmup",
+   "label": "Warm-up (not scored)",
+   "unscored": true,
+   "minutes": 5,
+   "context": "You're on the data team for a home-workout app. The app is free to download and sells training plans. The two tables below are a snapshot taken at the end of Sunday, November 8, 2043. It's raw production data. Question 2 uses the same two tables.",
+   "tables": [
+    {
+     "name": "users",
+     "note": "One row per account.",
+     "columns": [
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "signup_date",
+       "date",
+       "'2043-09-14', the day the account was created"
+      ],
+      [
+       "channel",
+       "text",
+       "organic, paid_social, referral or partner"
+      ],
+      [
+       "country",
+       "text",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "events",
+     "note": "What people do in the app. Loaded once a day.",
+     "columns": [
+      [
+       "event_id",
+       "integer",
+       ""
+      ],
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "event_type",
+       "text",
+       "app_open, workout_started, workout_completed or purchase (bought a training plan)"
+      ],
+      [
+       "event_at",
+       "timestamp",
+       "'2043-09-14 18:22:05'"
+      ],
+      [
+       "platform",
+       "text",
+       "ios, android or web"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "This editor runs SQLite. Dates are stored as text, in the formats shown in the schema. These are forms to copy, not answers.",
+    "- Clause order: `SELECT … FROM … JOIN … ON … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT …`",
+    "- CTE: `WITH a AS (SELECT …), b AS (SELECT … FROM a) SELECT … FROM b`. One `WITH`, a comma between the blocks, and the last `SELECT` is the result.",
+    "- Join: `FROM users u LEFT JOIN events e ON e.user_id = u.user_id`. A `LEFT JOIN` keeps every row of the left table. Where nothing matches, the right table's columns are `NULL`.",
+    "- Conditional count: `COUNT(DISTINCT CASE WHEN condition THEN user_id END)`. `COUNT` skips `NULL`, and a `CASE` with no `ELSE` gives `NULL`.",
+    "- A share: `ROUND(100.0 * a / b, 1)`. Without the `100.0`, SQLite divides two whole numbers and drops the decimals.",
+    "- `date(event_at)` gives the day of a timestamp. `date(d, '+7 days')` adds days.",
+    "- `datediff(later, earlier)` gives whole days between two dates or timestamps, and 0 when they're on the same day (added for this editor).",
+    "- `date_trunc('week', d)` gives the Monday of that week, and `date_trunc('month', d)` the first of the month (added for this editor).",
+    "- `x BETWEEN a AND b` includes both ends. Text and dates go in single quotes: `'2043-10-05'`. Comments start with `--`.",
+    "- Window functions work as usual. There is no `QUALIFY`.",
+    "If you'd write something differently in the dialect you know, say so in the talk-through and move on. Correct syntax from another dialect isn't marked down."
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Warm-up",
+     "kind": "sql",
+     "items": 2,
+     "itemsLabel": "steps",
+     "prompt": "**Not scored.** This gets your hands back on the syntax before the real question. The query below counts, for each signup channel, the users who signed up before September 28 and how many of them opened the app on the day after they signed up.\n\n**1.** Type the query into the editor by hand and run it. Don't paste it: the typing is the point. Line breaks and indentation don't matter to SQL. If it errors, read the message, fix the typo and run it again.\n\n```sql\nWITH opens AS (\n  SELECT user_id, date(event_at) AS open_day\n  FROM events\n  WHERE event_type = 'app_open'\n)\nSELECT u.channel,\n  COUNT(DISTINCT u.user_id) AS users,\n  COUNT(DISTINCT CASE\n    WHEN datediff(o.open_day, u.signup_date) = 1\n    THEN u.user_id END) AS opened_day_1\nFROM users u\nLEFT JOIN opens o ON o.user_id = u.user_id\nWHERE u.signup_date < '2043-09-28'\nGROUP BY u.channel\nORDER BY users DESC;\n```\n\n**2.** Then change one thing: count the users who opened the app on any of days 1 to 3 after signing up, call the column `opened_day_1_to_3`, and run it again.\n\nNothing is needed in the Think out loud box for this one."
+    }
+   ]
+  },
+  {
+   "id": "cohort",
+   "label": "Cohort retention",
+   "minutes": 24,
+   "context": "You're on the data team for a home-workout app. The app is free to download and sells training plans. The two tables below are a snapshot taken at the end of Sunday, November 8, 2043. It's raw production data.",
+   "tables": [
+    {
+     "name": "users",
+     "note": "One row per account.",
+     "columns": [
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "signup_date",
+       "date",
+       "'2043-09-14', the day the account was created"
+      ],
+      [
+       "channel",
+       "text",
+       "organic, paid_social, referral or partner"
+      ],
+      [
+       "country",
+       "text",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "events",
+     "note": "What people do in the app. Loaded once a day.",
+     "columns": [
+      [
+       "event_id",
+       "integer",
+       ""
+      ],
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "event_type",
+       "text",
+       "app_open, workout_started, workout_completed or purchase (bought a training plan)"
+      ],
+      [
+       "event_at",
+       "timestamp",
+       "'2043-09-14 18:22:05'"
+      ],
+      [
+       "platform",
+       "text",
+       "ios, android or web"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "This editor runs SQLite. Dates are stored as text, in the formats shown in the schema. These are forms to copy, not answers.",
+    "- Clause order: `SELECT … FROM … JOIN … ON … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT …`",
+    "- CTE: `WITH a AS (SELECT …), b AS (SELECT … FROM a) SELECT … FROM b`. One `WITH`, a comma between the blocks, and the last `SELECT` is the result.",
+    "- Join: `FROM users u LEFT JOIN events e ON e.user_id = u.user_id`. A `LEFT JOIN` keeps every row of the left table. Where nothing matches, the right table's columns are `NULL`.",
+    "- Conditional count: `COUNT(DISTINCT CASE WHEN condition THEN user_id END)`. `COUNT` skips `NULL`, and a `CASE` with no `ELSE` gives `NULL`.",
+    "- A share: `ROUND(100.0 * a / b, 1)`. Without the `100.0`, SQLite divides two whole numbers and drops the decimals.",
+    "- `date(event_at)` gives the day of a timestamp. `date(d, '+7 days')` adds days.",
+    "- `datediff(later, earlier)` gives whole days between two dates or timestamps, and 0 when they're on the same day (added for this editor).",
+    "- `date_trunc('week', d)` gives the Monday of that week, and `date_trunc('month', d)` the first of the month (added for this editor).",
+    "- `x BETWEEN a AND b` includes both ends. Text and dates go in single quotes: `'2043-10-05'`. Comments start with `--`.",
+    "- Window functions work as usual. There is no `QUALIFY`.",
+    "If you'd write something differently in the dialect you know, say so in the talk-through and move on. Correct syntax from another dialect isn't marked down."
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "sql",
+     "prompt": "**Weekly cohort retention.** The growth PM asks: of the users who signed up in a given week, what share are still active 1, 2 and 4 weeks later?\n\nReturn one row per signup week, with weeks starting on Monday: the week, how many users signed up, and the share of them who were active in week 1, in week 2 and in week 4. Week 1 is days 7 to 13 after the user's own signup day, counting the signup day as day 0. Week 2 is days 14 to 20 and week 4 is days 28 to 34.\n\n**In the Think out loud box, before you write the query:** your approach and why, what you're assuming (nulls, duplicates, ties, what counts as active, what the denominator is), and how you'd check the result."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions, no code needed.\n\n**1.** How did you define \"active\" in your query, and why is that the right definition for this app?\n\n**2.** Name one other reasonable definition. How would the table change: which way, by roughly how much, and would it only move the level or could it change which cohorts look good or bad?"
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "A teammate ran this table on the same snapshot, counting any event as active, and sent it to the PM. The PM replied: \"Week-4 retention went from 34% to 27% to zero. What broke in October?\"\n\n**1.** What do you tell the PM?\n\n**2.** Which numbers in this table should not have been sent yet, and on what date will the October 12 cohort's week-4 number be final?",
+     "table": {
+      "columns": [
+       "Signup week",
+       "Users",
+       "Week 1",
+       "Week 2",
+       "Week 4"
+      ],
+      "rows": [
+       [
+        "Aug 31",
+        58,
+        "58.6%",
+        "44.8%",
+        "32.8%"
+       ],
+       [
+        "Sep 7",
+        64,
+        "56.3%",
+        "50.0%",
+        "35.9%"
+       ],
+       [
+        "Sep 14",
+        61,
+        "62.3%",
+        "42.6%",
+        "36.1%"
+       ],
+       [
+        "Sep 21",
+        92,
+        "54.3%",
+        "35.9%",
+        "27.2%"
+       ],
+       [
+        "Sep 28",
+        70,
+        "54.3%",
+        "50.0%",
+        "34.3%"
+       ],
+       [
+        "Oct 5",
+        66,
+        "57.6%",
+        "51.5%",
+        "27.3%"
+       ],
+       [
+        "Oct 12",
+        59,
+        "49.2%",
+        "40.7%",
+        "0.0%"
+       ],
+       [
+        "Oct 19",
+        63,
+        "55.6%",
+        "27.0%",
+        "0.0%"
+       ],
+       [
+        "Oct 26",
+        68,
+        "50.0%",
+        "0.0%",
+        "0.0%"
+       ],
+       [
+        "Nov 2",
+        57,
+        "0.0%",
+        "0.0%",
+        "0.0%"
+       ]
+      ],
+      "note": "Active = any event. Week 1 is days 7 to 13 after signup, week 2 is days 14 to 20, week 4 is days 28 to 34. Snapshot: end of Sunday, November 8, 2043."
+     }
+    }
+   ]
+  }
+ ]
+}

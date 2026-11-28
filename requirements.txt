@@ -1,0 +1,13 @@
+# Only the Python parts of the sessions use these. The server, the data build and the tests need the standard library alone.
+# Exact versions, so every install gets the same code; each one ships wheels for the Pythons it is pinned for.
+numpy==2.0.2; python_version < "3.10"
+numpy==2.2.6; python_version >= "3.10"
+scipy==1.13.1; python_version < "3.10"
+scipy==1.15.3; python_version >= "3.10"
+pandas==2.2.3; python_version < "3.10"
+pandas==2.3.3; python_version >= "3.10"
+# what pandas itself needs
+python-dateutil==2.9.0.post0
+pytz==2025.2
+six==1.17.0
+tzdata==2025.2

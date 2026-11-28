@@ -1,0 +1,123 @@
+{
+ "id": "ai-product-sense",
+ "title": "AI product sense",
+ "summary": "2 questions, each a design case for an AI feature: a general AI assistant (5 parts), then an online gardening community (4 parts). 9 parts in all.",
+ "minutes": 50,
+ "scoreSay": "score ai-product-sense",
+ "rules": [
+  "**50 minutes, 2 questions, 9 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later. Question 1 asks for the pieces of a design answer one part at a time. Question 2 asks for the whole answer in one go, then pushes on it.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** The first sentence is the feature, the metric or the call. The reasoning comes after. Where a part asks for a number (a stop level, a bar), give one and say what would change your mind.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and each part says how many things it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "assistant",
+   "label": "AI assistant",
+   "minutes": 24,
+   "context": "You're a product lead on a general AI assistant, like the chat assistants in wide use today. Assume it can do what these products do today: chat, read files, search the web, remember things across conversations, and carry out multi-step tasks with tools (run code, browse, use apps a person has connected, such as email, calendar and documents).\n\nThe company's goal this year: more people hand the assistant work that takes it minutes or hours, and come back to a finished result.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**Design a feature for that goal.**\n\n**1.** The feature in one sentence, then who it's for and what their problem is: one kind of person in one situation.\n\n**2.** Why AI: what the model does here that a template, a rule or plain search couldn't, and why this company should be the one to build it.\n\n**3.** What you'd ship first, and what you'd leave out of the first version.\n\nThere's no one to ask what the model can and can't do. Write the one question you'd ask about it and the assumption you're going with."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "**How would you know the feature is good?**\n\n**1.** One primary quality metric: its formula, its time window, and who or what decides that an output was right.\n\n**2.** Two guardrails, each with the level at which you'd stop the rollout."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**What is the worst thing this feature could do?**\n\n**1.** One worst case: what happens, to whom, how likely it is, and whether it can be undone.\n\n**2.** What in the design stops it from happening, and what tells you when it has happened anyway.\n\n**3.** The launch bar for it, as a number: the rate of that harm above which you would not launch, and how you'd measure it."
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Three weeks after launch, the most common complaint is some version of: **\"It sounds sure of itself and it's wrong.\"**\n\n**1.** What do you look at first, and which possible causes are you telling apart?\n\n**2.** What do you change, and what number tells you the change worked?"
+    },
+    {
+     "id": "f4",
+     "label": "Follow-up 4",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Six months on, a new model is ready. On your quality metric it makes about half as many errors, and it can work on a task several times longer before it goes off track.\n\n**1.** How does the feature change? Name one thing you'd take out, one thing you'd add, and one thing that stays however good the model gets.\n\n**2.** How do you decide the new model is ready to take over from the old one in this feature?"
+    }
+   ]
+  },
+  {
+   "id": "community",
+   "label": "Gardening community",
+   "minutes": 24,
+   "context": "You're a product lead at a large online community for home gardeners: members post questions and photos in topic groups run by volunteer moderators, other members answer them, and a lot of visitors arrive from a search engine, read one thread and leave without an account. It has no AI features yet.\n\nThe company's goal this year: more of those visitors come back every week.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "items": 5,
+     "prompt": "**Design an AI feature for the community that serves that goal.** This time give the whole answer in one go, in about 9 minutes, the way you would in the room:\n\n**1.** The feature in one sentence, the user and their problem.\n\n**2.** Why AI, and why this community.\n\n**3.** How you'd measure quality: one primary metric with its formula and time window, and one guardrail with its stop level.\n\n**4.** The worst thing it could do, and what you'd do about it before launch.\n\n**5.** How it changes as the model gets better."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Your feature has been live for six weeks, for a random 10% of the visitors it's meant for. Here is last week.\n\n**1.** If it went to 100% of those visitors, about how many serious-problem outputs would there be in a week? Show the arithmetic.\n\n**2.** Leadership wants to go to 100% next week. What's your recommendation, what is the bar that would release the rest (as a number), and what would change your mind?",
+     "table": {
+      "columns": [
+       "",
+       "Last week, at 10%"
+      ],
+      "rows": [
+       [
+        "Visitors who used the feature",
+        "400,000"
+       ],
+       [
+        "Outputs it produced (an answer, a summary, a suggestion: whatever your feature makes)",
+        "1,200,000"
+       ],
+       [
+        "Came back to the community the following week",
+        "21.5% of visitors who had the feature, 20.0% of a holdout who didn't"
+       ],
+       [
+        "People rated a random sample of 500 outputs",
+        "440 fine, 45 minor problem, 15 serious problem"
+       ]
+      ],
+      "note": "Serious problem: it would mislead or harm someone who relied on it. The difference in coming back is larger than week-to-week noise."
+     }
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Set single bad outputs aside. Suppose the feature works as designed and people like it, and over a year it wears down what the community runs on: members answering each other's questions, and volunteers moderating.\n\n**1.** How could your feature do that? Give the most likely route.\n\n**2.** What would you measure to catch it early (the metric, what you compare it with, over what period), and what level would make you change or pull the feature?"
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Your engineering lead pushes back: **\"Half of this first version is workarounds for things the next model will do on its own. Let's wait six months and ship the simple version then.\"**\n\n**1.** Do you wait? Say what you'd ship now, what you'd deliberately not build, and what you'd need to see from a new model before deleting a workaround.\n\n**2.** As the model's error rate falls, does your worst case become less of a worry or more? Say why."
+    }
+   ]
+  }
+ ]
+}

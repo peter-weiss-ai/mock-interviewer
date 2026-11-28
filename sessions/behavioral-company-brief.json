@@ -1,0 +1,47 @@
+{
+ "id": "behavioral-company-brief",
+ "title": "One-page company brief",
+ "summary": "1 question, 3 parts: Company brief (3 parts).",
+ "minutes": 15,
+ "scoreSay": "score behavioral-company-brief",
+ "rules": [
+  "**15 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. That includes any notes you wrote about the company: say what you know from memory, as you would in the room.",
+  "**Pick one company you're preparing for and stay with it.** Any company works. Name it at the start of your first answer.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** The first sentence is the choice, the number or the call. The reasoning comes after. Where a part asks for a threshold or a decision, give one and say what would change your mind.",
+  "**The question has follow-ups.** The list above says how many parts it has, and each part says how many things it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "brief",
+   "label": "Company brief",
+   "minutes": 14,
+   "context": "Choose one company you are preparing for.",
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**Name the company, then give your brief in a few lines.**\n\n**1.** The company, and the team or role you are preparing for.\n\n**2.** How the company makes money, in two or three sentences.\n\n**3.** The three metrics it cares about most, each with how it is calculated."
+    },
+    {
+     "id": "p2",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**What would you measure first if you joined this team?** Pick one metric. Give its formula and its time window, and say what number would tell you something is wrong."
+    },
+    {
+     "id": "p3",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**What do you think of the company's newest feature?** Name the feature first (the one you'd look at in the app).\n\n**1.** Who is it for, and what is it meant to change?\n\n**2.** How would you know in 90 days that it works? One primary metric, one guardrail.\n\n**3.** What would you change about it?"
+    }
+   ]
+  }
+ ]
+}

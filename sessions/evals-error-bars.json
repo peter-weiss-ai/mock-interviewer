@@ -1,0 +1,133 @@
+{
+ "id": "evals-error-bars",
+ "title": "Eval-set size and error bars",
+ "summary": "2 questions, 7 parts: Error bars (4 parts); How many prompts? (3 parts).",
+ "minutes": 34,
+ "scoreSay": "score evals-error-bars",
+ "runHint": "The editor is a calculator in this session. Only what you print() shows here. The first run takes a few seconds.",
+ "rules": [
+  "**34 minutes, 2 questions, 7 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. The one exception is the Calculator reminders box on the screen: open it whenever you like.",
+  "**The Python editor is a calculator here.** Five parts have one. Type the arithmetic, `print()` the result, and put your reasoning and your answers in the Think out loud box. Those parts are graded on how you set the problem up, not on the code. numpy and scipy are available. The first run takes a few seconds.",
+  "**If you stall on a formula, write down how far you got and move on.** Both questions have a part that gives the recipe in words, after you've tried without it. Using it is fine. Getting there without it scores higher.",
+  "**Answer the spoken questions the way you'd say them.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute answer is about 250 to 300 words.",
+  "**Lead with your answer.** The call or the number first, then the reasons, then what you'd do about it.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on and how many questions it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would. Some parts come with a table.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "errorbars",
+   "label": "Error bars",
+   "minutes": 20,
+   "context": "Your eval set has 300 prompts. Each answer is graded pass or fail.\n\n**Model A, in production, passed 237 of the 300 (79.0%). Model B, the candidate, passed 246 of the same 300 prompts (82.0%).**\n\nThe editor is a calculator: only what you `print()` shows, and numpy and scipy are available. These parts are graded on how you set the problem up, not on the code. Put your reasoning and your answers in the Think out loud box.",
+   "dialectTitle": "Calculator reminders",
+   "dialect": [
+    "The editor runs Python with numpy and scipy. Only what you `print()` shows. These say what a call does. None of them is an answer.",
+    "- `import numpy as np` and `from scipy import stats` go at the top",
+    "- `np.sqrt(x)` is the square root, and `x ** 2` is x squared",
+    "- `print(round(x, 4))` prints to 4 decimals, and `print(f\"{x:.1%}\")` prints 0.123 as 12.3%",
+    "- `stats.norm.ppf(q)` is the point on a standard normal curve with a share q of the area below it: `stats.norm.ppf(0.975)` is about 1.96",
+    "- `x = np.array([1] * 3 + [0] * 2)` makes the array 1, 1, 1, 0, 0. `x.mean()` is its mean, and `x.std(ddof=1)` is its standard deviation (dividing by n − 1)"
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**1.** What is the 95% margin of error on model A's pass rate? Say in one sentence what that interval means.\n\n**2.** Is B better than A? Give a 95% interval for the 3-point difference from the numbers above, then answer the question.\n\nSay how you get the standard error in each case. If you get stuck, write down as far as you got and go on to the next part."
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Both models answered the same 300 prompts. No code for this part.\n\n**1.** Does that make the interval you just gave for the difference too wide, too narrow or about right? Say why.\n\n**2.** What one extra piece of data would you ask for, to do it properly? Be exact about what it is."
+    },
+    {
+     "id": "p3",
+     "label": "Part 3",
+     "kind": "python",
+     "items": 2,
+     "prompt": "Here is the extra data: how the two models did, prompt by prompt.\n\n**1.** Give a 95% interval for B minus A that uses the fact that the prompts are the same.\n\n**2.** Compare it with your first interval. What changed, and is B better?\n\nIf you get stuck, write down as far as you got and go on to the next part.",
+     "table": {
+      "columns": [
+       "",
+       "B passed",
+       "B failed",
+       "Total"
+      ],
+      "rows": [
+       [
+        "A passed",
+        222,
+        15,
+        237
+       ],
+       [
+        "A failed",
+        24,
+        39,
+        63
+       ],
+       [
+        "Total",
+        246,
+        54,
+        300
+       ]
+      ],
+      "note": "The two models disagree on 39 of the 300 prompts: only B passed 24 of them, and only A passed 15."
+     }
+    },
+    {
+     "id": "p4",
+     "label": "Part 4",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**The recipe, in words.** If you already have your numbers, use this to check them. If you got stuck, start here.\n\n- The standard error of one pass rate is the square root of p × (1 − p) ÷ n. The 95% margin of error is about 1.96 standard errors.\n\n- If two pass rates come from two separate sets of prompts, the standard error of their difference is the square root of the sum of the two squared standard errors.\n\n- If both models answered the same prompts, give each prompt a difference: +1 where only B passed, −1 where only A passed, 0 where the two agreed. The difference in pass rates is the mean of those 300 numbers, and its standard error is their standard deviation ÷ √300.\n\n**1.** Finish the arithmetic. Print A's margin of error, the interval for B minus A as if the prompts were separate, and the interval from the per-prompt differences, all in percentage points.\n\n**2.** Is B better? Make the call, and say what would change your mind."
+    }
+   ]
+  },
+  {
+   "id": "samplesize",
+   "label": "How many prompts?",
+   "minutes": 12,
+   "context": "The same eval set. Models pass about 80% of its prompts, and on the 300 prompts models A and B disagreed on 39 (13%).\n\nThe editor is a calculator, as before: only what you `print()` shows, and these parts are graded on the setup, not the code. Put your reasoning and your answers in the Think out loud box.",
+   "dialectTitle": "Calculator reminders",
+   "dialect": [
+    "The editor runs Python with numpy and scipy. Only what you `print()` shows. These say what a call does. None of them is an answer.",
+    "- `import numpy as np` and `from scipy import stats` go at the top",
+    "- `np.sqrt(x)` is the square root, and `x ** 2` is x squared",
+    "- `print(round(x, 4))` prints to 4 decimals, and `print(f\"{x:.1%}\")` prints 0.123 as 12.3%",
+    "- `stats.norm.ppf(q)` is the point on a standard normal curve with a share q of the area below it: `stats.norm.ppf(0.975)` is about 1.96",
+    "- `x = np.array([1] * 3 + [0] * 2)` makes the array 1, 1, 1, 0, 0. `x.mean()` is its mean, and `x.std(ddof=1)` is its standard deviation (dividing by n − 1)"
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**How many prompts would you need to see a 3-point difference between two models?** Rough is fine: the setup matters more than the last digit.\n\n**1.** First suppose each model gets its own set of prompts. Give the number per model, and say what it buys: how often you'd catch a real 3-point difference, and how often you'd call a difference when there is none.\n\n**2.** Now suppose both models run on the same prompts and disagree on about 13% of them, as A and B did. Give the number of prompts.\n\nIf you get stuck, write down as far as you got and go on to the next part."
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**The recipe, in words.** If you already have your numbers, use this to check them. If you got stuck, start here.\n\n- To catch a real difference 80% of the time, testing at the usual 5% level, the difference has to be about 2.8 standard errors (1.96 + 0.84). So the standard error of the difference has to come down to the difference ÷ 2.8.\n\n- Separate prompts for each model: the squared standard error of the difference is (p₁ × (1 − p₁) + p₂ × (1 − p₂)) ÷ n, with n prompts per model.\n\n- The same prompts for both: the squared standard error is the variance of the per-prompt differences ÷ n. For two models that disagree on 13% of prompts and differ by 3 points, that variance is 0.13 − 0.03².\n\n- Set the standard error equal to the difference ÷ 2.8 and solve for n.\n\n**1.** Finish the arithmetic for both cases, with pass rates of 79% and 82%.\n\n**2.** What can the 300 prompts you have see? Give the smallest difference they would catch 80% of the time, with both models on the same prompts."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up",
+     "kind": "text",
+     "prompt": "Writing one new prompt and its grading notes takes a domain expert about 10 minutes. You have the 300 prompts and the prompt-by-prompt results for A and B. Model B costs 30% less to run than A, and the team wants a decision on B this month.\n\n**What do you do?** Pick one plan, with its numbers, and say what you'd tell the team."
+    }
+   ]
+  }
+ ]
+}

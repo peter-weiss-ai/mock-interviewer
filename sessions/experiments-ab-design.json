@@ -1,0 +1,134 @@
+{
+ "id": "experiments-ab-design",
+ "title": "A/B test design and sample size",
+ "summary": "3 questions, 10 parts, all out loud. 1: design an A/B test for a new AI chat box on a recipe website, then size it (4 parts). 2: design and size a second test for a different product (3 parts). 3: a result that isn't clear-cut, and what you recommend (3 parts).",
+ "minutes": 50,
+ "scoreSay": "score experiments-ab-design",
+ "runHint": "The code box is a calculator in this session. Only what you print() shows here, and the first run takes a few seconds. Running is optional: rough arithmetic said in the box above counts just as much.",
+ "rules": [
+  "**50 minutes, 3 questions, 10 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** First sentence: the recommendation, the metric or the number. Then the reasoning. Name one primary metric, with its formula and its time window, and don't list alternatives you haven't chosen.",
+  "**Five parts have a code box. It's a calculator.** Say the setup in the box above it, then write the arithmetic and `print()` the result. Only what you print shows. numpy and scipy are there if you want them. These parts are graded on the setup, not the code.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Take the questions in order.** Question 3 continues question 2. The times are suggestions, but the total is fixed.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business."
+ ],
+ "questions": [
+  {
+   "id": "recipes",
+   "label": "Recipe-site chat box",
+   "minutes": 21,
+   "context": "You're the data scientist on the search team of a large recipe website. The team has built an AI chat box for search: a user types a question in plain words and gets a short answer written from the site's recipes and reader notes, with links to the recipes it used. Today a search returns a list of recipes. Leadership wants an A/B test before deciding whether to launch.",
+   "parts": [
+    {
+     "id": "design",
+     "label": "Question",
+     "kind": "text",
+     "items": 4,
+     "prompt": "**Design the A/B test.** Say it the way you would to an interviewer, in this order:\n\n**1. Goal.** What is the chat box for, and what do you expect it to change? One or two sentences.\n\n**2. Metrics.** One primary metric, with its formula (what is counted, divided by what) and its time window. Then two or three guardrails, each tied to a way this feature could do harm.\n\n**3. Randomization.** What is randomized, who is in the test, and when someone enters it.\n\n**4. Decision rule.** Written before any data comes in: what result means launch, what means don't launch, and what happens in between?\n\nLeave sample size and run time for the next part."
+    },
+    {
+     "id": "size",
+     "label": "Follow-up 1",
+     "kind": "python",
+     "prompt": "**How many users do you need in each group?**\n\nThe team has settled these (your design may differ, and that's fine):\n\n- In the test: logged-in users, randomized by user ID, half to each group. A user enters at their first search after the test starts.\n\n- Primary metric: the share of users in the test who search again on a later day within 7 days of entering. Each user counts once, as a yes or a no.\n\n- Baseline: 30% of searchers do that today.\n\n- Smallest lift worth having: 1 percentage point, from 30% to 31%.\n\nUse the rule of thumb for sample size. Say what each piece of it is, then do the arithmetic. If you can't recall the rule, say what you do remember and move on: the next part gives it.\n\nThe code box is a calculator here: write the arithmetic and `print()` the result (`**` is a power). This part is graded on the setup you say in the box above it, not on the code."
+    },
+    {
+     "id": "days",
+     "label": "Follow-up 2",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**The rule, in words.** If you have a number, check it against this. If you got stuck, start here.\n\n- Users per group ≈ 16 × variance ÷ lift².\n\n- For a yes-or-no metric the variance is p × (1 − p), where p is the baseline rate.\n\n- The lift is in the same units as p, so 1 point is 0.01.\n\n**1.** Finish or check the arithmetic: users per group, and users in the whole test.\n\n**2.** About 8,000 users would enter the test each day, each counted once, on the day of their first search. How many days do you run the test, and on which day can you read the final result? Give one number for each, and the reason."
+    },
+    {
+     "id": "pushback",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The PM reads your plan and pushes back twice.\n\n**1.** \"Why isn't the primary metric questions asked in the chat box, per user? That's the thing we built.\" What do you say?\n\n**2.** \"That's too slow. Flip a coin on every search, not on every user, and we'd have the sample in a couple of days.\" What do you say?"
+    }
+   ]
+  },
+  {
+   "id": "reminder",
+   "label": "Reminder test",
+   "minutes": 17,
+   "context": "You're the data scientist at a language-learning app. It's free with ads, and a paid plan removes them. Most new users stop within their first week. The growth team wants to test an evening reminder: a push notification at 7 pm local time on any day a new user hasn't done a lesson yet. Today new users get no reminders.",
+   "parts": [
+    {
+     "id": "design",
+     "label": "Question",
+     "kind": "text",
+     "items": 4,
+     "itemsLabel": "pieces",
+     "prompt": "**Design the test, end to end.** There's no outline on the screen this time. Open with one sentence: what you'd test, on whom, and what result would make you launch. Then cover the same four pieces as in question 1, with the detail an interviewer would expect:\n\n**1.** the goal, **2.** the metrics, **3.** the randomization, **4.** the decision rule.\n\nLeave the sample size for the next part."
+    },
+    {
+     "id": "size",
+     "label": "Follow-up 1",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**Size it.** The team has settled these (your design may differ):\n\n- In the test: new users who allow notifications at signup, randomized by user ID at signup, half to each group. About 2,600 such users sign up each day.\n\n- Primary metric: week-2 retention, the share of users in the test who do at least one lesson on days 7 to 13 after signup (the signup day is day 0).\n\n- Baseline: 26%.\n\n- Smallest lift worth having: 5% relative. Below that, the team would rather use the evening notification for something else.\n\n**1.** How many users do you need in each group?\n\n**2.** How many days of signups is that, and on which day of the test can you read the final result?\n\nThe code box is a calculator again: graded on the setup you say, not the code."
+    },
+    {
+     "id": "cap",
+     "label": "Follow-up 2",
+     "kind": "python",
+     "items": 2,
+     "prompt": "The sizing comes to this: 5% of 26% is 1.3 points, which takes about 18,200 users per group, or about 14 days of signups at 50/50.\n\nBefore the test starts, the head of notifications sets a limit: no more than 10% of these new users may get the reminder until it's shown not to make people turn notifications off. So the reminder group gets about 260 users a day.\n\n**1.** With 10% getting the reminder and another 10% as the control group, how many days of signups do you need?\n\n**2.** Can you shorten that without sending the reminder to more people? Say how, and give the new number of days. Your best estimate is fine.\n\nCalculator again."
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "label": "The result",
+   "minutes": 10,
+   "context": "The limit was lifted before the test began, so the reminder test from question 2 ran the way the team first planned it: half of the new users got the reminder, and every user's days 7 to 13 are now in.\n\nThe decision rule written before the test: launch if week-2 retention is higher with the reminder at p < 0.05, and neither uninstalls nor people turning notifications off are worse.",
+   "parts": [
+    {
+     "id": "call",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "The readout: week-2 retention is 26.0% without the reminder and 26.8% with it. That's **+0.8 points, with p = 0.08**. Uninstalls and people turning notifications off are the same in both groups.\n\nThe PM asks: \"So is that a yes or a no?\"\n\n**What do you recommend?**"
+    },
+    {
+     "id": "interval",
+     "label": "Follow-up 1",
+     "kind": "python",
+     "items": 2,
+     "prompt": "Here are the counts behind the readout. The smallest lift worth having was 1.3 points (5% of 26%).\n\n**1.** Work out the 95% interval for the lift, in points. Say how you get the standard error.\n\n**2.** Read the interval to the PM in two or three sentences: where is zero in it, and where is 1.3?\n\nCalculator again (`from math import sqrt` gives square roots): graded on the setup you say, not the code.",
+     "table": {
+      "columns": [
+       "",
+       "No reminder",
+       "Reminder"
+      ],
+      "rows": [
+       [
+        "Users in the test",
+        "18,214",
+        "18,186"
+       ],
+       [
+        "Did a lesson on days 7 to 13",
+        "4,736 (26.0%)",
+        "4,874 (26.8%)"
+       ]
+      ],
+      "note": "Difference: +0.8 points (+3.1% relative), p = 0.08"
+     }
+    },
+    {
+     "id": "final",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The interval runs from about −0.1 to +1.7 points.\n\nThe PM: \"0.08 is nearly 0.05. Leave it running and we'll call it the day it gets there.\"\n\n**1.** What do you say to that? If the team does want more evidence, say what you'd run and roughly how many users it takes.\n\n**2.** Give your final recommendation in one sentence, and the one result that would change it."
+    }
+   ]
+  }
+ ]
+}

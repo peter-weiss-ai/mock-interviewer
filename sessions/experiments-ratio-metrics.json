@@ -1,0 +1,48 @@
+{
+ "id": "experiments-ratio-metrics",
+ "title": "Ratio metrics",
+ "summary": "1 question, 3 parts: Ratio metrics (3 parts).",
+ "minutes": 12,
+ "scoreSay": "score experiments-ratio-metrics",
+ "rules": [
+  "**12 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**It starts with a 2-minute answer.** Say what the idea is, when you'd use it, and one pitfall. No derivations. Then there are two follow-ups: a small scenario with numbers, and a pitfall or a case where you wouldn't use it. Rough arithmetic is fine, and show how you got there.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). A 2-minute spoken answer is about 250 to 300 words. Typed bullets are fine too.",
+  "**Lead with your answer.** Say your recommendation or your main point first, then the reasons.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "ratio",
+   "label": "Ratio metrics",
+   "minutes": 11,
+   "context": "Search results on a shopping app. The team randomizes by user, 10,000 users per arm, and the metric is click-through rate: clicks divided by results viewed.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "2-minute answer",
+     "kind": "text",
+     "prompt": "**Why can't you run a plain t-test on click-through rate per page view?** Say what goes wrong, what you'd do instead, and one pitfall."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Each arm has 10,000 users and 200,000 views. Control got 8,000 clicks (4.0%), treatment 8,400 (4.2%). A teammate treats every view as an independent trial.\n\n**1.** Roughly what standard error and what z-score does the teammate get for the 0.2-point difference? Show how.\n**2.** Is the true uncertainty larger or smaller than that, and why? Say roughly by how much if you can."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "**1.** If the team had randomized each page view separately, instead of each user, would the plain test be fine?\n**2.** One user in the treatment arm is a bot with 50,000 views and no clicks. What does it do to the ratio, and what do you do?"
+    }
+   ]
+  }
+ ]
+}

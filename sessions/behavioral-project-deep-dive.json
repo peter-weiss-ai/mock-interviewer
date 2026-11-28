@@ -1,0 +1,83 @@
+{
+ "id": "behavioral-project-deep-dive",
+ "title": "Project deep dive",
+ "summary": "1 question, 8 parts: Project deep dive (8 parts).",
+ "minutes": 42,
+ "scoreSay": "score behavioral-project-deep-dive",
+ "rules": [
+  "**42 minutes, 1 question, 8 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat, your notes and other tabs first.",
+  "**Answer the way you'd say it to an interviewer.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typing is fine too, but write sentences, not bullets: the length is part of what gets scored.",
+  "**Tell it as a decision.** Whatever the work was, say what was decided, for whom, and what it cost.",
+  "**This is the project deep dive, about 40 minutes.** Open with a walk-through of 3 to 4 minutes spoken, which is 400 to 550 words. Then the follow-ups: short, direct answers, about a minute spoken for each numbered question. The project can be one you have already told a story about.",
+  "**If you didn't measure something, say so, then say how you would.** Don't fill a gap with a number you don't have. \"I measured it and I don't remember the exact figure\" is a fine start if the reasoning follows.",
+  "**The deep dive has 7 follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would. A part that asks more than one thing says how many and numbers them.",
+  "**The interviewer is scripted.** The follow-ups are the same whatever story or project you pick. If one doesn't fit, say so in a sentence and answer the nearest thing that does. If one asks for something you already said, say it again in a line and go further.",
+  "**The times are suggestions.** Leave about 4 minutes for the walk-through and 5 for each follow-up."
+ ],
+ "questions": [
+  {
+   "id": "deep-dive",
+   "label": "Project deep dive",
+   "minutes": 40,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Walk me through your most important AI or data project.** Take 3 to 4 minutes: about 400 to 550 words."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** How did you know it worked? Give me the evidence.\n\n**2.** What caveat would you attach to that evidence?"
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 3,
+     "prompt": "Three questions.\n\n**1.** How big was the eval set, or whatever set of cases you measured on?\n\n**2.** Where did the cases come from?\n\n**3.** Why was that enough to trust the result? If it wasn't, say what it could and could not show."
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** Who or what scored the outputs?\n\n**2.** How did you check that the scorers agreed with each other?"
+    },
+    {
+     "id": "f4",
+     "label": "Follow-up 4",
+     "kind": "text",
+     "items": 3,
+     "prompt": "Three questions. If no LLM did any of the scoring, answer them for whatever did.\n\n**1.** Where was the LLM judge biased or wrong?\n\n**2.** How did you find out?\n\n**3.** What did you change because of it?"
+    },
+    {
+     "id": "f5",
+     "label": "Follow-up 5",
+     "kind": "text",
+     "items": 3,
+     "prompt": "Three questions.\n\n**1.** When one version scored higher than another, how did you decide the difference was real and not noise? Name the test or the interval.\n\n**2.** What counted as one observation in that test?\n\n**3.** What did you do when a result was inside the noise?"
+    },
+    {
+     "id": "f6",
+     "label": "Follow-up 6",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What other approach did you seriously consider, and why didn't you take it?\n\n**2.** What did the approach you chose cost you: in quality, in money or in time?"
+    },
+    {
+     "id": "f7",
+     "label": "Follow-up 7",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What would you do differently if you started this project again today?\n\n**2.** Name one decision all this measurement changed: something that shipped, was held back, or was built differently because of it."
+    }
+   ]
+  }
+ ]
+}

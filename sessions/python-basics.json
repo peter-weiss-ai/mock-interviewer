@@ -1,0 +1,252 @@
+{
+ "id": "python-basics",
+ "title": "Python and pandas refresher",
+ "summary": "1 question, 7 parts: seven short Python drills (3 in plain Python and numpy, 4 in pandas), each with the output to match. Not scored out of 10.",
+ "minutes": 35,
+ "scoreSay": "check python-basics",
+ "dataset": "workout-app-files",
+ "runHint": "Run every drill, then compare what it prints with the output shown under the drill. Only what you print() shows here. The first run takes a few seconds. If it doesn't match, read the error or find the difference and fix it before you move on.",
+ "rules": [
+  "**35 minutes, 1 question, 7 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later. Each part is one short drill, about 5 minutes. Drills 1–3 are plain Python and numpy; drills 4–7 are pandas.",
+  "**Not scored out of 10.** This gets Python back into your hands before the stats and pandas sessions. What counts is whether each drill runs and prints the output shown under it.",
+  "**No AI, no search.** One thing is allowed and encouraged: the \"Python reminders\" box under the files. Open it whenever you need a form.",
+  "**Type everything by hand.** Don't paste: the typing is the point.",
+  "**Each drill is a fresh run.** Nothing carries over from the drill before, so start each one with its `import` lines, and read the files again in each pandas drill.",
+  "**Only what you `print()` shows up.** The first run takes a few seconds while pandas loads; after that, about one.",
+  "**Think out loud is optional here.** One line in Approach is enough: what you're computing, and from which file.",
+  "**You get the next drill when you say you're done with this one.** Make each one match before you move on, if you can.",
+  "**The company and its data are made up.** The data comes from a seeded generator, not from a real business or real people.",
+  "**The times are suggestions.** You can go back to an earlier drill, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "drills",
+   "label": "Python and pandas drills",
+   "minutes": 35,
+   "unscored": true,
+   "context": "You're on the data team for a home-workout app, the same one as in the SQL basics drills. The app is free to download and sells training plans.\n\nDrills 1–3 need no files. Drills 4–7 read the two files below, which hold the same rows as the SQL tables: a snapshot taken at the end of Sunday, November 8, 2043. Both are in the folder your code runs in, so `pd.read_csv(\"users.csv\")` finds them.",
+   "tables": [
+    {
+     "name": "users.csv",
+     "note": "One row per account.",
+     "columns": [
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "signup_date",
+       "date",
+       "'2043-09-14', the day the account was created"
+      ],
+      [
+       "channel",
+       "text",
+       "organic, paid_social, referral or partner"
+      ],
+      [
+       "country",
+       "text",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "events.csv",
+     "note": "What people do in the app. Loaded once a day.",
+     "columns": [
+      [
+       "event_id",
+       "integer",
+       ""
+      ],
+      [
+       "user_id",
+       "integer",
+       ""
+      ],
+      [
+       "event_type",
+       "text",
+       "app_open, workout_started, workout_completed or purchase (bought a training plan)"
+      ],
+      [
+       "event_at",
+       "timestamp",
+       "'2043-09-14 18:22:05'"
+      ],
+      [
+       "platform",
+       "text",
+       "ios, android or web"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "Your code runs with pandas, numpy and scipy installed, in the folder that holds the two files. Only what you `print()` shows up. These are forms to copy, not answers.",
+    "**Plain Python**",
+    "- A function: `def name(xs):`, then the body indented by 4 spaces, ending with `return value`. The colon and the indent are part of the syntax.",
+    "- A loop: `for x in xs:` goes through a list one value at a time; `for i in range(1000):` repeats 1,000 times. `total += x` adds to a running total.",
+    "- A condition: `if x > 0:`. A filtered list in one line: `[x for x in xs if x > 0]`.",
+    "- `results = []` starts an empty list; `results.append(v)` adds a value to the end; `len(xs)` is how many values it has.",
+    "- `print(a, b)` prints both on one line; `round(v, 2)` rounds to 2 decimals.",
+    "**numpy**",
+    "- `import numpy as np`, then `x = np.array([1, 2, 3])`",
+    "- `np.mean(x)`; `np.var(x, ddof=1)` is the variance dividing by n - 1 (without `ddof` it divides by n)",
+    "- `x > 0` gives True or False for each value; `x[x > 0]` keeps the values where it's True; `(x > 0).sum()` counts them, and `np.mean(x > 0)` is the share",
+    "- `rng = np.random.default_rng(1)` makes a random generator; the same seed and the same calls in the same order give the same numbers",
+    "- `rng.permutation(x)` returns the values of `x` in a random order; `rng.choice(x, size=len(x), replace=True)` draws that many values at random, and a value can be drawn more than once",
+    "- `rng.random(7)` gives 7 random numbers between 0 and 1",
+    "**pandas**",
+    "- `import pandas as pd`, then `df = pd.read_csv(\"file.csv\", parse_dates=[\"col\"])`: the columns you list are read as dates",
+    "- `df.shape` is (rows, columns); `df.head()` shows the first rows; `len(df)` is the row count",
+    "- `df[\"col\"]` is one column; `df[\"new\"] = …` adds a column",
+    "- `df[df[\"x\"] > 5]` keeps the rows where a condition is true. Join two conditions with `&`, each one in its own brackets: `df[(df[\"a\"] == \"US\") & (df[\"d\"] >= \"2043-10-01\")]`",
+    "- `(pd.Timestamp(\"2043-11-08\") - df[\"d\"]).dt.days` is the whole days from each date in `d` to November 8",
+    "- `df.groupby(\"col\").agg(n=(\"id\", \"count\"), total=(\"x\", \"sum\")).reset_index()` gives one row per group; other functions: `mean`, `min`, `max`, `nunique`",
+    "- `df.sort_values([\"a\", \"b\"], ascending=[False, True])` sorts by `a` from high to low, then by `b` from A to Z",
+    "- `a.merge(b, on=\"key\", how=\"left\")` joins two dataframes and keeps every row of `a`; where nothing in `b` matches, `b`'s columns are empty (they print as NaN)",
+    "- `df[\"col\"].isna()` is True where a value is missing",
+    "- `df[\"col\"].unique()` is the distinct values of a column; `df[\"id\"].isin(values)` is True where the id is one of `values`",
+    "- The sum of a True/False column is how many are True; its mean is the share that's True",
+    "If you'd write something another way and it prints the same thing, that's fine."
+   ],
+   "dialectOpen": true,
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Drill 1",
+     "kind": "python",
+     "prompt": "**A list, a loop and a function.** Eight users' workout minutes this week:\n\n```python\nminutes = [30, 45, 0, 20, 60, 25, 0, 60]\n```\n\nWrite a function `mean(xs)` that adds the values up with a `for` loop and divides by how many there are. Don't use `sum()` or numpy here: the loop is the point.\n\nPrint the mean of all eight, then the mean of only the users who worked out (minutes above 0). It should print:\n\n```\n30.0\n40.0\n```\n\nIf Python says `IndentationError` or `expected ':'`, check the colon at the end of the `def`, `for` and `if` lines and the 4 spaces under each."
+    },
+    {
+     "id": "p2",
+     "label": "Drill 2",
+     "kind": "python",
+     "prompt": "**numpy: an array, a filter, a shuffle and a resample.** Put the same eight numbers in a numpy array called `x`. Then make a random generator with seed 1: `rng = np.random.default_rng(1)`.\n\nPrint these five things, in this order:\n\n- the mean of `x`\n\n- the variance of `x`, dividing by n - 1, rounded to 2 decimals\n\n- the mean of the values above 0\n\n- `rng.permutation(x)`\n\n- `rng.choice(x, size=len(x), replace=True)`\n\nIt should print:\n\n```\n30.0\n564.29\n40.0\n[25 30 45 60  0  0 20 60]\n[ 0 20  0  0  0 20 25 60]\n```\n\nA variance of 493.75 means it divided by n: add `ddof=1`. Look at the last two lines: the shuffle has the same eight values in a new order, and the resample repeats some values and leaves others out. If your last two lines differ, check the seed and the order of the two calls."
+    },
+    {
+     "id": "p3",
+     "label": "Drill 3",
+     "kind": "python",
+     "prompt": "**A loop that repeats and collects.** Say a user opens the app on any given day with probability 0.3. In a 7-day week, how often do they open it on 3 or more days? Simulate it:\n\n- Make `rng = np.random.default_rng(1)` and start an empty list.\n\n- Repeat 10,000 times: draw one week with `rng.random(7)`, count how many of the 7 numbers are below 0.3, and append that count to the list.\n\n- Print the share of the 10,000 weeks with a count of 3 or more.\n\nIt should print:\n\n```\n0.3541\n```\n\nThe exact answer is 0.353, so anything near 0.35 means the loop is right; 0.3541 needs the same seed and the same calls. If you get about 0.125, you counted more than 3, not 3 or more."
+    },
+    {
+     "id": "p4",
+     "label": "Drill 4",
+     "kind": "python",
+     "prompt": "**pandas: read a file, filter it, add a column.** Read `users.csv` with `signup_date` as a date. Print three things:\n\n- the shape of the dataframe\n\n- how many users are in the US and signed up on or after October 1, 2043\n\n- the mean of a new column, `days_since_signup`: whole days from `signup_date` to the snapshot day, November 8, 2043, rounded to 1 decimal\n\nIt should print:\n\n```\n(658, 4)\n152\n35.0\n```\n\nIf the date subtraction fails with `unsupported operand type(s)`, the file was read without `parse_dates`, so `signup_date` is still text. 151 means `>` where it should be `>=`."
+    },
+    {
+     "id": "p5",
+     "label": "Drill 5",
+     "kind": "python",
+     "prompt": "**pandas: group, count, filter the groups, sort.** The first SQL basics drill, now in pandas. Signups per country, keeping only the countries with at least 60 signups. Most signups first; break a tie by country name.\n\nColumns: `country`, `users`. Print the table.",
+     "table": {
+      "columns": [
+       "country",
+       "users"
+      ],
+      "rows": [
+       [
+        "US",
+        281
+       ],
+       [
+        "BR",
+        71
+       ],
+       [
+        "AU",
+        69
+       ],
+       [
+        "CA",
+        61
+       ],
+       [
+        "MX",
+        61
+       ]
+      ],
+      "note": "Your printed table should have these rows in this order. pandas also prints its own row labels down the left side (6, 1, 0, 2, 5 here): ignore them. In SQL the filter on groups was HAVING; in pandas you group first, then filter the grouped table like any other dataframe."
+     }
+    },
+    {
+     "id": "p6",
+     "label": "Drill 6",
+     "kind": "python",
+     "prompt": "**pandas: a left merge, and the rows with no match.** The third SQL drill, now in pandas. Per channel, how many users have no events at all? Most first; break a tie by channel.\n\nRead both files, merge `events` onto `users` so that every user is kept, keep the rows where the event columns are empty, then count per channel.\n\nColumns: `channel`, `users_without_events`. Print the table.",
+     "table": {
+      "columns": [
+       "channel",
+       "users_without_events"
+      ],
+      "rows": [
+       [
+        "paid_social",
+        31
+       ],
+       [
+        "organic",
+        24
+       ],
+       [
+        "partner",
+        3
+       ],
+       [
+        "referral",
+        3
+       ]
+      ],
+      "note": "Your printed table should have these rows in this order. That's 61 users in all. An empty table means the merge was an inner join (the default), which drops these users: add how=\"left\". The merged dataframe has 8,193 rows: one per event, plus one for each user with none."
+     }
+    },
+    {
+     "id": "p7",
+     "label": "Drill 7",
+     "kind": "python",
+     "prompt": "**pandas: a True/False column and a share per group.** The fourth SQL drill, now in pandas. Per channel: all users, the users who have ever bought a plan (any event of type `purchase`), and that share as a percentage rounded to 1 decimal. Most users first.\n\nOne way: get the distinct `user_id`s that have a purchase event, add a True/False column `bought` to `users`, then group by channel.\n\nColumns: `channel`, `users`, `buyers`, `pct_buyers`. Print the table.",
+     "table": {
+      "columns": [
+       "channel",
+       "users",
+       "buyers",
+       "pct_buyers"
+      ],
+      "rows": [
+       [
+        "organic",
+        305,
+        77,
+        "25.2"
+       ],
+       [
+        "paid_social",
+        190,
+        30,
+        "15.8"
+       ],
+       [
+        "referral",
+        86,
+        22,
+        "25.6"
+       ],
+       [
+        "partner",
+        77,
+        20,
+        "26.0"
+       ]
+      ],
+      "note": "Your printed table should have these rows in this order. Buyers of 96, 34, 30, 22 means purchase rows were counted, not people: some users bought more than once and some events are in the file twice. Users of 324, 194, 94, 79 means rows of a merged table were counted, not users."
+     }
+    }
+   ]
+  }
+ ]
+}

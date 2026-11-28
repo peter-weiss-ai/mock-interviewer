@@ -1,0 +1,80 @@
+{
+ "id": "ai-rag-vs-fine-tuning",
+ "title": "Prompting vs RAG vs fine-tuning",
+ "summary": "1 question, 3 parts: Prompting, RAG or fine-tuning (3 parts).",
+ "minutes": 13,
+ "scoreSay": "score ai-rag-vs-fine-tuning",
+ "rules": [
+  "**13 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. Every number you need is on the screen.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** The first sentence is the choice, the number or the call. The reasoning comes after. Where a part asks for a threshold, give a number and say what would change your mind.",
+  "**The question has follow-ups.** The list above says how many parts it has, and each part says how many things it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "approach",
+   "label": "Prompting, RAG or fine-tuning",
+   "minutes": 12,
+   "context": "Four short scenarios, then one follow-up. For each scenario choose the next thing to do: better prompting, retrieval (RAG) or fine-tuning. Defend it in about 2 minutes: why that one, why not the other two, and what you'd have to see to switch.",
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "text",
+     "items": 2,
+     "itemsLabel": "scenarios",
+     "prompt": "**1. The support bot gives outdated answers.** A retailer's support bot is a model with a long system prompt written at launch, eight months ago. The returns policy changed last month and the bot still quotes the old one. The help center has about 2,000 articles, and a few of them change every week.\n\n**2. Meeting notes.** An internal tool turns meeting transcripts into a list of action items. It was built last week with a two-line prompt. The lists are too long, they miss who owns each action, and the format changes from run to run. An engineer has 300 past transcripts with action items written by hand and wants to fine-tune on them.\n\nFor each: prompting, RAG or fine-tuning?"
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "text",
+     "items": 2,
+     "itemsLabel": "scenarios",
+     "prompt": "**3. Ticket routing.** A model sorts incoming support tickets into 40 internal queues. A large model with a 4,000-token prompt of rules and examples gets 94% right, which is good enough. But at 2 million tickets a day it costs too much and takes 3 seconds a ticket. Smaller, cheaper models get 81% with the same prompt. You have 500,000 past tickets, each with the queue a person chose.\n\n**4. Order status.** Customers ask the retailer's bot where their order is. It answers confidently and often invents a delivery date. Order data lives in the order system and changes by the hour.\n\nFor each: prompting, RAG or fine-tuning?"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Back to the support bot. A month ago the team added retrieval over the help center. The bot is better and still wrong too often, so someone took 200 of its wrong answers and marked the cause of each.\n\n**1.** What do you fix first, and how much of the problem would you expect that to remove?\n\n**2.** A director says: \"Retrieval didn't fix it. Can we fine-tune now?\" What do you tell them?",
+     "table": {
+      "columns": [
+       "Cause",
+       "Wrong answers",
+       "Share"
+      ],
+      "rows": [
+       [
+        "An out-of-date article was retrieved (old versions are still in the search index)",
+        96,
+        "48%"
+       ],
+       [
+        "Nothing relevant was retrieved, though a current article exists",
+        50,
+        "25%"
+       ],
+       [
+        "No article covers the question",
+        30,
+        "15%"
+       ],
+       [
+        "The right article was retrieved, and the answer ignored or contradicted it",
+        24,
+        "12%"
+       ]
+      ],
+      "note": "200 wrong answers in all."
+     }
+    }
+   ]
+  }
+ ]
+}

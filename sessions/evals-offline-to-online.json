@@ -1,0 +1,65 @@
+{
+ "id": "evals-offline-to-online",
+ "title": "Offline evals → online tests",
+ "summary": "1 question, 3 parts: Offline up, online flat (3 parts).",
+ "minutes": 9,
+ "scoreSay": "score evals-offline-to-online",
+ "rules": [
+  "**9 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**Answer the spoken questions the way you'd say them.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute answer is about 250 to 300 words.",
+  "**Lead with your answer.** The call or the number first, then the reasons, then what you'd do about it.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on and how many questions it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would. Some parts come with a table.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "online",
+   "label": "Offline up, online flat",
+   "minutes": 8,
+   "context": "You run a customer-support assistant. A new prompt raised the pass rate on your 300-prompt eval set from 79% to 86%. You shipped it to half of users for two weeks. The online metric is the resolution rate: the share of chats closed without a human agent.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**The offline score improved, but the A/B test came back flat. What happened, and what do you do next?**\n\nAbout 2 minutes."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "Here is the A/B readout. Your manager reads it as: \"The new prompt does nothing for users.\"\n\n**Is that what it says?**",
+     "table": {
+      "columns": [
+       "",
+       "Old prompt",
+       "New prompt"
+      ],
+      "rows": [
+       [
+        "Chats",
+        "4,000",
+        "4,000"
+       ],
+       [
+        "Closed without a human",
+        "2,064 (51.6%)",
+        "2,072 (51.8%)"
+       ]
+      ],
+      "note": "Difference: +0.2 points. 95% interval: −2.0 to +2.4 points. p = 0.86."
+     }
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "prompt": "The engineering lead says: \"Then the eval set is useless. Let's drop it and A/B test every change.\"\n\n**What do you say?**"
+    }
+   ]
+  }
+ ]
+}

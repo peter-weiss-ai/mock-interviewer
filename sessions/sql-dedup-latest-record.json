@@ -1,0 +1,125 @@
+{
+ "id": "sql-dedup-latest-record",
+ "title": "Dedup and latest record",
+ "summary": "1 question, 3 parts: Dedup and latest record (3 parts).",
+ "minutes": 21,
+ "scoreSay": "score sql-dedup-latest-record",
+ "dataset": "kitchen-store",
+ "runHint": "Running is encouraged in this session, and still optional. If the query doesn't run after a try or two, leave it as written and say in the box above what you meant it to do.",
+ "rules": [
+  "**21 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. The one exception is the \"SQL notes for this editor\" box on the screen, under the tables: open it whenever you need a reminder of the syntax.",
+  "**The SQL is graded on what you mean, not on whether it runs.** For every coding part, use the Think out loud box before you type: your approach and why (window function, self-join or GROUP BY?), what you're assuming (nulls, duplicates, ties), and how you'd check the result. Then write the query as far as you can. Half-remembered syntax and pseudo-code are fine.",
+  "**Running the query is encouraged in this session, and still optional.** A small query to look at a table counts as checking. If your query doesn't run after a try or two, leave it as written, say what you meant, and move on.",
+  "**Answer the follow-ups the way you'd say them.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next part when you say you're done with the one in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**The company and its data are made up.** The data comes from a seeded generator, not from a real business or real people.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "dedup",
+   "label": "Dedup and latest record",
+   "minutes": 20,
+   "context": "You're on the data team at an online store that sells kitchen and home goods. It opened in January 2043. Customers can change their profile (email, city, newsletter setting) on the website, in the app, or by calling support. Each change is written to `profile_updates` as a full copy of the profile after the change. The table is a snapshot taken at the end of October 31, 2043. It's raw production data.",
+   "tables": [
+    {
+     "name": "profile_updates",
+     "note": "One row per profile change, holding the whole profile as it stood after the change. A customer's first row is written at signup. Loaded by a job that runs every hour.",
+     "columns": [
+      [
+       "update_id",
+       "integer",
+       "id given to the change by the system it was made in"
+      ],
+      [
+       "customer_id",
+       "integer",
+       ""
+      ],
+      [
+       "updated_at",
+       "timestamp",
+       "when the customer made the change, '2043-03-14 09:26:51'"
+      ],
+      [
+       "email",
+       "text",
+       ""
+      ],
+      [
+       "city",
+       "text",
+       ""
+      ],
+      [
+       "newsletter",
+       "text",
+       "yes or no"
+      ],
+      [
+       "source",
+       "text",
+       "signup, web, app or support"
+      ],
+      [
+       "loaded_at",
+       "timestamp",
+       "when the hourly job wrote the row to this table"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "This editor runs SQLite. Dates are stored as text, in the formats shown in the tables. Below are reminders of the forms, with `…` where your own columns and tables go.",
+    "**Order of clauses**",
+    "- `SELECT … FROM … JOIN … ON … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT …`",
+    "- `WHERE` filters rows before grouping. `HAVING` filters groups after it.",
+    "- Join: `FROM a JOIN b ON b.key = a.key`. `LEFT JOIN` keeps the rows of `a` that have no match in `b`.",
+    "**Steps (CTEs)**",
+    "- `WITH step1 AS (SELECT …), step2 AS (SELECT … FROM step1) SELECT … FROM step2;`",
+    "- Each step is a named query. Later steps and the final SELECT can read it like a table.",
+    "**Window functions**",
+    "- The form: `FUNCTION() OVER (PARTITION BY … ORDER BY …)`. It adds a column and keeps every row. `PARTITION BY` is optional.",
+    "- Numbering rows: `RANK() OVER (PARTITION BY … ORDER BY … DESC)`. `DENSE_RANK()` and `ROW_NUMBER()` take the same form.",
+    "- Previous row: `LAG(col) OVER (PARTITION BY … ORDER BY …)`. `LEAD(col)` is the next row.",
+    "- Running total: `SUM(col) OVER (ORDER BY …)`. A total on every row: `SUM(col) OVER ()` or `SUM(col) OVER (PARTITION BY …)`.",
+    "- A window result can't go in the `WHERE` of the same SELECT. Compute it in a step, then filter outside: `WITH t AS (SELECT …, ROW_NUMBER() OVER (…) AS rn FROM …) SELECT … FROM t WHERE rn …;`",
+    "- The same thing as a subquery: `SELECT … FROM (SELECT …, ROW_NUMBER() OVER (…) AS rn FROM …) AS t WHERE rn …;`",
+    "- There is no `QUALIFY` here. Snowflake, BigQuery and Databricks have it: it filters on a window result without the extra step.",
+    "**Dates**",
+    "- `datediff(later, earlier)` gives whole days between two dates or timestamps (added for this editor). Subtracting dates with `-` doesn't work on text dates.",
+    "- `date_trunc('month', d)` gives the first day of the month, `date_trunc('week', d)` the Monday (added for this editor)",
+    "- `date(ts)` gives the day of a timestamp. `date(d, '+7 days')` adds days.",
+    "**Counting, NULLs and small things**",
+    "- `COUNT(*)` counts rows, `COUNT(col)` skips NULLs, `COUNT(DISTINCT col)` counts different values. `SELECT DISTINCT a, b` returns each combination once.",
+    "- Test for NULL with `IS NULL` or `IS NOT NULL`. `COALESCE(x, y)` gives `y` when `x` is NULL.",
+    "- Text and dates go in single quotes: `'2043-03-14'`. Comments start with `--`.",
+    "If you'd write something differently in the dialect you know, say so in the talk-through and move on. Correct syntax from another dialect isn't marked down."
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "sql",
+     "prompt": "**Remove the duplicates.** The job that loads this table has sometimes loaded the same update more than once.\n\nReturn the table, all columns, with every real update in it exactly once."
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "sql",
+     "prompt": "**Current profile.** Return each customer's most recent profile record.\n\nOne row per customer: the customer, when the record was updated, and the email, city and newsletter setting on it."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two quick ones, no code needed.\n\n**1.** Two records for the same customer have exactly the same `updated_at`. Which one does your part 2 query keep? Which one should it keep, and why?\n\n**2.** A teammate says part 1 only needs `SELECT DISTINCT *`. Is that enough for this table? How would you find out?"
+    }
+   ],
+   "dialectOpen": false
+  }
+ ]
+}

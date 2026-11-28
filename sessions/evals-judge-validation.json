@@ -1,0 +1,94 @@
+{
+ "id": "evals-judge-validation",
+ "title": "LLM-judge validation",
+ "summary": "1 question, 4 parts: Is the judge good enough? (4 parts).",
+ "minutes": 19,
+ "scoreSay": "score evals-judge-validation",
+ "runHint": "The editor is a calculator in this session. Only what you print() shows here. The first run takes a few seconds.",
+ "rules": [
+  "**19 minutes, 1 question, 4 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. The one exception is the Calculator reminders box on the screen: open it whenever you like.",
+  "**The Python editor is a calculator here.** One part has one. Type the arithmetic, `print()` the result, and put your reasoning and your answers in the Think out loud box. That part is graded on how you set the problem up, not on the code. numpy and scipy are available. The first run takes a few seconds.",
+  "**Answer the spoken questions the way you'd say them.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute answer is about 250 to 300 words.",
+  "**Lead with your answer.** The call or the number first, then the reasons, then what you'd do about it.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on and how many questions it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would. Some parts come with a table.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "judge",
+   "label": "Is the judge good enough?",
+   "minutes": 18,
+   "context": "Your team runs a customer-support assistant that answers from help-center articles. For every release, two support leads hand-label a sample of its answers as pass or fail on one criterion: is everything in the answer supported by the article it cites? To save that work, a teammate built an LLM judge that marks the same thing.",
+   "dialectTitle": "Calculator reminders",
+   "dialect": [
+    "The editor runs Python with numpy and scipy. Only what you `print()` shows. These say what a call does. None of them is an answer.",
+    "- `import numpy as np` and `from scipy import stats` go at the top",
+    "- `np.sqrt(x)` is the square root, and `x ** 2` is x squared",
+    "- `print(round(x, 4))` prints to 4 decimals, and `print(f\"{x:.1%}\")` prints 0.123 as 12.3%",
+    "- `stats.norm.ppf(q)` is the point on a standard normal curve with a share q of the area below it: `stats.norm.ppf(0.975)` is about 1.96",
+    "- `x = np.array([1] * 3 + [0] * 2)` makes the array 1, 1, 1, 0, 0. `x.mean()` is its mean, and `x.std(ddof=1)` is its standard deviation (dividing by n − 1)"
+   ],
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "The teammate reports: \"The judge agrees with the human labels 90% of the time. We can stop hand-labeling and let it grade every release.\"\n\n**Is the judge good enough?** Say what you'd need to see before you answer yes or no."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Here is the table behind the 90%: 200 answers that the two support leads labeled, and the judge's verdict on the same 200.\n\n**1.** What does the table tell you about this judge that \"90% agreement\" didn't? Give the numbers you'd report in its place.\n\n**2.** Is it good enough to replace hand-labeling? Yes or no, in one sentence.",
+     "table": {
+      "columns": [
+       "",
+       "Humans said fail",
+       "Humans said pass",
+       "Total"
+      ],
+      "rows": [
+       [
+        "Judge said fail",
+        6,
+        6,
+        12
+       ],
+       [
+        "Judge said pass",
+        14,
+        174,
+        188
+       ],
+       [
+        "Total",
+        20,
+        180,
+        200
+       ]
+      ],
+      "note": "Agreement: 6 + 174 = 180 of 200, which is 90%."
+     }
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "python",
+     "items": 3,
+     "prompt": "**What the judge would report.** Use the editor as a calculator: only what you `print()` shows, and numpy and scipy are available. This part is graded on how you set it up, not on the code. Put your answers in the Think out loud box.\n\nSuppose the judge behaves on new answers the way it did in the table: it flags the same share of the real failures, and it wrongly flags the same share of the good answers. There are two releases with 1,000 answers each. In truth, which you wouldn't know, release A fails on 10% of its answers and release B on 20%.\n\n**1.** What failure rate does the judge report for release A, and for release B?\n\n**2.** Of the answers the judge flags in release A, what share are real failures?\n\n**3.** In one or two sentences: what does that mean for using this judge to compare releases, and to find failures to fix?"
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**What do you do next?**\n\n**1.** What do you look at first, and what do you change about the judge?\n\n**2.** How do you check that the change worked without fooling yourself? Say how many human labels you need, who gives them and how you use them.\n\n**3.** What bar does the judge have to clear, and what one line do you send the team in place of \"agrees 90%\"?"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "session": "evals-judge-validation",
+ "attemptId": "20431213-180500",
+ "savedAt": "2043-12-13T18:24:55",
+ "state": {
+  "startedAt": 2333642700000,
+  "current": 0,
+  "q": {
+   "judge": {
+    "spent": 1098.4,
+    "revealed": 4,
+    "active": 3,
+    "firstSeenAt": 2333642700400,
+    "parts": {
+     "main": {
+      "answer": "Not yet, not on that number. Ninety percent agreement sounds good, but it depends on how many answers actually fail. If only about one in ten answers fails, a judge that says pass to everything also agrees ninety percent of the time and catches nothing. So the question I'd ask is how many of the labeled answers the humans marked as fails, and I'll assume it's around ten percent. What I'd want to see is the two-by-two table: of the answers the humans failed, how many the judge failed, which is the number that matters for catching problems, and of the ones they passed, how many the judge passed. If the judge catches most of the real failures and doesn't flag too many good answers, then we can talk about replacing the hand labels.",
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "Not yet, not on that number. Ninety percent agreement sounds good, but it depends on how many answers actually fail. If only about one in ten answers fails, a judge that says pass to everything also agrees ninety percent of the time and catches nothing. So the question I'd ask is how many of the labeled answers the humans marked as fails, and I'll assume it's around ten percent. What I'd want to see is the two-by-two table: of the answers the humans failed, how many the judge failed, which is the number that matters for catching problems, and of the ones they passed, how many the judge passed. If the judge catches most of the real failures and doesn't flag too many good answers, then we can talk about replacing the hand labels.",
+       "at": 2333642870000
+      }
+     },
+     "f1": {
+      "answer": "1. The 90% is mostly the easy passes. Of the 20 answers the humans failed, the judge only caught 6, so it catches 30% of real failures and misses 14. And of the 188 answers the judge passed, 174 were really fine, so it gets 92.6% of the good ones right. I'd report those two: 30% of failures caught and 92.6% on good answers, instead of 90% agreement.\n\n2. No. It misses 7 out of 10 real failures, so it can't replace hand-labeling.",
+      "revealedAt": 2333642870000,
+      "atReveal": {
+       "notes": "",
+       "approach": "",
+       "assuming": "",
+       "check": "",
+       "code": "",
+       "answer": "1. The 90% is mostly the easy passes. Of the 20 answers the humans failed, the judge only caught 6, so it catches 30% of real failures and misses 14. And of the 188 answers the judge passed, 174 were really fine, so it gets 92.6% of the good ones right. I'd report those two: 30% of failures caught and 92.6% on good answers, instead of 90% agreement.\n\n2. No. It misses 7 out of 10 real failures, so it can't replace hand-labeling.",
+       "at": 2333643170000
+      }
+     },
+     "f2": {
+      "approach": "Apply the judge's two rates from the table to each release: it catches 30% of real failures and flags 6 out of 180, about 3.3%, of the good answers. Reported failure rate = caught failures plus false flags, over 1,000. Precision = caught failures over everything flagged.",
+      "assuming": "The judge behaves on new answers the way it did on the 200, so both rates carry over.",
+      "check": "A should come out below its true 10% because the judge misses so much, and B should still be above A. A: 63 flagged, 6.3%, precision 47%. B: 93 flagged, 9.3%. So it squeezes a 10-point gap into 3 points. For comparing releases it still ranks them the right way, but for finding failures to fix it's weak: half of what it flags is fine and it misses most of the real ones.",
+      "notes": "Approach: Apply the judge's two rates from the table to each release: it catches 30% of real failures and flags 6 out of 180, about 3.3%, of the good answers. Reported failure rate = caught failures plus false flags, over 1,000. Precision = caught failures over everything flagged.\nAssuming: The judge behaves on new answers the way it did on the 200, so both rates carry over.\nCheck: A should come out below its true 10% because the judge misses so much, and B should still be above A. A: 63 flagged, 6.3%, precision 47%. B: 93 flagged, 9.3%. So it squeezes a 10-point gap into 3 points. For comparing releases it still ranks them the right way, but for finding failures to fix it's weak: half of what it flags is fine and it misses most of the real ones.",
+      "code": "tpr = 6 / 20\nfpr = 6 / 180\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    real = 1000 * rate\n    flagged = tpr * real + fpr * 1000\n    print(name, round(flagged), f\"{flagged / 1000:.1%}\",\n          f\"precision {tpr * real / flagged:.0%}\")",
+      "answer": "",
+      "runs": 2,
+      "revealedAt": 2333643170000,
+      "atReveal": {
+       "notes": "Approach: Apply the judge's two rates from the table to each release: it catches 30% of real failures and flags 6 out of 180, about 3.3%, of the good answers. Reported failure rate = caught failures plus false flags, over 1,000. Precision = caught failures over everything flagged.\nAssuming: The judge behaves on new answers the way it did on the 200, so both rates carry over.\nCheck: A should come out below its true 10% because the judge misses so much, and B should still be above A. A: 63 flagged, 6.3%, precision 47%. B: 93 flagged, 9.3%. So it squeezes a 10-point gap into 3 points. For comparing releases it still ranks them the right way, but for finding failures to fix it's weak: half of what it flags is fine and it misses most of the real ones.",
+       "approach": "Apply the judge's two rates from the table to each release: it catches 30% of real failures and flags 6 out of 180, about 3.3%, of the good answers. Reported failure rate = caught failures plus false flags, over 1,000. Precision = caught failures over everything flagged.",
+       "assuming": "The judge behaves on new answers the way it did on the 200, so both rates carry over.",
+       "check": "A should come out below its true 10% because the judge misses so much, and B should still be above A. A: 63 flagged, 6.3%, precision 47%. B: 93 flagged, 9.3%. So it squeezes a 10-point gap into 3 points. For comparing releases it still ranks them the right way, but for finding failures to fix it's weak: half of what it flags is fine and it misses most of the real ones.",
+       "code": "tpr = 6 / 20\nfpr = 6 / 180\nfor name, rate in [(\"A\", 0.10), (\"B\", 0.20)]:\n    real = 1000 * rate\n    flagged = tpr * real + fpr * 1000\n    print(name, round(flagged), f\"{flagged / 1000:.1%}\",\n          f\"precision {tpr * real / flagged:.0%}\")",
+       "answer": "",
+       "at": 2333643520000
+      }
+     },
+     "f3": {
+      "answer": "1. First I'd read the 14 answers it passed that the humans failed, and look for what they have in common, for example a claim that is only partly in the article, or a number that isn't there. Then I'd rewrite the judge prompt to check one claim at a time, with examples of those misses, and ask it to give its reason before the verdict.\n\n2. I'd keep the 200 labels to tune the prompt on and get the two support leads to label 200 new answers as a test set that I don't look at while tuning. Then report the catch rate and the rate on good answers on the new set.\n\n3. The bar: it has to catch at least 80% of real failures and pass at least 95% of good answers on the test set. The line for the team: \"The judge catches 30% of real failures, so we're not replacing hand labels yet. We're fixing the prompt and will re-test it on new labels.\"",
+      "revealedAt": 2333643520000
+     }
+    }
+   }
+  },
+  "selfReview": "1. The sample size for the new labels: said 200 without saying how many failures that is.\n2. Not sure the 92.6% in follow-up 1 is the right number.\n3. Follow-up 2: the false flags in B, I used all 1,000.",
+  "finishedAt": 2333643800000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

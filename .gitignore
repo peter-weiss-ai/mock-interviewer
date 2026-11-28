@@ -1,0 +1,23 @@
+# Built by python3 build_data.py
+data/
+
+# Your attempts, run logs, scores and reviews (the default --data-dir), and the same folders if they are ever
+# copied to the top of the repo. The samples in demo/ are not affected.
+userdata/
+/attempts/
+/reviews/
+/*.score.md
+/*.check.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.tmp

@@ -1,0 +1,209 @@
+{
+ "id": "ai-pm-strategy",
+ "title": "AI PM: strategy and execution",
+ "summary": "4 questions: strategy for an AI evals product against the model providers (3 parts), a mid-quarter replan with a table (3 parts), a beta launch with rising escalations and a readout (3 parts) and a stalled customer pilot (2 parts). 11 parts in all.",
+ "minutes": 50,
+ "scoreSay": "score ai-pm-strategy",
+ "rules": [
+  "**50 minutes, 4 questions, 11 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. The companies, customers and numbers here are made up.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** The first sentence is the choice, the number or the call. The reasoning comes after. Where a part asks for a bar or a threshold, give a number and say what would change your mind.",
+  "**These are product decisions.** Say what you would build, cut, tell people and measure. Where you have done something similar, say it in a sentence.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and each part says how many things it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "strategy",
+   "label": "Strategy: an evals product vs the model providers",
+   "minutes": 18,
+   "context": "You are the product manager at Quill Analytics, which sells an AI evaluation and observability product to about 150 customers, mostly teams building agents on top of the big model providers. Those providers are now shipping their own built-in eval tools, free with the model. Three parts.",
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "text",
+     "items": 4,
+     "prompt": "**What is your strategy for the next 18 months?** About 6 minutes. Lead with the choice, then:\n\n**1.** Where you play: which customers and which jobs, and which you walk away from. Say which kind of competitor you think the providers are (a big company with distribution, or a rival with a better product design) and what that means for your response.\n\n**2.** How you win: the one thing you'd be better at than a free built-in tool, and why a provider won't copy it.\n\n**3.** What you stop doing or stop building.\n\n**4.** How you'd know it's working: one number, with a time window, and the level at which you'd change course."
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two people push back.\n\n**1.** The CEO says: \"The providers will be good enough for most teams within a year. Why aren't we pivoting to something they can't compete with?\" Answer in about 2 minutes: do you hold your strategy, adjust it, or change it, and on what evidence?\n\n**2.** Your largest customer (about 15% of revenue) says they plan to move their evals onto their model provider's tool at renewal in 9 months, to cut vendors. What do you do, and what would you offer or not offer?"
+    },
+    {
+     "id": "p3",
+     "label": "Part 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "**Build, partner or integrate.** Two decisions, about 3 minutes in all. Pick one for each and say why.\n\n**1.** Agent frameworks (the libraries teams use to build agents) each have their own way of recording what an agent did. Do you build your own connectors for each, partner with the framework makers, or rely on an open standard?\n\n**2.** Agents increasingly call tools through MCP-style protocols. Do you build an MCP server so other agents can query your evals, build your own agent that runs evals for customers, or skip it for now? Say what you'd have to see to change the answer."
+    }
+   ]
+  },
+  {
+   "id": "execution",
+   "label": "Execution: the quarter goes sideways",
+   "minutes": 14,
+   "context": "Mid-quarter replan. The table in part 1 is real arithmetic: use it. Three parts.",
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**Do the replan.** Read the table, then in about 5 minutes:\n\n**1.** The gap, in engineer-weeks, and what you cut or shrink to close it. Name the items and show the arithmetic.\n\n**2.** The rule you used to decide (not the item list): what you put first, and what you'd have needed to know to decide differently.\n\n**3.** What you do about the customer's export request: yes, no, a smaller version, or later, and what you'd get in return.",
+     "table": {
+      "columns": [
+       "Item",
+       "Why it's on the roadmap",
+       "Remaining at the start of the plan (eng-weeks)",
+       "Remaining now (eng-weeks)"
+      ],
+      "rows": [
+       [
+        "A. Judge calibration reports",
+        "Core to the product; shows customers where the LLM judge disagrees with human graders",
+        "8",
+        "8"
+       ],
+       [
+        "B. Trace ingestion for a new agent framework",
+        "Two prospects have said they would buy once it exists",
+        "8",
+        "24 (the estimate was doubled)"
+       ],
+       [
+        "C. Audit logs and SSO",
+        "Blocks two security reviews in procurement",
+        "6",
+        "6"
+       ],
+       [
+        "D. Self-serve onboarding",
+        "Cuts time to the first eval run",
+        "6",
+        "6"
+       ],
+       [
+        "Total",
+        "",
+        "28",
+        "44"
+       ]
+      ],
+      "note": "Week 6 of a 12-week quarter. The team has 30 engineer-weeks of capacity left this quarter (already net of on-call and bugs). A customer worth 22% of revenue, renewing in 10 weeks, now asks for a custom data export with its own retention rules: 10 engineer-weeks, not on the roadmap."
+     }
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**Tell people.** About 4 minutes. Say what you say, in what order, and what you ask for.\n\n**1.** The engineering lead: the estimate on item B doubled in week 6. What do you ask them?\n\n**2.** The customer who asked for the export, and the sales lead who owns the relationship.\n\n**3.** Your VP, who approved the original plan. What is your message in two sentences?"
+    },
+    {
+     "id": "p3",
+     "label": "Part 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The sales lead replies: \"If we don't do the export this quarter, we lose the renewal.\" And the engineering lead offers: \"We can do it all if we work weekends.\"\n\n**1.** Do you change your plan? Say what number or fact would make you.\n\n**2.** What do you change in how you plan the next quarter, so a doubled estimate in week 6 does not land the same way?"
+    }
+   ]
+  },
+  {
+   "id": "launch",
+   "label": "A launch going sideways: escalations rising",
+   "minutes": 10,
+   "context": "An agent feature is in beta with 40 business customers. It handles customer requests and can hand a request to a human. Adoption is good: weekly tasks are up each week. But the share handed to humans is rising and the support team is complaining. Three parts.",
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**This week.** About 3 minutes. You have not yet seen any breakdown.\n\n**1.** The first two things you check, and what each could show.\n\n**2.** One action you take this week to protect customers and the support team while you find out.\n\n**3.** The single metric you would steer by from now on, with its formula and a time window."
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Here are four weeks of beta data. About 4 minutes.\n\n**1.** What do you read from it? Do the arithmetic.\n\n**2.** What do you tell the head of support, and does this change your decision about widening the beta to more customers? Give a bar.",
+     "table": {
+      "columns": [
+       "Week",
+       "Easy tasks (routine requests)",
+       "Easy tasks escalated to a human",
+       "Hard tasks (multi-step requests)",
+       "Hard tasks escalated to a human"
+      ],
+      "rows": [
+       [
+        "Week 1",
+        4000,
+        320,
+        1000,
+        340
+       ],
+       [
+        "Week 2",
+        4300,
+        348,
+        1500,
+        525
+       ],
+       [
+        "Week 3",
+        4400,
+        348,
+        2300,
+        805
+       ],
+       [
+        "Week 4",
+        4500,
+        360,
+        3300,
+        1122
+       ]
+      ],
+      "note": "Beta of a customer-service agent. Tasks are requests the agent was given. Escalated means the agent handed the request to a person."
+     }
+    },
+    {
+     "id": "p3",
+     "label": "Part 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The head of support says: \"Whatever the reason, pause the beta until escalations are under 12%.\"\n\n**1.** Do you pause? Answer in a sentence, then defend it.\n\n**2.** An escalation is not always a failure. Name one measure that tells a good escalation from a bad one, and say how you would collect it."
+    }
+   ]
+  },
+  {
+   "id": "discovery",
+   "label": "A stalled customer pilot",
+   "minutes": 6,
+   "context": "A paying pilot of your agent product at one large customer has stalled: it was meant to reach 200 active users in 8 weeks and sits at 40 after week 6. Two parts.",
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "**1.** How do you find out why it stalled? Name the people you talk to, the data you pull, and the first three questions you ask.\n\n**2.** Name three different causes you expect to hear, and what each looks like in the data before you ask anyone."
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "You hear three things on the calls: (a) \"our champion changed jobs\", (b) \"the agent is wrong about one time in ten, so people don't trust it\", (c) \"our security team hasn't signed off on the data access\".\n\n**1.** For each, what do you do, and which would make you change the product roadmap versus just the deal?\n\n**2.** What would make you recommend ending the pilot, and what do you tell the customer?"
+    }
+   ]
+  }
+ ]
+}

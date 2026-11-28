@@ -1,0 +1,285 @@
+{
+ "id": "ai-check-ai-work",
+ "title": "Check AI's work",
+ "summary": "Audit practice with 2 questions (drills). Each has 3 parts: 1 audit with 2 questions (find what's wrong and how you'd verify it), 1 fix with 2 questions, 1 spoken follow-up. Question 1: an AI-written SQL query. Question 2: an AI-written pandas analysis, checked with SQL.",
+ "minutes": 60,
+ "scoreSay": "score ai-check-ai-work",
+ "dataset": "payments",
+ "runHint": "Running queries is expected here: that is how you check. If a check won't run, read the error and fix it; if it still won't, say what it was meant to show.",
+ "rules": [
+  "**60 minutes.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. One thing on the screen is allowed: the notes box under the tables. Open it whenever you want a form.",
+  "**This is an audit, not a build.** Each question shows something an AI assistant wrote and what it returned. It looks competent and it runs, and it has mistakes that change the answer. The point is to find what's wrong and to say how you'd verify it.",
+  "**Running queries to check is expected.** You have the database and an editor in the first two parts of each question. Look at the data. Don't just read the code and guess. Say what you checked and what it showed.",
+  "**Lead with your answer.** Say whether the work is right or wrong, then the mistakes, then the evidence. A mistake you can name but haven't checked is worth less than one you've confirmed with a number.",
+  "**Answer the spoken questions the way you'd say them.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). A 2-minute answer is about 250 to 300 words. Typed bullets are fine too.",
+  "**Each question has 3 parts.** The list above says how many parts each question has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "sqlaudit",
+   "label": "Audit an AI query",
+   "minutes": 28,
+   "context": "You're an analyst at a company whose invoicing software lets small businesses take card payments. The tables below are a snapshot taken at the end of Thursday, November 12, 2043. It's raw production data. Dana's question is about merchants, their plans and their payments.",
+   "tables": [
+    {
+     "name": "merchants",
+     "note": "One row per merchant account.",
+     "columns": [
+      [
+       "merchant_id",
+       "integer",
+       ""
+      ],
+      [
+       "signup_date",
+       "date",
+       "'2043-09-14'"
+      ],
+      [
+       "segment",
+       "text",
+       "restaurant, retail, services or online"
+      ]
+     ]
+    },
+    {
+     "name": "plan_history",
+     "note": "One row each time a merchant's plan started. A merchant's current plan is the row with the latest started_on.",
+     "columns": [
+      [
+       "merchant_id",
+       "integer",
+       ""
+      ],
+      [
+       "plan",
+       "text",
+       "starter or growth"
+      ],
+      [
+       "started_on",
+       "date",
+       "'2043-09-14'"
+      ]
+     ]
+    },
+    {
+     "name": "transactions",
+     "note": "One row per card payment attempt or refund. Loaded once a day.",
+     "columns": [
+      [
+       "txn_id",
+       "integer",
+       ""
+      ],
+      [
+       "merchant_id",
+       "integer",
+       ""
+      ],
+      [
+       "txn_at",
+       "timestamp",
+       "'2043-10-14 13:05:22'"
+      ],
+      [
+       "amount",
+       "real",
+       "dollars; negative on a refund"
+      ],
+      [
+       "txn_type",
+       "text",
+       "sale or refund"
+      ],
+      [
+       "status",
+       "text",
+       "approved, declined or pending (still settling; becomes approved or declined within two days)"
+      ],
+      [
+       "card_type",
+       "text",
+       "credit, debit or prepaid; NULL where the processor didn't report it"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "This editor runs SQLite. Dates are stored as text, in the formats shown in the schema. These are forms to copy, not answers.",
+    "- Clause order: `SELECT … FROM … JOIN … ON … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT …`",
+    "- CTE: `WITH a AS (SELECT …), b AS (SELECT … FROM a) SELECT … FROM b`. One `WITH`, a comma between the blocks, and the last `SELECT` is the result.",
+    "- Join: `FROM merchants m JOIN transactions t ON t.merchant_id = m.merchant_id`. A plain `JOIN` keeps only rows that match on both sides. A `LEFT JOIN` keeps every row of the left table, with `NULL` in the right table's columns where nothing matches.",
+    "- Counting: `COUNT(*)` counts rows. `COUNT(col)` skips `NULL`. `COUNT(DISTINCT col)` counts different values. `SUM` also skips `NULL`.",
+    "- `COALESCE(x, 0)` gives 0 where `x` is `NULL`. `col IS NULL` tests for `NULL`; `col = NULL` never matches.",
+    "- Latest row per group: `ROW_NUMBER() OVER (PARTITION BY k ORDER BY d DESC)`, then keep `rn = 1`. Window functions work as usual. There is no `QUALIFY`.",
+    "- `SELECT DISTINCT a, b, c FROM t` gives each different combination once. `GROUP BY` plus `HAVING COUNT(*) > 1` lists repeats.",
+    "- `date(txn_at)` gives the day of a timestamp. `date(d, '+7 days')` adds days. `datediff(later, earlier)` gives whole days, and `date_trunc('week', d)` the Monday of that week (both added for this editor).",
+    "- A share: `ROUND(100.0 * a / b, 1)`. Without the `100.0`, SQLite divides two whole numbers and drops the decimals.",
+    "- `x BETWEEN a AND b` includes both ends. Text and dates go in single quotes: `'2043-10-05'`. Comments start with `--`.",
+    "If you'd write something differently in the dialect you know, say so and move on. Correct syntax from another dialect isn't marked down."
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1 · What's wrong",
+     "kind": "sql",
+     "prompt": "**Dana, a product manager on the pricing team, asked an AI assistant this question:**\n\n> What was the average October net card volume per merchant on each plan? Count every merchant who signed up before October 1, and use each merchant's current plan. Net volume means approved sales minus refunds, in dollars. I'm taking this to Finance this afternoon. The Growth plan discount only pays for itself if Growth merchants process at least 2x what Starter merchants do.\n\nThe assistant wrote this query and ran it on the snapshot (end of Thursday, November 12, 2043):\n\n```sql\nSELECT p.plan,\n       COUNT(DISTINCT m.merchant_id) AS merchants,\n       ROUND(SUM(t.amount), 0) AS october_volume,\n       ROUND(SUM(t.amount) / COUNT(DISTINCT m.merchant_id), 0) AS volume_per_merchant\nFROM merchants m\nJOIN plan_history p ON p.merchant_id = m.merchant_id\nJOIN transactions t ON t.merchant_id = m.merchant_id\nWHERE m.signup_date < '2043-10-01'\n  AND t.status = 'approved'\n  AND t.txn_at BETWEEN '2043-10-01' AND '2043-10-31'\nGROUP BY p.plan\nORDER BY p.plan;\n```\n\nIt returned the table below and said: \"Growth merchants average $8,284 a month against $5,060 for Starter, a ratio of 1.6x. That is below the 2x bar.\"\n\nThe query runs and the table looks sensible. It has more than one mistake. You have the database and the editor, so check.\n\n**1.** What is wrong with the query or its result? Name each mistake, the line it is on, and roughly how much it moves the number.\n\n**2.** For each one, say the check you would run and what you expect it to show. Run the checks.",
+     "items": 2,
+     "table": {
+      "columns": [
+       "plan",
+       "merchants",
+       "october_volume",
+       "volume_per_merchant"
+      ],
+      "rows": [
+       [
+        "growth",
+        77,
+        637849.0,
+        8284.0
+       ],
+       [
+        "starter",
+        114,
+        576850.0,
+        5060.0
+       ]
+      ],
+      "note": "What the assistant's query returned. Snapshot: end of Thursday, November 12, 2043."
+     }
+    },
+    {
+     "id": "f1",
+     "label": "Part 2 · The fix",
+     "kind": "sql",
+     "prompt": "**1.** Write the corrected query.\n\n**2.** Give the corrected number for each plan and the Growth-to-Starter ratio, and say whether Dana's 2x bar is met.",
+     "items": 2
+    },
+    {
+     "id": "f2",
+     "label": "Part 3 · The forwarded number",
+     "kind": "text",
+     "prompt": "It is now 4:30 pm. Dana already forwarded the assistant's answer this morning, to Finance and to her VP, and Finance has started building the discount model on the Growth figure. She is about to join a call and has two minutes before it.\n\n**1.** What do you tell Dana? Say it the way you'd say it to her now.\n\n**2.** What would you change so that an AI-written number doesn't get forwarded unchecked again? Give one change to how you use the tool and one to how the team shares numbers.",
+     "items": 2
+    }
+   ]
+  },
+  {
+   "id": "pandasaudit",
+   "label": "Audit an AI analysis",
+   "minutes": 28,
+   "context": "You're an analyst at a company whose invoicing software lets small businesses take card payments. The tables below are a snapshot taken at the end of Thursday, November 12, 2043. It's raw production data. Priya's question is about card payments before and after a rule change.",
+   "tables": [
+    {
+     "name": "transactions",
+     "note": "One row per card payment attempt or refund. Loaded once a day.",
+     "columns": [
+      [
+       "txn_id",
+       "integer",
+       ""
+      ],
+      [
+       "merchant_id",
+       "integer",
+       ""
+      ],
+      [
+       "txn_at",
+       "timestamp",
+       "'2043-10-14 13:05:22'"
+      ],
+      [
+       "amount",
+       "real",
+       "dollars; negative on a refund"
+      ],
+      [
+       "txn_type",
+       "text",
+       "sale or refund"
+      ],
+      [
+       "status",
+       "text",
+       "approved, declined or pending (still settling; becomes approved or declined within two days)"
+      ],
+      [
+       "card_type",
+       "text",
+       "credit, debit or prepaid; NULL where the processor didn't report it"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "This editor runs SQLite. Dates are stored as text, in the formats shown in the schema. These are forms to copy, not answers.",
+    "- Clause order: `SELECT … FROM … JOIN … ON … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT …`",
+    "- CTE: `WITH a AS (SELECT …), b AS (SELECT … FROM a) SELECT … FROM b`. One `WITH`, a comma between the blocks, and the last `SELECT` is the result.",
+    "- Join: `FROM merchants m JOIN transactions t ON t.merchant_id = m.merchant_id`. A plain `JOIN` keeps only rows that match on both sides. A `LEFT JOIN` keeps every row of the left table, with `NULL` in the right table's columns where nothing matches.",
+    "- Counting: `COUNT(*)` counts rows. `COUNT(col)` skips `NULL`. `COUNT(DISTINCT col)` counts different values. `SUM` also skips `NULL`.",
+    "- `COALESCE(x, 0)` gives 0 where `x` is `NULL`. `col IS NULL` tests for `NULL`; `col = NULL` never matches.",
+    "- Latest row per group: `ROW_NUMBER() OVER (PARTITION BY k ORDER BY d DESC)`, then keep `rn = 1`. Window functions work as usual. There is no `QUALIFY`.",
+    "- `SELECT DISTINCT a, b, c FROM t` gives each different combination once. `GROUP BY` plus `HAVING COUNT(*) > 1` lists repeats.",
+    "- `date(txn_at)` gives the day of a timestamp. `date(d, '+7 days')` adds days. `datediff(later, earlier)` gives whole days, and `date_trunc('week', d)` the Monday of that week (both added for this editor).",
+    "- A share: `ROUND(100.0 * a / b, 1)`. Without the `100.0`, SQLite divides two whole numbers and drops the decimals.",
+    "- `x BETWEEN a AND b` includes both ends. Text and dates go in single quotes: `'2043-10-05'`. Comments start with `--`.",
+    "Reading the pandas code. `pd.read_sql(sql, con)` loads a query into a table (a DataFrame). `df[mask]` keeps the rows where the mask is true. `df.dropna(subset=[c])` removes rows where column `c` is missing. `df.drop_duplicates()` removes rows that are exact repeats. `df.groupby(k).agg(n=(c, 'count'), s=(c, 'sum'))` makes one row per `k`: `count` counts the non-missing values of `c`, `sum` adds them. `df.loc[mask, c] = v` sets column `c` where the mask is true.",
+    "If you'd write something differently in the dialect you know, say so and move on. Correct syntax from another dialect isn't marked down."
+   ],
+   "dialectTitle": "SQL and pandas notes for this editor",
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1 · What's wrong",
+     "kind": "sql",
+     "prompt": "**Priya, a product manager on the risk team, asked an AI assistant this question:**\n\n> Did the new fraud rule, live since October 19, hurt approvals? Compare the four weeks before it (September 21 to October 18) with the time since. Approval rate is the share of card payment attempts that get approved. We keep the rule unless approval fell by more than 2 percentage points.\n\nThe assistant wrote this pandas code on the same database (the snapshot is the end of Thursday, November 12, 2043):\n\n```python\nimport sqlite3\nimport pandas as pd\n\ncon = sqlite3.connect(\"data.db\")\ntx = pd.read_sql(\"SELECT * FROM transactions\", con, parse_dates=[\"txn_at\"])\n\n# keep rows where we know the card type\ntx = tx.dropna(subset=[\"card_type\"])\n\n# the 4 weeks before the fraud rule (Oct 19) vs the time since\ntx = tx[tx[\"txn_at\"] >= \"2043-09-21\"]\ntx[\"period\"] = \"before\"\ntx.loc[tx[\"txn_at\"] >= \"2043-10-19\", \"period\"] = \"after\"\n\ntx[\"is_approved\"] = (tx[\"status\"] == \"approved\").astype(int)\nsummary = tx.groupby(\"period\").agg(\n    attempts=(\"txn_id\", \"count\"),\n    approved=(\"is_approved\", \"sum\"),\n)\nsummary[\"approval_rate\"] = (100 * summary[\"approved\"] / summary[\"attempts\"]).round(1)\nprint(summary.loc[[\"before\", \"after\"]])\n```\n\nThe code is for reading: you can't run it here. Its data is the same database as in the editor, so check its numbers with SQL. It printed the table below, and the assistant said: \"Approval fell from 94.2% to 92.4%, about 1.8 points. That is under the 2-point threshold, so the rule can stay.\"\n\nThe code runs and the table looks sensible. It has more than one mistake.\n\n**1.** What is wrong with the analysis or its result? Name each mistake, the line it is on, and roughly how much it moves the answer.\n\n**2.** For each one, say the check you would run and what you expect it to show. Run the checks in the editor.",
+     "items": 2,
+     "table": {
+      "columns": [
+       "period",
+       "attempts",
+       "approved",
+       "approval_rate"
+      ],
+      "rows": [
+       [
+        "before",
+        14522,
+        13673,
+        94.2
+       ],
+       [
+        "after",
+        15057,
+        13916,
+        92.4
+       ]
+      ],
+      "note": "What the assistant's code printed. Snapshot: end of Thursday, November 12, 2043."
+     }
+    },
+    {
+     "id": "f1",
+     "label": "Part 2 · The fix",
+     "kind": "sql",
+     "prompt": "**1.** Give the corrected analysis: a SQL query, or the changes to the pandas code, line by line.\n\n**2.** Give the corrected numbers, and tell Priya whether the 2-point bar is met and what you'd do next.",
+     "items": 2
+    },
+    {
+     "id": "f2",
+     "label": "Part 3 · Checking AI work",
+     "kind": "text",
+     "prompt": "Two questions about how you work with AI-written analysis in general, not about this one.\n\n**1.** Give the short checklist you'd use to check an AI-written query or analysis before you rely on it. Make it something you'd actually run through in ten minutes.\n\n**2.** When would you trust an AI-written analysis without checking it, and what would you still look at?",
+     "items": 2
+    }
+   ]
+  }
+ ]
+}

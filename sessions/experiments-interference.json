@@ -1,0 +1,48 @@
+{
+ "id": "experiments-interference",
+ "title": "Interference: geo tests and switchbacks",
+ "summary": "1 question, 3 parts: Users affect each other (3 parts).",
+ "minutes": 27,
+ "scoreSay": "score experiments-interference",
+ "rules": [
+  "**27 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** First sentence: what you'd do or what you think is wrong. Then the reasons, then what would change your mind. Choose one option and give the reason; don't list options you haven't chosen.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "interference",
+   "label": "Users affect each other",
+   "minutes": 25,
+   "context": "You're the data scientist on a team that tests changes to products where one user's treatment can change another user's experience. The rule of thumb for this question: pick one design for each product, say why, and say what would make you pick the other.\n\n**Geo test:** randomize whole regions (cities, countries), and compare treated regions with control regions, ideally against their own history.\n**Switchback:** randomize time blocks. In each block, a whole market gets one version, and the versions alternate.",
+   "parts": [
+    {
+     "id": "feed",
+     "label": "Question",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**A news app's home feed.** The team changed how the feed ranks stories: it now favors stories that readers share with each other, over the most-read stories. They want to test it.\n\n**1.** Why might randomizing by user give a misleading answer here? Say how a treated user can change a control user's experience.\n\n**2.** Geo test or switchback: choose one, with the reason. (A third answer, \"user-level is fine\", is allowed if you can defend it.)\n\n**3.** What do you measure, and over how long?"
+    },
+    {
+     "id": "market",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**A delivery marketplace.** The app changed its dispatch algorithm: how it picks which courier gets which order. An order takes about 35 minutes from the moment it's placed to the moment it's delivered. Couriers are shared by everyone in a city.\n\n**1.** Why can't you randomize by user here? Say what happens to control users when treated users get the new dispatch.\n\n**2.** Geo test or switchback: choose one, with the reason.\n\n**3.** If you choose a switchback, how long is a block, and what do you do about orders placed near the end of a block? Give a number and a reason."
+    },
+    {
+     "id": "price",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**A pricing change.** The same marketplace wants to test a lower delivery fee for customers, with the idea that more orders will pay for the fee. Orders are placed all day, in about 30 cities.\n\n**1.** Why is a price change hard to test at the user level? Give two reasons, one of which is how customers react when they see different prices.\n\n**2.** Geo test or switchback: choose one, with the reason. Say what's wrong with the other one for a price.\n\n**3.** What is the weak point of the design you chose, and how do you make up for it?"
+    }
+   ]
+  }
+ ]
+}

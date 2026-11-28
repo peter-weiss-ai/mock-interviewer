@@ -1,0 +1,188 @@
+{
+ "id": "behavioral-stories-1-5",
+ "title": "STAR stories 1–5",
+ "summary": "5 questions, 20 parts: Influence (4 parts); Ambiguity (4 parts); Conflict (4 parts); Failure (4 parts); Biggest impact (4 parts).",
+ "minutes": 52,
+ "scoreSay": "score behavioral-stories-1-5",
+ "rules": [
+  "**52 minutes, 5 questions, 20 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat, your notes and other tabs first.",
+  "**Answer the way you'd say it to an interviewer.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typing is fine too, but write sentences, not bullets: the length is part of what gets scored.",
+  "**These are stories 1 to 5.** The two story sessions assume you have about ten work stories ready: use five here and the other five in the stories 6–10 session. A main answer is about 2 minutes spoken, which is 250 to 300 words. Say \"I\" more than \"we\", name the people who disagreed and their reasoning, and end with a number.",
+  "**Use a different story for each of the 5.** If one story fits two questions, use it where it is strongest.",
+  "**Every story has 3 follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would. A part that asks more than one thing says how many and numbers them.",
+  "**The interviewer is scripted.** The follow-ups are the same whatever story you tell. If one doesn't fit your story, say so in a sentence and answer the nearest thing that does. If one asks for something you already said, say it again in a line and go further.",
+  "**The times are suggestions.** You can move between questions, but the total is fixed."
+ ],
+ "questions": [
+  {
+   "id": "influence",
+   "label": "Influence",
+   "minutes": 10,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Tell me about a time you changed the mind of someone senior to you about what to build, or what to build first.** The decision was theirs to make, not yours."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**What did you do yourself, as opposed to the team?** Give me the two or three things that would not have happened without you."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "prompt": "**Take me into the hardest conversation in that story.** One conversation: who it was with, what they said, and what you said back."
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** How did it turn out? Give me a number, or the concrete thing that changed.\n\n**2.** How do you know it changed because of you, and would not have happened anyway?"
+    }
+   ]
+  },
+  {
+   "id": "ambiguity",
+   "label": "Ambiguity",
+   "minutes": 10,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Tell me about a time you had to deliver without clear goals or direction.**"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** How did you decide what to work on? Say what you chose and why that came first.\n\n**2.** What did you decide not to do?"
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "prompt": "**Take me into the hardest conversation you had about that direction.** One conversation: who you had to convince, what they wanted instead, and what you said."
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What came of it? Give me a number, or the concrete thing that exists now because of it.\n\n**2.** How do you know you picked the right thing to work on?"
+    }
+   ]
+  },
+  {
+   "id": "conflict",
+   "label": "Conflict",
+   "minutes": 10,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Tell me about a time you disagreed with a launch decision.**"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**Make the opposing case.** Give me the best argument for their decision, the way the person who made it would have put it."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** Take me into the conversation where you told them you disagreed: what you said, and what they said back.\n\n**2.** What did you do yourself after that conversation, as opposed to the team?"
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What was decided in the end? Give me a number, or the concrete thing that changed.\n\n**2.** How do you know? If it went your way, what shows that your part made the difference? If it didn't, what shows who was right?"
+    }
+   ]
+  },
+  {
+   "id": "failure",
+   "label": "Failure",
+   "minutes": 10,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Tell me about a project of yours that failed.**"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**Which part of the failure was yours?** Not the circumstances: the call you made, or didn't make, that you would now call wrong."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** How did you know it had failed? Give me the number or the signal that told you.\n\n**2.** Who did you have to tell, and how did that conversation go?"
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What would you do differently if you started it again?\n\n**2.** What have you done differently since? Give me one occasion."
+    }
+   ]
+  },
+  {
+   "id": "impact",
+   "label": "Biggest impact",
+   "minutes": 10,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**What is the biggest impact you've had in your work?** Pick one piece of work and tell me what it changed."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**What was your part in it?** If you had not been there, what would not have happened?"
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** Put a number on the impact. If nothing was measured, say so and say what you can honestly point to.\n\n**2.** How do you know the change came from your work and not from something else?"
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions.\n\n**1.** What would you do differently if you did it again?\n\n**2.** If it were rolled out much more widely, what one metric would you track to show that it works?"
+    }
+   ]
+  }
+ ]
+}

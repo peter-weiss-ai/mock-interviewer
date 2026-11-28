@@ -1,0 +1,301 @@
+{
+ "id": "case-targeting-and-integrity",
+ "title": "Cases: targeting and an integrity trade-off",
+ "summary": "2 cases, 11 parts, answered out loud, with a calculator box in some. 1: a test that is flat overall, with one slice up and one down: who do you launch to? (5 parts, incl. 1 fallback recipe). 2: an ad-review integrity trade-off: measure prevalence, why not to A/B test enforcement, and a decision with the cost of each error (6 parts, incl. 2 fallback recipes).",
+ "minutes": 45,
+ "scoreSay": "score case-targeting-and-integrity",
+ "runHint": "The code box is a calculator in this session. Only what you print() shows here, and the first run takes a few seconds. Running is optional: rough arithmetic said in the box above counts just as much.",
+ "rules": [
+  "**45 minutes, 2 cases, 11 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. The one exception is the reminders box under each question: open it whenever you like.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** First sentence: what you'd do. Then the reasons, then what would change your mind. Choose one option and give the reason; don't list options you haven't chosen. Where a decision depends on a cost, put a number on it.",
+  "**Some parts have a code box. It's a calculator.** Say the setup in the box above it, then write the arithmetic and `print()` the result. Only what you print shows. numpy and scipy are there if you want them. These parts are graded on the setup, not the code.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on. Where a part asks more than one thing, it says how many and numbers them. You get the next part when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "targeting",
+   "label": "Flat overall, but one segment works",
+   "minutes": 20,
+   "context": "You're a product data scientist at a music-streaming app. The team tested a **\"Try Premium\" banner** on the home screen of free users. Free users were randomized 50/50 into no banner or banner, **36,000 users in each group**, for 3 weeks. The primary metric, written down before the test, was the share of users who **upgraded to Premium within the 3 weeks**.\n\nEvery number below is made up.",
+   "dialect": [
+    "Your code runs with numpy and scipy installed. Only what you `print()` shows up. These say what a call does. If you forget one, write what it does and keep going.",
+    "- `from math import sqrt` gives square roots; `**` is a power, `abs(x)` is the absolute value",
+    "- `from scipy import stats`; `stats.norm.sf(z)` is the area to the right of `z` under the standard normal curve (one tail); double it for a two-sided p-value",
+    "- `stats.norm.ppf(0.975)` is the point with 97.5% of the area below it, about 1.96; `stats.norm.ppf(0.8)` is about 0.84",
+    "- A proportion `p` out of `n` has standard error `sqrt(p * (1 - p) / n)`; for a difference of two independent proportions, add the two variances, then take the square root"
+   ],
+   "dialectTitle": "Calculator reminders",
+   "parts": [
+    {
+     "id": "call",
+     "label": "Question",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The PM sends you the readout and a message: \"Flat overall, but look at who it works for. Android users who've been around 3 to 12 months upgrade at a much higher rate, and it hurts new iPhone users. Let's launch the banner to those Android users and turn it off for the new iPhone users.\"\n\n**1.** Your recommendation in a sentence or two, then the one thing that worries you most about launching on this readout.\n\n**2.** Write the first question you'd ask the PM, and the answer you'll assume.",
+     "table": {
+      "columns": [
+       "",
+       "Users per group",
+       "Upgraded: no banner",
+       "Upgraded: banner",
+       "Difference"
+      ],
+      "rows": [
+       [
+        "All free users",
+        "36,000",
+        "1,869 (5.19%)",
+        "1,874 (5.21%)",
+        "+0.01 pts"
+       ],
+       [
+        "Android, 90 to 364 days on the app",
+        "3,100",
+        "196 (6.32%)",
+        "245 (7.90%)",
+        "+1.58 pts"
+       ],
+       [
+        "iPhone, new (under 30 days)",
+        "5,600",
+        "236 (4.21%)",
+        "183 (3.27%)",
+        "-0.95 pts"
+       ]
+      ],
+      "note": "The PM looked at the two slices that moved the most."
+     }
+    },
+    {
+     "id": "calc",
+     "label": "Follow-up 1",
+     "kind": "python",
+     "items": 3,
+     "prompt": "**The dashboard those two slices came from.** The test dashboard splits free users into 12 slices (4 lengths of time on the app, times 3 platforms). Nobody picked slices in advance. Here are all 12.\n\n**1.** Put a 95% interval on the Android, 90 to 364 days difference. Say what number you build it from and what you read from it.\n\n**2.** Suppose the banner did nothing at all in any slice. If you look at all 12 slices and flag any with p < 0.05, how likely is it that you flag at least one? What cutoff for a single slice keeps that chance at 5% across all 12?\n\n**3.** Using your cutoff from 2, does the Android slice pass? (Its p-value is a z-test of two proportions; say how you get it.) What do you tell the PM?\n\nThe code box is a calculator: graded on the setup you say, not the code. If you get stuck, say how far you got; the next part gives the recipe.",
+     "table": {
+      "columns": [
+       "Slice",
+       "Users per group",
+       "Upgraded: no banner",
+       "Upgraded: banner",
+       "Difference"
+      ],
+      "rows": [
+       [
+        "New (under 30 days), iOS",
+        "5,600",
+        "236 (4.21%)",
+        "183 (3.27%)",
+        "-0.95 pts"
+       ],
+       [
+        "New (under 30 days), Android",
+        "4,200",
+        "164 (3.90%)",
+        "191 (4.55%)",
+        "+0.64 pts"
+       ],
+       [
+        "New (under 30 days), Web",
+        "1,800",
+        "96 (5.33%)",
+        "96 (5.33%)",
+        "+0.00 pts"
+       ],
+       [
+        "30-89 days, iOS",
+        "4,800",
+        "251 (5.23%)",
+        "243 (5.06%)",
+        "-0.17 pts"
+       ],
+       [
+        "30-89 days, Android",
+        "3,600",
+        "187 (5.19%)",
+        "173 (4.81%)",
+        "-0.39 pts"
+       ],
+       [
+        "30-89 days, Web",
+        "1,500",
+        "81 (5.40%)",
+        "73 (4.87%)",
+        "-0.53 pts"
+       ],
+       [
+        "90-364 days, iOS",
+        "3,200",
+        "165 (5.16%)",
+        "170 (5.31%)",
+        "+0.16 pts"
+       ],
+       [
+        "90-364 days, Android",
+        "3,100",
+        "196 (6.32%)",
+        "245 (7.90%)",
+        "+1.58 pts"
+       ],
+       [
+        "90-364 days, Web",
+        "1,400",
+        "79 (5.64%)",
+        "76 (5.43%)",
+        "-0.21 pts"
+       ],
+       [
+        "1 year or more, iOS",
+        "2,900",
+        "184 (6.34%)",
+        "185 (6.38%)",
+        "+0.03 pts"
+       ],
+       [
+        "1 year or more, Android",
+        "2,600",
+        "160 (6.15%)",
+        "163 (6.27%)",
+        "+0.12 pts"
+       ],
+       [
+        "1 year or more, Web",
+        "1,300",
+        "70 (5.38%)",
+        "76 (5.85%)",
+        "+0.46 pts"
+       ],
+       [
+        "All 12 slices",
+        "36,000",
+        "1,869 (5.19%)",
+        "1,874 (5.21%)",
+        "+0.01 pts"
+       ]
+      ],
+      "note": "12 slices, none chosen in advance. The two the PM named are the Android 90 to 364 days row and the new iPhone row."
+     }
+    },
+    {
+     "id": "recipe",
+     "label": "Recipe in words",
+     "kind": "python",
+     "items": 3,
+     "prompt": "**The recipe, in words.** If you have numbers, check them against this. If you got stuck, start here.\n\n- Interval for the difference of two rates: difference = banner rate minus no-banner rate. Standard error = square root of (p1 × (1 − p1) ÷ n + p2 × (1 − p2) ÷ n). Interval = difference ± 1.96 × standard error.\n- At least one false flag in 12 looks: if each look has a 5% chance of a false flag, the chance of no false flag in all 12 is 0.95 to the 12th power. One minus that is the chance of at least one.\n- A cutoff that keeps the whole family at 5%: divide 0.05 by the number of looks (the Bonferroni cutoff).\n- p-value for one slice: pooled rate = (both groups' upgrades) ÷ (both groups' users). Standard error = square root of (pooled × (1 − pooled) × 2 ÷ n). z = difference ÷ that standard error. p = 2 × the area beyond |z|.\n\nThen answer 1 to 3 again from these steps."
+    },
+    {
+     "id": "confirm",
+     "label": "Follow-up 2",
+     "kind": "python",
+     "items": 3,
+     "prompt": "The PM: \"Fine, but the Android effect is real, it's +1.6 points. Why would you doubt it?\" Assume you now think the Android slice has a real but smaller effect, of about **+0.8 points** on a base of 6.3%.\n\n**1.** Why is the +1.58 you saw probably bigger than the real effect? Name the effect and say how it happens here.\n\n**2.** How would you confirm the effect on that slice? Say what you'd run, and work out the users you need per group to detect +0.8 points from a base of 6.3% (80% power, 5% two-sided). The slice brought in about 3,100 users per group over the 3-week test: how long would the confirmation take?\n\n**3.** Meanwhile the PM wants to launch. What do you do with the Android slice, and what do you do with the new-iPhone slice that looked harmful?\n\nThe code box is a calculator: graded on the setup."
+    },
+    {
+     "id": "decide",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The PM: \"15 weeks to confirm one slice is too long.\"\n\n**1.** Give a way to act now and still learn. Say who gets the banner, what stays out, how big the held-out group is, what you read and when, and what would make you stop.\n\n**2.** The PM then says: \"Skip the slices. Train an uplift model on this test and give the banner to each user the model says it will help.\" What would you need to see before you trusted that model, and where would you get the data to check it?"
+    }
+   ]
+  },
+  {
+   "id": "integrity",
+   "label": "Stricter ad review: an integrity trade-off",
+   "minutes": 23,
+   "context": "You're a product data scientist on the **ads platform of a social app**. Every ad passes automated review before it is served (a model plus rules), and some go to human reviewers. The head of trust and safety says scam and misleading ads are rising, because user reports are up, and wants **stricter review**: more ads held for review and more rejected. Stricter review removes more bad ads, and it also blocks good ads, costs revenue and annoys advertisers.\n\nEvery number below is made up. The platform serves **400 million ad impressions a week** and earns **$5 per 1,000 impressions**, so about $2.0 million a week.",
+   "dialect": [
+    "Your code runs with numpy and scipy installed. Only what you `print()` shows up. These say what a call does. If you forget one, write what it does and keep going.",
+    "- `from math import sqrt` gives square roots; `**` is a power, `abs(x)` is the absolute value",
+    "- `from scipy import stats`; `stats.norm.sf(z)` is the area to the right of `z` under the standard normal curve (one tail); double it for a two-sided p-value",
+    "- `stats.norm.ppf(0.975)` is the point with 97.5% of the area below it, about 1.96; `stats.norm.ppf(0.8)` is about 0.84",
+    "- A proportion `p` out of `n` has standard error `sqrt(p * (1 - p) / n)`; for a difference of two independent proportions, add the two variances, then take the square root"
+   ],
+   "dialectTitle": "Calculator reminders",
+   "parts": [
+    {
+     "id": "frame",
+     "label": "Question",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The head of trust and safety: \"User reports of scam ads are up 30% this month. We should tighten review now.\"\n\n**1.** Before you agree, what one number do you want, and how would you measure it? Give the formula, what you count, and the time window.\n\n**2.** Why is the number of user reports not that number? Give two reasons."
+    },
+    {
+     "id": "prev",
+     "label": "Follow-up 1",
+     "kind": "python",
+     "items": 3,
+     "prompt": "**Measure it.** You set up a random sample: from last week's served impressions, 2,000 were drawn at random, and trained reviewers labeled each against the written policy. **38 of the 2,000 impressions were scam or misleading ads.**\n\n**1.** The estimate and a 95% interval. Say what the unit you sampled is, and why you sampled that and not a list of ads.\n\n**2.** Turn it into bad impressions a week, with the range.\n\n**3.** The head of trust and safety wants the estimate within ±0.3 points. How many labeled impressions do you need?\n\nThe code box is a calculator: graded on the setup. If you get stuck, say how far you got; the next part gives the recipe."
+    },
+    {
+     "id": "recipe",
+     "label": "Recipe in words",
+     "kind": "python",
+     "items": 3,
+     "prompt": "**The recipe, in words.** If you have numbers, check them against this. If you got stuck, start here.\n\n- Prevalence = labeled bad impressions ÷ labeled impressions sampled. Standard error = square root of (p × (1 − p) ÷ n). Interval = p ± 1.96 × standard error.\n- Weekly bad impressions = prevalence × 400 million. Do it for p, for the low end and for the high end.\n- Sample size for a half-width h: n = 1.96² × p × (1 − p) ÷ h². Use today's p. h = 0.3 points = 0.003.\n\nThen answer 1 to 3 again from these steps."
+    },
+    {
+     "id": "abtest",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 3,
+     "prompt": "The head of trust and safety: \"Fine. Let's A/B test the stricter rule: half the advertisers get it, half don't, and we compare.\"\n\n**1.** Why might that not give you a clean read of the stricter rule? Give at least two reasons specific to this product.\n\n**2.** What would you do instead? Pick one design, say what is randomized or staggered and for how long, and what you read out.\n\n**3.** The new rule works for a few weeks. What would you watch for after that, and why?"
+    },
+    {
+     "id": "decide",
+     "label": "Follow-up 3",
+     "kind": "python",
+     "items": 3,
+     "prompt": "**The readout, and the decision.** You ran the stricter rule in a set of regions for 4 weeks and kept the other regions as they were. You labeled a random sample of impressions in each group, before and after. Reviewers also checked 400 of the ads the new rule newly blocked. The platform-wide numbers at the top still hold.\n\n**1.** Estimate the effect of the rule on prevalence, with a 95% interval. Say what you subtract from what.\n\n**2.** Your recommendation first: roll the stricter rule out platform-wide, or not. State the cost you put on one bad impression served and on one good ad wrongly blocked, and why. Then work out the break-even: what a bad impression would have to cost the platform for the rule to pay, and compare your cost with it. Do it for the middle of your interval and for each end.\n\n**3.** What would change your mind, and what would you tell the advertisers whose good ads are caught?\n\nThe code box is a calculator: graded on the setup.",
+     "table": {
+      "columns": [
+       "Labeled sample, 10,000 impressions per cell",
+       "Before",
+       "After",
+       "Change"
+      ],
+      "rows": [
+       [
+        "Stricter-rule regions: bad impressions",
+        "190 (1.90%)",
+        "120 (1.20%)",
+        "-0.70 pts"
+       ],
+       [
+        "Other regions: bad impressions",
+        "183 (1.83%)",
+        "180 (1.80%)",
+        "-0.03 pts"
+       ],
+       [
+        "Ad revenue, stricter-rule regions vs other regions",
+        "",
+        "",
+        "-2.1%"
+       ],
+       [
+        "Newly blocked ads reviewed: 400",
+        "112 were fine (28%)",
+        "288 broke policy",
+        ""
+       ]
+      ],
+      "note": "Prevalence is the share of impressions that break policy. The revenue change is relative to the other regions over the same 4 weeks."
+     }
+    },
+    {
+     "id": "decide_recipe",
+     "label": "Recipe in words",
+     "kind": "python",
+     "items": 3,
+     "prompt": "**The recipe, in words.** If you have numbers, check them against this. If you got stuck, start here.\n\n- Effect = (stricter regions after − stricter regions before) − (other regions after − other regions before). Standard error = square root of the sum of the four variances p × (1 − p) ÷ 10,000. Interval = effect ± 1.96 × standard error.\n- Bad impressions removed a week = the effect (as a positive number) × 400 million.\n- Revenue lost a week = 2.1% × $2.0 million.\n- Break-even cost of one bad impression = revenue lost ÷ bad impressions removed. Do it with the effect at the middle and at each end of the interval.\n\nThen answer 1 to 3 again from these steps."
+    }
+   ]
+  }
+ ]
+}

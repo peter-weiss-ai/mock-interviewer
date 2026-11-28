@@ -1,0 +1,64 @@
+{
+ "session": "sql-dedup-latest-record",
+ "attemptId": "20431212-193000",
+ "savedAt": "2043-12-12T19:52:15",
+ "state": {
+  "startedAt": 2333561400000,
+  "current": 0,
+  "q": {
+   "dedup": {
+    "spent": 1238.4,
+    "revealed": 3,
+    "active": 2,
+    "firstSeenAt": 2333561400400,
+    "parts": {
+     "p1": {
+      "approach": "A duplicate is the same change loaded more than once, so the same update_id. I'll number the copies of each update_id with ROW_NUMBER and keep the first one. A window function keeps every column, which GROUP BY wouldn't without listing them all.",
+      "assuming": "update_id is unique to one real change, and the copies of a change are identical.",
+      "check": "Rows left should equal COUNT(DISTINCT update_id). Checked: 1,073, and the query returns 1,073.",
+      "notes": "Approach: A duplicate is the same change loaded more than once, so the same update_id. I'll number the copies of each update_id with ROW_NUMBER and keep the first one. A window function keeps every column, which GROUP BY wouldn't without listing them all.\nAssuming: update_id is unique to one real change, and the copies of a change are identical.\nCheck: Rows left should equal COUNT(DISTINCT update_id). Checked: 1,073, and the query returns 1,073.",
+      "code": "WITH numbered AS (\n  SELECT *,\n    ROW_NUMBER() OVER (PARTITION BY update_id ORDER BY loaded_at) AS rn\n  FROM profile_updates\n)\nSELECT update_id, customer_id, updated_at, email, city, newsletter,\n  source, loaded_at\nFROM numbered\nWHERE rn = 1\nORDER BY update_id;",
+      "answer": "",
+      "runs": 4,
+      "atReveal": {
+       "notes": "Approach: A duplicate is the same change loaded more than once, so the same update_id. I'll number the copies of each update_id with ROW_NUMBER and keep the first one. A window function keeps every column, which GROUP BY wouldn't without listing them all.\nAssuming: update_id is unique to one real change, and the copies of a change are identical.\nCheck: Rows left should equal COUNT(DISTINCT update_id). Checked: 1,073, and the query returns 1,073.",
+       "approach": "A duplicate is the same change loaded more than once, so the same update_id. I'll number the copies of each update_id with ROW_NUMBER and keep the first one. A window function keeps every column, which GROUP BY wouldn't without listing them all.",
+       "assuming": "update_id is unique to one real change, and the copies of a change are identical.",
+       "check": "Rows left should equal COUNT(DISTINCT update_id). Checked: 1,073, and the query returns 1,073.",
+       "code": "WITH numbered AS (\n  SELECT *,\n    ROW_NUMBER() OVER (PARTITION BY update_id ORDER BY loaded_at) AS rn\n  FROM profile_updates\n)\nSELECT update_id, customer_id, updated_at, email, city, newsletter,\n  source, loaded_at\nFROM numbered\nWHERE rn = 1\nORDER BY update_id;",
+       "answer": "",
+       "at": 2333561910000
+      }
+     },
+     "p2": {
+      "approach": "MAX(updated_at) per customer joined back gave 423 rows for 380 customers, so I switched to ROW_NUMBER: one row per customer, newest first, keep row 1.",
+      "assuming": "Most recent means the latest updated_at, not loaded_at. Duplicate copies don't matter because I keep one row per customer.",
+      "check": "380 rows, the same as COUNT(DISTINCT customer_id).",
+      "notes": "Approach: MAX(updated_at) per customer joined back gave 423 rows for 380 customers, so I switched to ROW_NUMBER: one row per customer, newest first, keep row 1.\nAssuming: Most recent means the latest updated_at, not loaded_at. Duplicate copies don't matter because I keep one row per customer.\nCheck: 380 rows, the same as COUNT(DISTINCT customer_id).",
+      "code": "WITH ranked AS (\n  SELECT *,\n    ROW_NUMBER() OVER (PARTITION BY customer_id\n                       ORDER BY updated_at DESC) AS rn\n  FROM profile_updates\n)\nSELECT customer_id, updated_at, email, city, newsletter\nFROM ranked\nWHERE rn = 1\nORDER BY customer_id;",
+      "answer": "",
+      "runs": 3,
+      "revealedAt": 2333561910000,
+      "atReveal": {
+       "notes": "Approach: MAX(updated_at) per customer joined back gave 423 rows for 380 customers, so I switched to ROW_NUMBER: one row per customer, newest first, keep row 1.\nAssuming: Most recent means the latest updated_at, not loaded_at. Duplicate copies don't matter because I keep one row per customer.\nCheck: 380 rows, the same as COUNT(DISTINCT customer_id).",
+       "approach": "MAX(updated_at) per customer joined back gave 423 rows for 380 customers, so I switched to ROW_NUMBER: one row per customer, newest first, keep row 1.",
+       "assuming": "Most recent means the latest updated_at, not loaded_at. Duplicate copies don't matter because I keep one row per customer.",
+       "check": "380 rows, the same as COUNT(DISTINCT customer_id).",
+       "code": "WITH ranked AS (\n  SELECT *,\n    ROW_NUMBER() OVER (PARTITION BY customer_id\n                       ORDER BY updated_at DESC) AS rn\n  FROM profile_updates\n)\nSELECT customer_id, updated_at, email, city, newsletter\nFROM ranked\nWHERE rn = 1\nORDER BY customer_id;",
+       "answer": "",
+       "at": 2333562340000
+      }
+     },
+     "f1": {
+      "answer": "1. My query doesn't say. If two records have the same updated_at, ROW_NUMBER picks one of them and which one is up to the database, so it could change from run to run. It should keep the later change. I'd add update_id DESC as a second sort key, assuming the ids are handed out in the order the changes come in. I'd check that with whoever owns the table. If update_id isn't in order, loaded_at would do: keep the one loaded last.\n\n2. No. I ran it: SELECT DISTINCT * gave 1,105 rows, and there are 1,073 different update_ids. Some copies were loaded again later, so their loaded_at is different and DISTINCT treats them as different rows. The way to find out is to compare the row count after DISTINCT with COUNT(DISTINCT update_id), and group by update_id with HAVING COUNT(*) > 1 to see which column differs.",
+      "revealedAt": 2333562340000
+     }
+    }
+   }
+  },
+  "selfReview": "1. Part 2: went to MAX plus a join first and only caught the extra rows with a count.\n2. Never said what happens on a tie until the follow-up asked.\n3. Part 1: should have looked at what differs between the copies.",
+  "finishedAt": 2333562640000,
+  "overtimeSec": 0,
+  "pausedMs": 0
+ }
+}

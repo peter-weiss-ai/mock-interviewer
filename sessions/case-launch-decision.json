@@ -1,0 +1,119 @@
+{
+ "id": "case-launch-decision",
+ "title": "Case: success metrics and launch decision",
+ "summary": "1 question, 3 parts: Success metrics and a launch decision (3 parts).",
+ "minutes": 23,
+ "scoreSay": "score case-launch-decision",
+ "rules": [
+  "**23 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**The case is answered in words.** There is no code. The experiment's results arrive with the follow-ups.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). A 2-minute spoken answer is about 250 to 300 words. Typed bullets are fine too.",
+  "**Lead with your answer.** Say your recommendation or your main point first, then the reasons.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "metrics",
+   "label": "Success metrics and a launch decision",
+   "minutes": 21,
+   "context": "You're the product lead for the Staylist app, a marketplace for short-term home rentals. The team built **price-drop alerts**: if you save a listing to a wishlist and its nightly price falls by 8% or more for your dates, you get a push notification. It is built and the experiment has finished.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "items": 4,
+     "prompt": "**How would you measure whether price-drop alerts are a success?** Answer in four steps, and lead with the recommendation you'd want the team to act on:\n\n**1.** The goal of the feature in one sentence.\n**2.** One primary metric, with its formula and its time window. Pick one.\n**3.** Two or three guardrails, each tied to a way the feature could go wrong.\n**4.** The bar: what result on the primary metric and on the guardrails would make you launch? Give numbers."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "The experiment ran for 14 days with 400,000 eligible users in each arm (users with at least one saved listing). Here is the readout.\n\n**1.** Do you launch? Lead with your answer, and say how it compares with the bar you set in step 4.\n**2.** Say in two or three sentences how you weigh the extra bookings against the extra opt-outs.",
+     "table": {
+      "columns": [
+       "",
+       "Control",
+       "Treatment",
+       "Difference"
+      ],
+      "rows": [
+       [
+        "Eligible users",
+        "400,000",
+        "400,000",
+        ""
+       ],
+       [
+        "Booked within 14 days of first alert opportunity",
+        "12,404 (3.10%)",
+        "13,004 (3.25%)",
+        "+0.15 points (+4.8%), 95% interval +0.07 to +0.23"
+       ],
+       [
+        "Turned off push notifications within 14 days",
+        "7,800 (1.95%)",
+        "9,000 (2.25%)",
+        "+0.30 points, 95% interval +0.24 to +0.36"
+       ],
+       [
+        "Canceled the booking within 7 days (of those who booked)",
+        "4.0%",
+        "4.1%",
+        "+0.1 points, not significant"
+       ],
+       [
+        "Revenue to Staylist per eligible user (about $75 per booking)",
+        "$2.33",
+        "$2.44",
+        "+$0.11"
+       ]
+      ],
+      "note": "Notification opt-outs hurt every other Staylist push (trip reminders, messages from hosts, review requests), not only price alerts."
+     }
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "A teammate splits the same result by how many listings the user had saved. Users with 3 or more saved listings get the most alerts.\n\n**1.** What do you now recommend, and what do you do next?\n**2.** What would change your mind?",
+     "table": {
+      "columns": [
+       "",
+       "Users per arm",
+       "Booked (control → treatment)",
+       "Turned off push (control → treatment)"
+      ],
+      "rows": [
+       [
+        "1 or 2 saved listings",
+        "280,000",
+        "2.60% → 2.66% (+0.06)",
+        "1.50% → 1.56% (+0.06)"
+       ],
+       [
+        "3 or more saved listings",
+        "120,000",
+        "4.27% → 4.63% (+0.36)",
+        "3.00% → 3.86% (+0.86)"
+       ],
+       [
+        "All eligible users",
+        "400,000",
+        "3.10% → 3.25% (+0.15)",
+        "1.95% → 2.25% (+0.30)"
+       ]
+      ],
+      "note": "The split by saved listings was chosen after the result came in. The 3-or-more group sees about 3 alerts a week; the 1-or-2 group about 1."
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,218 @@
+{
+ "id": "case-metric-drop",
+ "title": "Case: diagnosing a metric drop",
+ "summary": "1 question, 5 parts: Diagnosing a metric drop (5 parts).",
+ "minutes": 30,
+ "scoreSay": "score case-metric-drop",
+ "rules": [
+  "**30 minutes, 1 question, 5 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**The case is answered in words.** There is no code. The data arrives in steps: ask for it by saying what you would cut, and the numbers arrive with the next part.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). A 2-minute spoken answer is about 250 to 300 words. Typed bullets are fine too.",
+  "**Lead with your answer.** Say your recommendation or your main point first, then the reasons.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "drop",
+   "label": "Diagnosing a metric drop",
+   "minutes": 28,
+   "context": "You're a data scientist on the Staylist app team (a marketplace for short-term home rentals). It's Tuesday, November 10. The weekly business review shows **daily active users (DAU) fell 5% week over week**. The VP asks you to explain it. You hold the data. The interviewer reveals it when you say what you would cut and ask for it.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "items": 3,
+     "prompt": "**Walk me through it.** Answer in three steps:\n\n**1.** The questions you'd ask first (two or three) and the assumption you're going with for each.\n**2.** The cuts you'd run on the data, in the order you'd run them.\n**3.** What you'd expect to see for each of the two or three most likely causes, so you'd know which one you're looking at."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Here is DAU by day: this week against the week before (same weekdays). DAU counts people who opened the app on that day. The data team confirms the pipeline is fresh, events ingested match what the servers saw, there was no schema change, and no holiday fell in either week.\n\n**1.** What does the shape of this tell you, and what does it rule in or out?\n**2.** What do you cut next, and why that one?",
+     "table": {
+      "columns": [
+       "Day",
+       "Last week",
+       "This week",
+       "Change"
+      ],
+      "rows": [
+       [
+        "Tue Nov 3",
+        "1,020,000",
+        "1,020,000",
+        "0.0%"
+       ],
+       [
+        "Wed Nov 4",
+        "1,030,000",
+        "999,100",
+        "-3.0%"
+       ],
+       [
+        "Thu Nov 5",
+        "1,030,000",
+        "978,500",
+        "-5.0%"
+       ],
+       [
+        "Fri Nov 6",
+        "1,000,000",
+        "935,000",
+        "-6.5%"
+       ],
+       [
+        "Sat Nov 7",
+        "950,000",
+        "883,500",
+        "-7.0%"
+       ],
+       [
+        "Sun Nov 8",
+        "940,000",
+        "874,200",
+        "-7.0%"
+       ],
+       [
+        "Mon Nov 9",
+        "1,030,000",
+        "959,700",
+        "-6.8%"
+       ],
+       [
+        "Weekly average",
+        "1,000,000",
+        "950,000",
+        "-5.0%"
+       ]
+      ],
+      "note": "Average daily active users per day, all platforms and countries."
+     }
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "You ask for platform and for new users against returning users. Marketing adds that they cut paid acquisition spend by about 30% starting October 30. Average daily active users this week against last week:\n\n**1.** What do you conclude from this table about where the drop is, and about the marketing explanation?\n**2.** What do you cut next?",
+     "table": {
+      "columns": [
+       "Platform and user type",
+       "Last week",
+       "This week",
+       "Change",
+       "Share of the total drop"
+      ],
+      "rows": [
+       [
+        "iOS, new (first 7 days)",
+        "45,000",
+        "44,500",
+        "-500 (-1.1%)",
+        "1%"
+       ],
+       [
+        "iOS, returning",
+        "405,000",
+        "402,500",
+        "-2,500 (-0.6%)",
+        "5%"
+       ],
+       [
+        "Android, new",
+        "40,000",
+        "21,000",
+        "-19,000 (-47.5%)",
+        "38%"
+       ],
+       [
+        "Android, returning",
+        "360,000",
+        "334,000",
+        "-26,000 (-7.2%)",
+        "52%"
+       ],
+       [
+        "Web, new",
+        "15,000",
+        "14,500",
+        "-500 (-3.3%)",
+        "1%"
+       ],
+       [
+        "Web, returning",
+        "135,000",
+        "133,500",
+        "-1,500 (-1.1%)",
+        "3%"
+       ],
+       [
+        "Total",
+        "1,000,000",
+        "950,000",
+        "-50,000 (-5.0%)",
+        "100%"
+       ]
+      ],
+      "note": "Shares are of the 50,000 drop and add to 100% after rounding."
+     }
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "items": 2,
+     "prompt": "You ask for Android by app version. Android released version 8.14 on Wednesday, November 4, as a staged rollout: 20% of Android users that day, rising to 60% by Monday. New installs always get the latest version. Returning Android users, grouped by the version they are on now (each group's DAU last week is the same people's DAU last week):\n\n**1.** What does this say?\n**2.** What are the two or three things that could be wrong with 8.14, and which do you think is most likely?",
+     "table": {
+      "columns": [
+       "Android users",
+       "Last week",
+       "This week",
+       "Change"
+      ],
+      "rows": [
+       [
+        "Returning, still on 8.13",
+        "143,000",
+        "143,000",
+        "0 (0.0%)"
+       ],
+       [
+        "Returning, updated to 8.14",
+        "217,000",
+        "191,000",
+        "-26,000 (-12.0%)"
+       ],
+       [
+        "New installs (all on 8.14)",
+        "40,000",
+        "21,000",
+        "-19,000 (-47.5%)"
+       ],
+       [
+        "Android total",
+        "400,000",
+        "355,000",
+        "-45,000 (-11.3%)"
+       ]
+      ],
+      "note": "Android is 90% of the 50,000 total drop. Versions before 8.13 are under 1% of users and are included in 8.13."
+     }
+    },
+    {
+     "id": "f4",
+     "label": "Follow-up 4",
+     "kind": "text",
+     "items": 3,
+     "prompt": "The VP wants an answer in the review in ten minutes.\n\n**1.** The single most likely cause, in one sentence, and how confident you are.\n**2.** The one check that would confirm it (or kill it), and what each result would mean.\n**3.** What you'd tell the VP to do today, before that check is back."
+    }
+   ]
+  }
+ ]
+}

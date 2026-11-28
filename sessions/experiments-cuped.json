@@ -1,0 +1,48 @@
+{
+ "id": "experiments-cuped",
+ "title": "CUPED / variance reduction",
+ "summary": "1 question, 3 parts: CUPED / variance reduction (3 parts).",
+ "minutes": 12,
+ "scoreSay": "score experiments-cuped",
+ "rules": [
+  "**12 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**It starts with a 2-minute answer.** Say what the idea is, when you'd use it, and one pitfall. No derivations. Then there are two follow-ups: a small scenario with numbers, and a pitfall or a case where you wouldn't use it. Rough arithmetic is fine, and show how you got there.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). A 2-minute spoken answer is about 250 to 300 words. Typed bullets are fine too.",
+  "**Lead with your answer.** Say your recommendation or your main point first, then the reasons.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "cuped",
+   "label": "CUPED / variance reduction",
+   "minutes": 11,
+   "context": "You're running experiments for a marketplace app. The test below is the one you're asked about.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "2-minute answer",
+     "kind": "text",
+     "prompt": "At current traffic, this test needs 6 weeks to reach the power you planned for. The PM wants a decision in 3 and can't get more traffic.\n\n**How could you get this test to a decision faster without more traffic?** Say what the method is, why it works, and one pitfall."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "You use each user's spending in the 4 weeks before the test as the adjustment. In your data, a user's spend before the test and during the test has a correlation of 0.6.\n\n**1.** Roughly how much does the variance of the estimate fall?\n**2.** How many weeks does the test need now? Show how you got there."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Half of the users in this test are new that week and have no history.\n\n**1.** What do you do with them, and roughly how long does the test need now?\n**2.** Someone suggests using each user's spend in the first week of the test as the adjustment, since it's \"closer in time\". Would you?"
+    }
+   ]
+  }
+ ]
+}

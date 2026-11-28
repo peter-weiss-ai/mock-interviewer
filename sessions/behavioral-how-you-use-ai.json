@@ -1,0 +1,45 @@
+{
+ "id": "behavioral-how-you-use-ai",
+ "title": "60-second “how I use AI” answer",
+ "summary": "1 question, 3 parts: 60-second AI answer (3 parts).",
+ "minutes": 9,
+ "scoreSay": "score behavioral-how-you-use-ai",
+ "rules": [
+  "**9 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat, your notes and other tabs first.",
+  "**Answer the way you'd say it to an interviewer.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typing is fine too, but write sentences, not bullets: the length is part of what gets scored.",
+  "**This is the 60-second answer.** Its first part should be about 130 to 150 words.",
+  "**The answer has 2 follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would. A part that asks more than one thing says how many and numbers them.",
+  "**The interviewer is scripted.** The follow-ups are the same whatever you say. If one doesn't fit your answer, say so in a sentence and answer the nearest thing that does. If one asks for something you already said, say it again in a line and go further.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "ai",
+   "label": "60-second AI answer",
+   "minutes": 8,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**How do you use AI in your own work?** You have 60 seconds: about 130 to 150 words."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**How do you check what it gives you?** Take the workflow you just described and walk me through the checks you run before you rely on the output."
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 3,
+     "prompt": "Tell me about one time the output was wrong and you caught it. If you already mentioned one, stay with that one. Three questions.\n\n**1.** What was wrong?\n\n**2.** How did you catch it?\n\n**3.** What did you change so the same thing wouldn't get through again?"
+    }
+   ]
+  }
+ ]
+}

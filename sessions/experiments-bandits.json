@@ -1,0 +1,48 @@
+{
+ "id": "experiments-bandits",
+ "title": "Multi-armed bandits",
+ "summary": "1 question, 3 parts: Multi-armed bandits (3 parts).",
+ "minutes": 12,
+ "scoreSay": "score experiments-bandits",
+ "rules": [
+  "**12 minutes, 1 question, 3 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first.",
+  "**It starts with a 2-minute answer.** Say what the idea is, when you'd use it, and one pitfall. No derivations. Then there are two follow-ups: a small scenario with numbers, and a pitfall or a case where you wouldn't use it. Rough arithmetic is fine, and show how you got there.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). A 2-minute spoken answer is about 250 to 300 words. Typed bullets are fine too.",
+  "**Lead with your answer.** Say your recommendation or your main point first, then the reasons.",
+  "**The question has follow-ups.** The list above says how many parts it has, and the screen shows which part you're on. You get the next one when you say you're done with the part in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "bandit",
+   "label": "Multi-armed bandits",
+   "minutes": 11,
+   "context": "A news site wants to pick the best headline for each story. Each story is current for about 6 hours.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "2-minute answer",
+     "kind": "text",
+     "prompt": "**When would you use a bandit instead of an A/B test?** Say how a bandit works in a sentence or two, when it wins, what you give up, and one pitfall."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "A story has 3 headlines. Their true click rates, which you don't know yet, are 2%, 3% and 5%. The story gets 30,000 visits.\n\n**1.** If you split visits evenly in an A/B/C test for the whole time, how many clicks do you get, and how many fewer is that than showing the best headline throughout?\n**2.** Where does a bandit land between those two numbers, and why isn't it all the way to the best one?"
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "**1.** The editor asks whether the winning headline is \"significantly\" better than the others. What do you say?\n**2.** For a different test, the payoff (a subscription) comes up to 2 weeks after the click. Does a bandit still work?"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock interviewer</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #0f1317; --panel: #161b21; --raised: #1c232b; --line: #29323c; --text: #e7eaee; --muted: #97a1ae;
+  --accent: #6cc4a8; --accent-ink: #0b1f19; --warn: #e3ad55; --bad: #ec7d76; --editor: #0b0e12; --code: #222b35;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f4f5f7; --panel: #ffffff; --raised: #f0f2f5; --line: #d9dee5; --text: #18202a; --muted: #5d6877;
+    --accent: #1f7a62; --accent-ink: #ffffff; --warn: #9a6408; --bad: #b93a32; --editor: #fbfcfd; --code: #e9edf2; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--raised); border-radius: 7px; padding: 7px 13px; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button.primary:hover { filter: brightness(1.08); }
+button.quiet { background: transparent; }
+button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+textarea { font: inherit; color: var(--text); background: var(--editor); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; resize: vertical; }
+code { font: 0.92em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; }
+pre.block { font: 13px/1.5 var(--mono); background: var(--code); padding: 10px 12px; border-radius: 8px; overflow-x: auto; white-space: pre; margin: 8px 0; tab-size: 2; }
+kbd { font: 0.8em var(--mono); opacity: 0.8; margin-left: 6px; }
+h1, h2, h3, p { margin: 0; }
+.muted { color: var(--muted); }
+.kicker { font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+/* start, review and done screens */
+.sheet { max-width: 720px; margin: 0 auto; padding: 56px 20px 80px; }
+.sheet h1 { font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; margin: 6px 0 10px; text-wrap: balance; }
+.sheet .lede { color: var(--muted); margin-bottom: 26px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+.card h3 { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.card.problem { border-color: var(--warn); }
+.mix { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; }
+.mix span:nth-child(even) { color: var(--muted); font-variant-numeric: tabular-nums; }
+.mix .pcount { display: block; color: var(--muted); font-size: 13.5px; }
+.rules { margin: 0; padding-left: 18px; }
+.rules li { margin-bottom: 7px; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 22px; }
+.actions .primary { padding: 10px 20px; font-size: 16px; }
+.note { color: var(--warn); font-size: 13.5px; }
+table.times { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.times td, table.times th { text-align: left; padding: 6px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+table.times th { color: var(--muted); font-size: 13px; }
+table.times td:not(:first-child), table.times th:not(:first-child) { text-align: right; }
+.over { color: var(--warn); }
+.spoken.self { min-height: 220px; }
+.track { margin: 30px 0 10px; }
+
+/* interview screen */
+.run { display: flex; flex-direction: column; height: 100vh; }
+.top { display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+.top .name { font-weight: 600; white-space: nowrap; }
+.qtabs { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.qtab { display: flex; gap: 8px; align-items: baseline; padding: 5px 11px; border-radius: 999px; font-size: 14px; }
+.qtab small { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.qtab[aria-current="true"] { border-color: var(--accent); background: transparent; box-shadow: inset 0 0 0 1px var(--accent); }
+.qtab.over small { color: var(--warn); }
+.clock { font: 600 19px var(--mono); font-variant-numeric: tabular-nums; min-width: 68px; text-align: right; }
+.clock.low { color: var(--warn); } .clock.out { color: var(--bad); }
+.clock-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; text-align: right; }
+.banner { background: var(--bad); color: #fff; padding: 7px 14px; font-weight: 600; text-align: center; }
+.panes { flex: 1; display: grid; grid-template-columns: minmax(330px, 41%) minmax(0, 1fr); min-height: 0; }
+.ask, .answer { overflow: auto; padding: 18px 20px 28px; min-height: 0; }
+.ask { border-right: 1px solid var(--line); }
+.answer { display: flex; flex-direction: column; gap: 12px; background: var(--panel); }
+.qhead { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 10px; }
+.context { margin-bottom: 14px; }
+.part { border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 8px; padding: 11px 14px; margin-bottom: 10px; background: var(--panel); cursor: pointer; }
+.part[aria-current="true"] { border-left-color: var(--accent); }
+/* earlier parts fold to one line so the tables stay in view; click one to open it again */
+.part[aria-current="false"] { padding-top: 7px; padding-bottom: 7px; color: var(--muted); }
+.part[aria-current="false"] > :not(.plabel):not(p:first-of-type) { display: none; }
+.part[aria-current="false"] > p:first-of-type { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.part .plabel { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.part p + p, .context p + p, .prose p + p { margin-top: 9px; }
+.part ul, .prose ul { margin: 6px 0 0; padding-left: 18px; }
+.more { color: var(--muted); font-size: 13.5px; margin: 2px 2px 16px; }
+.data { border-collapse: collapse; font: 13px/1.4 var(--mono); }
+.data th, .data td { text-align: left; padding: 4px 14px 4px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.data th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+.data .num { text-align: right; } .data td.null { color: var(--muted); font-style: italic; }
+.readout { margin-top: 10px; font-family: var(--sans); font-size: 14px; width: 100%; }
+.readout td:first-child, .readout th:first-child { white-space: normal; }
+.readout-note { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+details { border: 1px solid var(--line); border-radius: 8px; margin-top: 10px; background: var(--panel); }
+summary { padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 14px; }
+details > div { padding: 2px 12px 12px; overflow-x: auto; }
+.tbl-name { font: 600 13.5px var(--mono); margin: 10px 0 2px; }
+.tbl-note { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.cols { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cols td { padding: 3px 10px 3px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+.cols td:first-child { font-family: var(--mono); white-space: nowrap; } .cols td:nth-child(2) { color: var(--muted); white-space: nowrap; }
+.cols td:nth-child(3) { color: var(--muted); }
+.sample-label { font-size: 12px; color: var(--muted); margin: 8px 0 2px; }
+.ptabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.ptab { padding: 4px 11px; font-size: 13.5px; border-radius: 6px; }
+.ptab[aria-current="true"] { box-shadow: inset 0 0 0 1px var(--accent); border-color: var(--accent); }
+.ptab:disabled { opacity: 0.55; cursor: default; }
+.field-label { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.field-label b { color: var(--text); font-weight: 600; }
+.notes { min-height: 82px; }
+.think { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.think label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--muted); }
+.think label b { color: var(--text); font-weight: 600; }
+.think textarea { min-height: 96px; font-size: 14px; }
+@media (max-width: 900px) { .think { grid-template-columns: 1fr; } }
+.spoken { flex: 1; min-height: 260px; font-size: 15.5px; line-height: 1.6; }
+.editor { display: flex; border: 1px solid var(--line); border-radius: 8px; background: var(--editor); overflow: hidden; min-height: 210px; height: 34vh; resize: vertical; }
+.editor:focus-within { border-color: var(--accent); }
+.gutter { font: 13.5px/1.55 var(--mono); color: var(--muted); text-align: right; padding: 10px 8px 10px 10px; user-select: none; overflow: hidden; min-width: 38px; opacity: 0.7; white-space: pre; }
+.code { font: 13.5px/1.55 var(--mono); border: 0; border-radius: 0; resize: none; padding: 10px 12px 10px 4px; outline: none !important; white-space: pre; overflow: auto; tab-size: 4; height: 100%; }
+.runbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.lint { font: 12.5px var(--mono); color: var(--bad); margin-top: -6px; }
+.lint:empty { display: none; }
+.editor.rich { display: block; }
+.editor-note { cursor: help; }
+.status { font-size: 13px; color: var(--muted); }
+.results { border: 1px solid var(--line); border-radius: 8px; overflow: auto; max-height: 34vh; min-height: 54px; }
+.results .empty { padding: 14px; color: var(--muted); font-size: 13.5px; }
+.error { padding: 12px 14px; color: var(--bad); font: 13.5px/1.5 var(--mono); white-space: pre-wrap; }
+.out { padding: 12px 14px; font: 13px/1.5 var(--mono); white-space: pre-wrap; }
+.foot { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+.saved { font-size: 12.5px; color: var(--muted); }
+.veil { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: grid; place-items: center; padding: 20px; z-index: 5; }
+.veil .card { max-width: 440px; margin: 0; }
+.veil h2 { font-size: 19px; margin-bottom: 8px; }
+@media (max-width: 880px) {
+  .run { height: auto; min-height: 100vh; }
+  .panes { grid-template-columns: minmax(0, 1fr); }
+  .ask { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+  .answer { overflow: visible; }
+  .top .name { display: none; }
+  .top { position: sticky; top: 0; z-index: 2; }
+  .editor { height: 300px; }
+}
+
+/* review screen (?session=<id>&review=1): the practice layout with every part open, no clock */
+.rv-tag { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.rv-block { border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 9px; padding: 12px 14px; background: var(--bg); }
+.rv-block.sol { border-left-color: var(--accent); }
+.rv-block.wrong { border-left-color: var(--warn); }
+.rv-block > .field-label { margin-bottom: 6px; }
+.rv-sub { font-size: 13px; color: var(--muted); font-weight: 600; margin: 2px 0 6px; }
+.rv-text p + p, .rv-text p + ul, .rv-text ul + p, .rv-text p + ol, .rv-text ol + p { margin-top: 8px; }
+.rv-text ul, .rv-text ol { margin: 6px 0 0; padding-left: 20px; }
+.rv-text li + li { margin-top: 4px; }
+.rv-text ul ul, .rv-text ol ul { margin-top: 4px; }
+.rv-result { font-weight: 600; margin-bottom: 6px; }
+.rv-mine { white-space: pre-wrap; background: var(--editor); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14.5px; }
+.rv-think { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.rv-think div { font-size: 13.5px; background: var(--editor); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; }
+.rv-think b { display: block; font-size: 12px; color: var(--muted); }
+@media (max-width: 900px) { .rv-think { grid-template-columns: 1fr; } }
+.rv-code .runbar { margin-top: -2px; }
+.rv-out { margin-top: 6px; }
+.rv-out .results { max-height: 30vh; }
+.rv-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+a.plain { color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const $ = (sel, el = document) => el.querySelector(sel);
+const app = $("#app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+const pre = (code) => `<pre class="block">${esc(code.replace(/^\n+|\s+$/g, ""))}</pre>`;
+function prose(text) {
+  // a fenced block (``` on its own lines) shows as preformatted code: used to show a worked query in a prompt
+  if (!Array.isArray(text)) {
+    const bits = String(text || "").split(/```[a-z]*\n?([\s\S]*?)```/);
+    if (bits.length > 1) return bits.map((b, i) => (i % 2 ? pre(b) : b.trim() ? prose(b.trim().split(/\n\n+/)) : "")).join("");
+  }
+  // a "- " line directly under a sentence (no blank line between) still starts a list item
+  const lines = (Array.isArray(text) ? text : String(text || "").split(/\n\n+/)).flatMap((b) => (/\n- /.test(b) ? b.split(/\n(?=- )/) : [b]));
+  let html = "", list = [];
+  const flush = () => { if (list.length) { html += "<ul>" + list.map((l) => `<li>${inline(l)}</li>`).join("") + "</ul>"; list = []; } };
+  for (const l of lines) {
+    if (l.startsWith("```")) { flush(); html += pre(l.replace(/^```[a-z]*\n?/, "").replace(/```\s*$/, "")); }
+    else if (l.startsWith("- ")) list.push(l.slice(2));
+    else { flush(); html += `<p>${inline(l)}</p>`; }
+  }
+  flush();
+  return html;
+}
+const clock = (sec) => { const neg = sec < 0; sec = Math.abs(Math.round(sec)); return (neg ? "+" : "") + String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0"); };
+const num = (v) => esc(Number(v) || 0);   // a number from a session file, safe to put in the page
+// Every API call carries the key the server made when it started. The address it prints ends in #t=<key>: the page
+// keeps the key in this browser's storage for this address, so links and reloads work, and takes it out of the address bar.
+function keyFrom(hash, stored) {
+  const m = /(?:^#|&)t=([\w-]+)/.exec(hash || "");
+  return m ? m[1] : stored || "";
+}
+const KEY = (() => {
+  let stored = "";
+  try { stored = localStorage.getItem("mock-interviewer-key") || ""; } catch (e) { /* storage blocked: the address still works */ }
+  const key = keyFrom(location.hash, stored);
+  if (key !== stored) { try { localStorage.setItem("mock-interviewer-key", key); } catch (e) { /* as above */ } }
+  if (/(?:^#|&)t=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  return key;
+})();
+const api = async (path, body) => {
+  const headers = { "X-Mock-Token": KEY };
+  const r = await fetch(path, body ? { method: "POST", headers: Object.assign(headers, { "Content-Type": "application/json" }), body: JSON.stringify(body) } : { headers });
+  try { return await r.json(); } catch (e) { return { error: `The server answered ${r.status} with something that isn't JSON.` }; }
+};
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const MOD = IS_MAC ? "⌘" : "Ctrl+";
+
+let S = null;            // session definition
+let A = null;            // attempt state (saved to disk as it changes)
+let attemptId = null;
+let enteredAt = 0;       // when the current question came on screen
+let results = {};        // last run per part, kept in memory only
+let ticker = null, saveTimer = null, lastSaved = "";
+// Saves are numbered per open copy of the page, so the server can drop one that arrives after a newer one.
+const PAGE_ID = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+let saveSeq = 0;
+
+const q = () => S.questions[A.current];
+const qs = (id) => (A.q[id] = A.q[id] || { spent: 0, revealed: 1, active: 0, parts: {} });
+const ps = (question, part) => { const s = qs(question.id); return (s.parts[part.id] = s.parts[part.id] || { notes: "", code: "", answer: "" }); };
+const now = () => Date.now();
+const spent = (question) => qs(question.id).spent + (S.questions[A.current] === question && !A.finishedAt && !A.pausedAt ? (now() - enteredAt) / 1000 : 0);
+// Pausing: A.pausedAt is set while paused, A.pausedMs adds up the finished pauses and A.pauses lists them, so the
+// clock and the per-question times count only working time.
+const usedSec = (st) => ((st.finishedAt || st.pausedAt || now()) - st.startedAt - (st.pausedMs || 0)) / 1000;
+const remaining = () => S.minutes * 60 - usedSec(A);
+const allUnscored = () => S.questions.every((x) => x.unscored);
+const hasCode = (s) => s.questions.some((x) => x.parts.some((p) => p.kind === "sql" || p.kind === "python"));
+
+function commitTime() { if (!A || A.finishedAt || A.pausedAt) return; qs(q().id).spent += (now() - enteredAt) / 1000; enteredAt = now(); }
+function save(soon) {
+  clearTimeout(saveTimer);
+  const go = async () => {
+    if (!attemptId) return;
+    const state = JSON.parse(JSON.stringify(A));
+    if (!A.finishedAt) state.q[q().id].spent = spent(q());
+    try {
+      const r = await api("/api/save", { session: S.id, attemptId, state, page: PAGE_ID, seq: ++saveSeq });
+      lastSaved = r.savedAt ? "Saved " + r.savedAt.slice(11, 16) : "Not saved: " + (r.error || "no answer from the server");
+    } catch (e) { lastSaved = "Not saved: the server isn't answering"; }
+    const el = $(".saved"); if (el) el.textContent = lastSaved;
+  };
+  if (soon) saveTimer = setTimeout(go, 700); else return go();
+}
+addEventListener("pagehide", () => {
+  // Closing or reloading the tab pauses the interview, so time away from the screen isn't counted.
+  if (!attemptId || !A || A.finishedAt || !$("#total")) return;
+  if (!A.pausedAt) { commitTime(); A.pausedAt = now(); }
+  clearInterval(ticker);
+  fetch("/api/save", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", "X-Mock-Token": KEY }, body: JSON.stringify({ session: S.id, attemptId, state: A, page: PAGE_ID, seq: ++saveSeq }) });
+  showPaused();
+});
+
+// How many parts a question has, in words: "3 parts: Part 1, Part 2, Follow-up (2 questions)".
+// A part that asks more than one thing carries "items" in its session file. These return plain text: escape at use.
+const unscoredTag = (question) => (question.unscored && !/not scored/i.test(question.label) ? " · not scored" : "");
+const itemsText = (x) => (x.items > 1 ? `${Number(x.items)} ${x.itemsLabel || "questions"}` : "");
+const partName = (x) => x.label + (x.items > 1 ? ` (${itemsText(x)})` : "");
+const partsLine = (question) => (question.parts.length === 1 ? `1 part${question.parts[0].items > 1 ? ` (${itemsText(question.parts[0])})` : ", no follow-ups"}`
+  : `${question.parts.length} parts: ${question.parts.map(partName).join(", ")}`) + unscoredTag(question);
+
+// The request to type into Claude Code, opened in this folder, once a session is over (rubric/GRADING.md).
+const scoreSay = () => "Read rubric/GRADING.md, then " + (S.scoreSay || ("score " + S.id));
+
+// ---- screens ---------------------------------------------------------------------------------------------------
+function problem(title, message) {
+  app.onclick = app.oninput = app.onkeydown = null;
+  app.innerHTML = `<div class="sheet"><div class="kicker">Mock interviewer</div><h1>${esc(title)}</h1>
+    <div class="card problem"><p>${esc(message)}</p></div>
+    <div class="actions"><a class="plain" href="./">All sessions</a></div></div>`;
+}
+
+async function home() {
+  const list = await api("/api/sessions");
+  if (!Array.isArray(list)) return problem("The sessions could not be listed", list.error || "The server sent something unexpected.");
+  const demo = list.some((s) => s.sample !== undefined);
+  app.innerHTML = `<div class="sheet"><div class="kicker">Mock interviewer${demo ? " · demo" : ""}</div><h1>Pick a session</h1>
+    <p class="lede">Each one runs like a live interview: a question, a code editor with no autocomplete, a clock. No AI on this screen.</p>
+    ${list.map((s, i) => (i === 0 || s.track !== list[i - 1].track ? `<h3 class="kicker track">${esc(s.track)}</h3>` : "") + (s.error
+      ? `<div class="card problem"><strong>${esc(s.id)}</strong><div class="note">${esc(s.error)}</div></div>`
+      : `<div class="card"><a class="plain" href="?session=${esc(s.id)}"><strong>${esc(s.title)}</strong></a>
+      <div class="muted">${esc(s.summary)} · ${num(s.minutes)} minutes${s.attempts ? ` · ${num(s.attempts)} attempt${s.attempts > 1 ? "s" : ""} so far` : ""}</div>
+      ${s.dataMissing ? `<div class="note">The practice data for this one isn't built yet: run python3 build_data.py</div>` : ""}
+      ${s.review ? `<div><a class="plain" href="?session=${esc(s.id)}&review=1">${s.sample ? "See a sample review" : "Review your answers"} →</a></div>` : ""}</div>`)).join("")}</div>`;
+}
+
+function intro(open) {
+  const left = open ? S.minutes * 60 - usedSec(open.state) : 0, paused = open && open.state.pausedAt;
+  const leftText = left > 0 ? clock(left) + " left" : paused ? clock(-left).replace("+", "") + " over" : "time is up";
+  disposeEditor();
+  if (useMonaco()) loadMonaco();   // start fetching the code editor while the rules are read
+  app.innerHTML = `<div class="sheet"><div class="kicker">Mock interview${S.demo ? " · demo" : ""}</div><h1>${esc(S.title)}</h1>
+    <p class="lede">${esc(S.summary)}</p>
+    <div class="card"><h3>${num(S.minutes)} minutes, ${S.questions.length} question${S.questions.length === 1 ? "" : "s"}, ${S.questions.reduce((n, x) => n + x.parts.length, 0)} parts in all</h3>
+      <div class="mix">${S.questions.map((x, i) => `<span>${i + 1}. ${esc(x.label)}<small class="pcount">${esc(partsLine(x))}</small></span><span>about ${num(x.minutes)} min</span>`).join("")}</div></div>
+    <div class="card"><h3>How it runs</h3><ul class="rules">${S.rules.map((r) => `<li>${inline(r)}</li>`).join("")}</ul></div>
+    <p class="muted">Tip: put this window in full screen. When you finish, ask Claude Code, opened in this folder: “${esc(scoreSay())}”.</p>
+    ${S.demo ? `<p class="muted">Demo mode: what you type is kept in a temporary folder that is removed when the server stops.</p>` : ""}
+    ${S.hasReview ? `<p class="muted">${S.demo ? "There is a sample review of this session" : "You've taken this one before"}: <a class="plain" href="?session=${esc(S.id)}&review=1">${S.demo ? "open it" : "review your last attempt"}</a>.</p>` : ""}
+    <div class="actions">${open
+      ? `<button class="primary" data-act="resume">Resume (${leftText})</button><button data-act="start">Start over</button>`
+      : `<button class="primary" data-act="start">Start the clock</button>`}
+      <span class="muted">${!open ? "The clock starts as soon as you press this." : paused ? `Paused ${esc(pausedWhen(open.state.pausedAt))}. The clock is stopped until you press Resume.` : "An interview is in progress. Its clock kept running."}</span></div></div>`;
+  app.onclick = async (e) => {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "start") {
+      const a = await api("/api/start", { session: S.id });
+      if (a.error) return problem("The session could not start", a.error);
+      begin(a);
+    }
+    if (act === "resume") begin(open);
+  };
+}
+
+function begin(attempt) {
+  attemptId = attempt.attemptId;
+  A = Object.assign({ current: 0, q: {}, selfReview: "" }, attempt.state);
+  clampState(A, S);
+  if (A.pausedAt) endPause();
+  enteredAt = now();
+  qs(q().id).firstSeenAt = qs(q().id).firstSeenAt || now();
+  app.onclick = null;
+  render();
+  clearInterval(ticker);
+  ticker = setInterval(tick, 500);
+  save();
+}
+
+// A saved attempt can be older than its session file: if questions or parts were removed since, keep the place it
+// resumes at inside what the session has now.
+function clampState(st, session) {
+  const n = session.questions.length, at = Number(st.current);
+  st.current = Number.isInteger(at) ? Math.min(Math.max(at, 0), n - 1) : 0;
+  for (const question of session.questions) {
+    const x = st.q && st.q[question.id];
+    if (!x) continue;
+    const revealed = Number.isInteger(x.revealed) ? x.revealed : 1, active = Number.isInteger(x.active) ? x.active : 0;
+    x.revealed = Math.min(Math.max(revealed, 1), question.parts.length);
+    x.active = Math.min(Math.max(active, 0), x.revealed - 1);
+  }
+  return st;
+}
+
+function tableHtml(columns, rows, cls = "data") {
+  const numeric = columns.map((_, i) => rows.length > 0 && rows.every((r) => r[i] === null || typeof r[i] === "number") && rows.some((r) => r[i] !== null));
+  return `<table class="${cls}"><thead><tr>${columns.map((c, i) => `<th${numeric[i] ? ' class="num"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => "<tr>" + r.map((v) =>
+    v === null ? `<td class="null">NULL</td>` : `<td${typeof v === "number" ? ' class="num"' : ""}>${esc(v)}</td>`).join("") + "</tr>").join("")}</tbody></table>`;
+}
+
+function schemaHtml(question, open) {
+  // the tables box (SQL) and the reminders box are independent: a Python question can have reminders and no tables
+  const isPy = question.parts.some((x) => x.kind === "python");
+  return (question.tables ? `<details${open ? " open" : ""}><summary>${esc(question.tablesTitle || (isPy ? "Files" : "Tables"))}</summary><div>${question.tables.map((t) => `
+      <div class="tbl-name">${esc(t.name)}</div><div class="tbl-note">${esc(t.note)}</div>
+      <table class="cols">${t.columns.map((c) => `<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join("")}</table>
+      ${t.preview ? `<div class="sample-label">First rows</div>${tableHtml(t.preview.columns, t.preview.rows)}` : ""}`).join("")}</div></details>` : "")
+    + (question.dialect ? `<details${open && question.dialectOpen ? " open" : ""}><summary>${esc(question.dialectTitle || (isPy ? "Python reminders" : "SQL notes for this editor"))}</summary><div class="prose">${prose(question.dialect)}</div></details>` : "");
+}
+
+function partsHtml(question, parts, currentIndex, act) {
+  return parts.map((x, i) => `<div class="part" data-act="${act}" data-i="${i}" aria-current="${i === currentIndex}"><div class="plabel">${esc(x.label)} · ${i + 1} of ${question.parts.length}${x.items > 1 ? ` · ${esc(itemsText(x))}` : ""}</div>${prose(x.prompt)}
+    ${x.table ? tableHtml(x.table.columns, x.table.rows, "data readout") + (x.table.note ? `<div class="readout-note">${esc(x.table.note)}</div>` : "") : ""}</div>`).join("");
+}
+
+function render() {
+  disposeEditor();
+  const question = q(), st = qs(question.id), parts = question.parts.slice(0, st.revealed);
+  const part = parts[Math.min(st.active, parts.length - 1)], p = ps(question, part);
+  const hidden = question.parts.length - st.revealed, lastQ = A.current === S.questions.length - 1;
+  const answer = part.kind === "text"
+    ? `<div><div class="field-label"><b>Your answer</b><span>Say it the way you would out loud. Dictation works here.</span></div></div>
+       <textarea class="spoken" data-field="answer" placeholder="Lead with your answer, then the reasoning.">${esc(p.answer)}</textarea>`
+    : `<div><div class="field-label"><b>Think out loud</b><span>Fill all three before you type. Say them the way you would to the interviewer.</span></div>
+       <div class="think">
+         <label><b>1 · Approach</b>Which construct, and why that one
+           <textarea class="notes" data-field="approach">${esc(think(p).approach)}</textarea></label>
+         <label><b>2 · Assuming</b>Nulls, duplicates, ties, what counts
+           <textarea class="notes" data-field="assuming">${esc(think(p).assuming)}</textarea></label>
+         <label><b>3 · Check</b>How you'll know it's right
+           <textarea class="notes" data-field="check">${esc(think(p).check)}</textarea></label>
+       </div></div>
+       <div><div class="field-label"><b>${part.kind === "python" ? "Python" : "SQL"}</b><span class="editor-note" title="${esc(editorKeys())}">${esc(editorNote())}</span></div>
+       <div class="editor"><div class="gutter">1</div><textarea class="code" data-field="code" data-kind="${esc(part.kind)}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" aria-label="Code editor">${esc(p.code)}</textarea></div></div>
+       <div class="runbar"><button data-act="run">Run<kbd>${MOD}↵</kbd></button><span class="status"></span></div>
+       <div class="lint" role="status" aria-live="polite"></div>
+       <div class="results"><div class="empty">${esc(S.runHint || "Results appear here.")}</div></div>`;
+  app.innerHTML = `<div class="run">
+    <div class="top"><span class="name">${esc(S.title)}</span>
+      <div class="qtabs">${S.questions.map((x, i) => `<button class="qtab" data-act="goto" data-i="${i}" aria-current="${i === A.current}">`
+        + `${i + 1} · ${esc(x.label)} <small>${x.parts.length} part${x.parts.length > 1 ? "s" : ""}</small> <small data-spent="${i}"></small></button>`).join("")}</div>
+      <div><div class="clock" id="total"></div><div class="clock-label">left</div></div>
+      <button class="quiet" data-act="pause" title="Stops the clock and saves. Resume now or any time later.">Pause</button>
+      <button class="quiet" data-act="end">End interview</button></div>
+    <div id="banner"></div>
+    <div class="panes">
+      <section class="ask">
+        <div class="qhead"><span class="kicker">Question ${A.current + 1} of ${S.questions.length} · ${esc(question.label)} · part ${parts.indexOf(part) + 1} of ${question.parts.length}${unscoredTag(question)}</span><span class="muted">about ${num(question.minutes)} min</span></div>
+        ${question.context ? `<div class="context">${prose(question.context)}</div>` : ""}
+        ${partsHtml(question, parts, parts.indexOf(part), "part")}
+        ${hidden ? `<div class="more">${hidden} more part${hidden > 1 ? "s" : ""} to come in this question (${question.parts.length} in all). You get the next one when you say you're done with the part in front of you.</div>`
+          : question.parts.length > 1 ? `<div class="more">That's all ${question.parts.length} parts of this question.</div>` : ""}
+        ${schemaHtml(question, true)}
+      </section>
+      <section class="answer">
+        ${question.parts.length > 1 ? `<div class="ptabs">${question.parts.map((x, i) => i < st.revealed
+          ? `<button class="ptab" data-act="part" data-i="${i}" aria-current="${x === part}">${esc(x.label)}</button>`
+          : `<button class="ptab" disabled title="Opens when you finish the part before it">${esc(x.label)} (not yet)</button>`).join("")}</div>` : ""}
+        ${answer}
+        <div class="foot"><span class="saved">${esc(lastSaved)}</span>
+          ${hidden ? `<button class="primary" data-act="reveal">Done: show part ${st.revealed + 1} of ${question.parts.length} →</button>`
+            : lastQ ? `<button class="primary" data-act="end">Finish the interview</button>`
+            : `<button class="primary" data-act="next">Next question →</button>`}</div>
+      </section>
+    </div></div>`;
+  const code = $(".code");
+  if (code) { gutter(code); showResult(results[question.id + "/" + part.id]); mountEditor(p, part.kind); }
+  tick();
+  app.onclick = onClick; app.oninput = onInput; app.onkeydown = onKey;
+  if (code) code.onscroll = () => { $(".gutter").scrollTop = code.scrollTop; };
+}
+
+// The Think out loud box is three boxes (Approach, Assuming, Check). Their text is also joined into p.notes, the one
+// field a grader can read without knowing about the three boxes. An attempt that has only p.notes shows it under Approach.
+function think(p) {
+  if (p.approach === undefined && p.assuming === undefined && p.check === undefined && p.notes) return { approach: p.notes, assuming: "", check: "" };
+  return { approach: p.approach || "", assuming: p.assuming || "", check: p.check || "" };
+}
+function joinThink(p) {
+  const t = think(p);
+  p.notes = [["Approach", t.approach], ["Assuming", t.assuming], ["Check", t.check]].filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v.trim()}`).join("\n");
+}
+function current() { const question = q(), st = qs(question.id); const part = question.parts[Math.min(st.active, st.revealed - 1)]; return { question, st, part, p: ps(question, part) }; }
+function gutter(code) { const n = code.value.split("\n").length; $(".gutter").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n"); }
+
+// ---- code editor ------------------------------------------------------------------------------------------------
+// The default editor is the plain text box above: part of this page, no third-party code. Tab and Shift+Tab indent and
+// outdent, Enter keeps the indent (and adds a level after a colon in Python), and bracketProblems() reports a bracket
+// that is never closed, or closes nothing, under the Run button as you type. Autocomplete stays off in both editors:
+// most interview screens have it off.
+//
+// Monaco (the editor inside VS Code) is opt-in: the server turns it on only when started with --editor monaco, and
+// then widens its Content-Security-Policy to the one pinned cdnjs path below. The trade-off: Monaco gives colored
+// bracket pairs, syntax colors and VS Code's keys, but it is a third-party script running in a page that can run code
+// on this machine through /api/run, so the page is only as trustworthy as that CDN response. If it can't load (no
+// internet), the plain box stays and works as before.
+const MONACO = "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min";
+const MONACO_NOTE = `${MOD}/ comment · ⌥↑↓ move line · ${MOD}D next match · no autocomplete`;
+const MONACO_KEYS = `VS Code keys work: ${MOD}/ comment or uncomment · ⌥↑ ⌥↓ move the line · ⇧⌥↓ copy the line · ${MOD}⇧K delete the line · `
+  + `${MOD}D select the next match · ⌥-click add a cursor · ${MOD}] ${MOD}[ indent · ${MOD}⇧\\ jump to the matching bracket · ${MOD}F find · F8 next problem`;
+const PLAIN_NOTE = `Tab indents · ${MOD}↵ runs · no autocomplete`;
+const PLAIN_KEYS = `Tab indents the line (or every selected line) and Shift+Tab outdents it. Enter keeps the indent, and adds a level after a colon in Python. ${MOD}Enter runs the code.`;
+const lightMQ = matchMedia("(prefers-color-scheme: light)");
+let monacoReady = null, monacoState = "idle", ED = null, lintTimer = null;
+const useMonaco = () => !!S && S.editor === "monaco" && hasCode(S);
+function loadMonaco() {
+  if (monacoReady) return monacoReady;
+  monacoState = "loading";
+  let timer = null;
+  monacoReady = new Promise((resolve, reject) => {
+    // the workers come from another site, so each starts from a one-line script made here (Monaco's documented way)
+    window.MonacoEnvironment = { getWorkerUrl: () => "data:text/javascript;charset=utf-8," + encodeURIComponent(
+      `self.MonacoEnvironment = { baseUrl: "${MONACO}/" }; importScripts("${MONACO}/vs/base/worker/workerMain.js");`) };
+    const s = document.createElement("script");
+    s.src = MONACO + "/vs/loader.min.js";
+    s.onerror = reject;
+    s.onload = () => { window.require.config({ paths: { vs: MONACO + "/vs" } }); window.require(["vs/editor/editor.main"], () => resolve(window.monaco), reject); };
+    document.head.appendChild(s);
+    timer = setTimeout(() => reject(new Error("timed out")), 20000);
+  }).then((m) => { clearTimeout(timer); editorThemes(m); monacoState = "ready"; return m; },
+    () => { clearTimeout(timer); monacoState = "failed"; return null; });   // kept until the page is reloaded
+  return monacoReady;
+}
+const editorTheme = () => (lightMQ.matches ? "mock-light" : "mock-dark");
+function editorThemes(m) {
+  // the page's own editor colors; bracket colors are VS Code's defaults (gold, pink, blue, then round again)
+  m.editor.defineTheme("mock-dark", { base: "vs-dark", inherit: true, rules: [], colors: { "editor.background": "#0b0e12", "editorGutter.background": "#0b0e12",
+    "editor.lineHighlightBackground": "#161b21", "editor.lineHighlightBorder": "#00000000", "editorLineNumber.foreground": "#4f5864", "editorLineNumber.activeForeground": "#97a1ae" } });
+  m.editor.defineTheme("mock-light", { base: "vs", inherit: true, rules: [], colors: { "editor.background": "#fbfcfd", "editorGutter.background": "#fbfcfd",
+    "editor.lineHighlightBackground": "#f0f2f5", "editor.lineHighlightBorder": "#00000000" } });
+  lightMQ.addEventListener("change", () => m.editor.setTheme(editorTheme()));
+}
+function editorNote() {
+  if (!useMonaco()) return PLAIN_NOTE;
+  return monacoState === "failed" ? "Plain editor: Monaco could not load (reload to try again)" : monacoState === "ready" ? MONACO_NOTE : "Loading the full editor…";
+}
+const editorKeys = () => (useMonaco() && monacoState === "ready" ? MONACO_KEYS : PLAIN_KEYS);
+function disposeEditor() {
+  clearTimeout(lintTimer);
+  if (!ED) return;
+  const model = ED.getModel();
+  ED.dispose(); if (model && !model.isDisposed()) model.dispose();
+  ED = null;
+}
+async function mountEditor(p, kind) {
+  const ta = $(".code");
+  if (!ta) return;
+  lintPlain(ta);
+  if (!useMonaco()) return;
+  const m = await loadMonaco(), note = $(".editor-note");
+  if (note) { note.textContent = editorNote(); note.title = editorKeys(); }
+  if (!m || !ta.isConnected) return;                // no internet, or the screen moved on while it loaded
+  const box = ta.parentElement, focused = document.activeElement === ta, caret = ta.selectionStart;
+  disposeEditor();
+  box.classList.add("rich"); box.innerHTML = "";
+  ED = m.editor.create(box, {
+    value: p.code || "", language: kind === "python" ? "python" : "sql", theme: editorTheme(), ariaLabel: "Code editor",
+    automaticLayout: true, minimap: { enabled: false }, scrollBeyondLastLine: false, fixedOverflowWidgets: true, stickyScroll: { enabled: false },
+    fontFamily: getComputedStyle(document.documentElement).getPropertyValue("--mono").trim(), fontSize: 13.5, lineHeight: 21,
+    padding: { top: 10, bottom: 10 }, lineNumbersMinChars: 3, glyphMargin: false, scrollbar: { alwaysConsumeMouseWheel: false },
+    tabSize: kind === "python" ? 4 : 2, insertSpaces: true, detectIndentation: false,
+    // the VS Code helpers
+    bracketPairColorization: { enabled: true }, guides: { bracketPairs: "active", indentation: true }, matchBrackets: "always",
+    autoClosingBrackets: "languageDefined", autoClosingQuotes: "languageDefined", autoClosingOvertype: "always", autoSurround: "languageDefined",
+    // no autocomplete of any kind
+    quickSuggestions: false, suggestOnTriggerCharacters: false, wordBasedSuggestions: "off", snippetSuggestions: "none", tabCompletion: "off",
+    acceptSuggestionOnEnter: "off", parameterHints: { enabled: false }, inlineSuggest: { enabled: false },
+    suggest: { showWords: false, showSnippets: false, showKeywords: false }, codeLens: false, links: false, lightbulb: { enabled: "off" },
+  });
+  ED.onDidChangeModelContent(() => { p.code = ED.getValue(); save(true); clearTimeout(lintTimer); lintTimer = setTimeout(lint, 350); });
+  ED.addCommand(m.KeyMod.CtrlCmd | m.KeyCode.Enter, () => run());
+  lint();
+  if (focused) { ED.focus(); ED.setPosition(ED.getModel().getPositionAt(caret)); }
+}
+function lintMessage(code, probs) {
+  if (!probs.length) return "";
+  const line = code.slice(0, probs[0].at).split("\n").length;
+  return `Line ${line}: ${probs[0].msg}${probs.length > 1 ? ` (and ${probs.length - 1} more)` : ""}`;
+}
+function lintPlain(ta) {
+  // the bracket check for the plain editor: the same function and messages as the Monaco squiggles
+  const el = $(".lint");
+  if (el && ta && ta.isConnected) el.textContent = lintMessage(ta.value, bracketProblems(ta.value, ta.dataset.kind === "python"));
+}
+function lint() {
+  if (!ED || !window.monaco) return;
+  const m = window.monaco, model = ED.getModel(), code = model.getValue(), probs = bracketProblems(code, model.getLanguageId() === "python");
+  m.editor.setModelMarkers(model, "brackets", probs.map((x) => { const a = model.getPositionAt(x.at);
+    return { severity: m.MarkerSeverity.Error, message: x.msg, startLineNumber: a.lineNumber, startColumn: a.column, endLineNumber: a.lineNumber, endColumn: a.column + 1 }; }));
+  const el = $(".lint");
+  if (el) el.textContent = lintMessage(code, probs);
+}
+// Brackets that don't pair up, skipping strings and comments. The messages are the ones Python gives when it won't run.
+function bracketProblems(code, py) {
+  const open = [], out = [], opener = { ")": "(", "]": "[", "}": "{" };
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i];
+    if ((py && c === "#") || (!py && c === "-" && code[i + 1] === "-")) { const e = code.indexOf("\n", i); i = e < 0 ? code.length : e; continue; }
+    if (!py && c === "/" && code[i + 1] === "*") { const e = code.indexOf("*/", i + 2); i = e < 0 ? code.length : e + 1; continue; }
+    if (c === '"' || c === "'") {
+      const q = py && code.startsWith(c + c + c, i) ? c + c + c : c;
+      let j = i + q.length;
+      while (j < code.length && !code.startsWith(q, j) && !(py && q.length === 1 && code[j] === "\n")) j += py && code[j] === "\\" ? 2 : 1;
+      i = code.startsWith(q, j) ? j + q.length - 1 : j;
+      continue;
+    }
+    if (c === "(" || c === "[" || c === "{") open.push({ c, at: i });
+    else if (opener[c]) {
+      const k = open.map((o) => o.c).lastIndexOf(opener[c]);
+      if (k < 0) { out.push({ at: i, msg: `unmatched '${c}'` }); continue; }
+      for (const o of open.splice(k + 1)) out.push({ at: o.at, msg: `'${o.c}' was never closed` });
+      open.pop();
+    }
+  }
+  for (const o of open) out.push({ at: o.at, msg: `'${o.c}' was never closed` });
+  return out.sort((a, b) => a.at - b.at);
+}
+
+function tick() {
+  if (!A || A.finishedAt || !$("#total")) return;
+  const left = remaining(), total = $("#total");
+  total.textContent = clock(left);
+  total.className = "clock" + (left <= 0 ? " out" : left < 300 ? " low" : "");
+  total.nextElementSibling.textContent = left <= 0 ? "over" : "left";
+  const late = allUnscored()
+    ? "Past the suggested time. This one isn't scored, so finish the drill you're on if you like, or pause and come back."
+    : "Time. A real interview would stop here. Finish your sentence, then end the interview.";
+  $("#banner").innerHTML = left <= 0 ? `<div class="banner">${late}</div>` : "";
+  S.questions.forEach((x, i) => {
+    const el = $(`[data-spent="${i}"]`), sec = spent(x);
+    el.textContent = clock(sec) + " / " + (Number(x.minutes) || 0) + ":00";
+    el.parentElement.classList.toggle("over", sec > x.minutes * 60);
+  });
+}
+
+function goTo(i) { commitTime(); A.current = i; enteredAt = now(); const s = qs(q().id); s.firstSeenAt = s.firstSeenAt || now(); render(); save(); }
+
+function onClick(e) {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act, { question, st } = current();
+  if (act === "goto") goTo(+el.dataset.i);
+  if (act === "next") goTo(A.current + 1);
+  if (act === "part") { st.active = +el.dataset.i; render(); save(true); }
+  if (act === "reveal") {
+    // keep what was written before the next part (which may show a readout) was revealed
+    const prev = ps(question, question.parts[st.revealed - 1]);
+    if (!prev.atReveal) prev.atReveal = { notes: prev.notes, approach: prev.approach, assuming: prev.assuming, check: prev.check, code: prev.code, answer: prev.answer, at: now() };
+    st.revealed += 1; st.active = st.revealed - 1;
+    ps(question, question.parts[st.active]).revealedAt = now();
+    render(); save(); $(".answer textarea")?.focus();
+  }
+  if (act === "run") run();
+  if (act === "end") confirmEnd();
+  if (act === "pause") pause();
+}
+function onInput(e) {
+  const f = e.target.dataset.field; if (!f) return;
+  const p = current().p;
+  if (["approach", "assuming", "check"].includes(f)) { const t = think(p); Object.assign(p, t); p[f] = e.target.value; joinThink(p); }
+  else p[f] = e.target.value;
+  if (f === "code") { gutter(e.target); clearTimeout(lintTimer); const ta = e.target; lintTimer = setTimeout(() => lintPlain(ta), 300); }
+  save(true);
+}
+function onKey(e) {
+  const t = e.target;
+  if (!t.classList?.contains("code")) return;
+  const unit = t.dataset.kind === "python" ? "    " : "  ";
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); run(); return; }
+  if (e.key === "Tab" && !e.altKey && !e.metaKey && !e.ctrlKey) {
+    e.preventDefault();
+    const { value, selectionStart: a, selectionEnd: b } = t;
+    if (!e.shiftKey && !value.slice(a, b).includes("\n")) insert(t, unit);
+    else replaceBlock(t, indentBlock(value, a, b, unit, e.shiftKey));
+  }
+  if (e.key === "Enter" && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+    const start = t.value.lastIndexOf("\n", t.selectionStart - 1) + 1, before = t.value.slice(start, t.selectionStart);
+    const indent = before.match(/^[ \t]*/)[0] + (t.dataset.kind === "python" && /:\s*$/.test(before) ? unit : "");
+    if (indent) { e.preventDefault(); insert(t, "\n" + indent); }
+  }
+}
+function insert(t, text) {
+  if (!document.execCommand("insertText", false, text)) { t.setRangeText(text, t.selectionStart, t.selectionEnd, "end"); t.dispatchEvent(new Event("input", { bubbles: true })); }
+}
+// Tab on a selection that spans lines, and Shift+Tab anywhere: indent or outdent every line the selection touches by
+// one unit, and keep the same text selected. A selection that ends at the start of a line leaves that line alone.
+// Tab skips empty lines; Shift+Tab removes up to one unit of leading spaces. Returns the range to replace (from, to),
+// its new text (block) and the new selection (start, end), so the page and the tests share one implementation.
+function indentBlock(text, start, end, unit, outdent) {
+  const from = text.lastIndexOf("\n", start - 1) + 1;
+  const last = end > start && text[end - 1] === "\n" ? end - 1 : end;
+  const stop = text.indexOf("\n", last), to = stop < 0 ? text.length : stop;
+  const marks = [];  // for each line: [where it started, total change before it, change in it]
+  let at = from, shift = 0;
+  const block = text.slice(from, to).split("\n").map((line) => {
+    const cut = outdent ? Math.min(line.match(/^ */)[0].length, unit.length) : 0;
+    const change = outdent ? -cut : line ? unit.length : 0;
+    marks.push([at, shift, change]);
+    at += line.length + 1;
+    shift += change;
+    return outdent ? line.slice(cut) : line ? unit + line : line;
+  }).join("\n");
+  const move = (p) => {
+    const [lineStart, before, change] = marks.filter((m) => m[0] <= p).pop() || marks[0];
+    return p + before + (change < 0 ? -Math.min(-change, p - lineStart) : p > lineStart ? change : 0);
+  };
+  return { from, to, block, start: move(start), end: move(end) };
+}
+function replaceBlock(t, r) {
+  if (r.block !== t.value.slice(r.from, r.to)) {
+    t.setSelectionRange(r.from, r.to);
+    // insertText keeps the change on the undo stack; setRangeText is the fallback where it isn't supported
+    if (!document.execCommand("insertText", false, r.block)) { t.setRangeText(r.block, r.from, r.to); t.dispatchEvent(new Event("input", { bubbles: true })); }
+  }
+  t.setSelectionRange(r.start, r.end);
+}
+
+async function run() {
+  const { question, part, p } = current(), status = $(".status");
+  if (!status) return;
+  status.textContent = "Running…";
+  let res;
+  try { res = await api("/api/run", { session: S.id, attemptId, question: question.id, part: part.id, lang: part.kind, code: p.code }); }
+  catch (e) { res = { ok: false, error: "The server isn't answering. Is it still running?" }; }
+  p.runs = (p.runs || 0) + 1;
+  results[question.id + "/" + part.id] = res;
+  if (current().part === part) showResult(res);
+  save(true);
+}
+function resultHtml(res) {
+  if (!res.ok) return `<div class="error">${esc(res.error || "The run failed.")}</div>` + (res.stdout ? `<div class="out">${esc(res.stdout)}</div>` : "");
+  if (res.columns) return res.rows.length ? tableHtml(res.columns, res.rows) : `<div class="empty">The query ran and returned 0 rows.</div>`;
+  return `<div class="out">${esc(res.stdout || "(no output)")}</div>`;
+}
+function resultStatus(res) {
+  if (!res.ok) return "Error";
+  if (res.columns) return `${res.rowCount}${res.more ? "+" : ""} row${res.rowCount === 1 ? "" : "s"}${res.rowCount > res.rows.length ? `, showing the first ${res.rows.length}` : ""} · ${res.ms} ms`;
+  return `Ran in ${res.ms} ms`;
+}
+function showResult(res) {
+  const box = $(".results"), status = $(".status"); if (!box) return;
+  if (!res) { status.textContent = ""; return; }
+  box.innerHTML = resultHtml(res);
+  status.textContent = resultStatus(res);
+}
+
+const pausedWhen = (ms) => { const d = new Date(ms); return d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) + " at " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+async function pause() {
+  commitTime();
+  A.pausedAt = now();
+  clearInterval(ticker);
+  showPaused();
+  await save();
+}
+function endPause() {
+  A.pausedMs = (A.pausedMs || 0) + (now() - A.pausedAt);
+  (A.pauses = A.pauses || []).push({ at: A.pausedAt, until: now() });
+  delete A.pausedAt;
+}
+function showPaused() {
+  // the questions are hidden while paused, so a pause can't turn into thinking time
+  const left = remaining(), question = q(), st = qs(question.id);
+  disposeEditor();
+  app.onclick = app.oninput = app.onkeydown = null;
+  app.innerHTML = `<div class="sheet"><div class="kicker">Paused</div><h1>The clock is stopped</h1>
+    <p class="lede">${left > 0 ? clock(left) + " left" : clock(-left).replace("+", "") + " over the suggested time"}. Everything you typed is saved.</p>
+    <div class="card"><h3>Where you are</h3><p>Question ${A.current + 1} of ${S.questions.length} · ${esc(question.label)} · part ${Math.min(st.active, st.revealed - 1) + 1} of ${question.parts.length}${question.parts.length - st.revealed > 0 ? ` (${question.parts.length - st.revealed} more to come)` : ""}.</p>
+      <p class="muted">You can close this tab. To pick up later, open the session again from the list and press Resume: the clock carries on from here.</p></div>
+    <div class="actions"><button class="primary" data-act="unpause">Resume now</button></div></div>`;
+  app.onclick = (e) => { if (e.target.closest("[data-act='unpause']")) unpause(); };
+}
+async function unpause() {
+  // Resume from what's saved on disk, not from this tab's memory: the session may have been resumed and paused again
+  // in another tab since this one paused. Any number of pause/resume cycles is fine.
+  let latest = null;
+  try { latest = (await api("/api/attempt?session=" + encodeURIComponent(S.id))).attempt; } catch (e) { latest = null; }
+  if (latest && latest.attemptId === attemptId) return begin(latest);
+  if (latest) return intro(latest);
+  endPause(); enteredAt = now(); render(); clearInterval(ticker); ticker = setInterval(tick, 500); save();
+}
+
+function confirmEnd() {
+  const left = remaining(), veil = document.createElement("div");
+  veil.className = "veil";
+  veil.innerHTML = `<div class="card"><h2>End the interview?</h2><p class="muted">${left > 0 ? clock(left) + " left on the clock. " : ""}You can't come back to the questions after this. To stop for now and come back later, press Pause instead.</p>
+    <div class="actions"><button class="primary" data-end="yes">End it</button><button data-end="no">Keep going</button></div></div>`;
+  veil.onclick = (e) => { const v = e.target.dataset.end; if (v === "no" || e.target === veil) veil.remove(); if (v === "yes") { veil.remove(); finish(); } };
+  document.body.appendChild(veil);
+}
+
+async function finish() {
+  commitTime();
+  A.finishedAt = now();
+  A.overtimeSec = Math.max(0, Math.round(-remaining()));
+  clearInterval(ticker);
+  await save();
+  disposeEditor();
+  app.onclick = app.oninput = app.onkeydown = null;
+  app.innerHTML = `<div class="sheet"><div class="kicker">Interview over</div><h1>Before you look anything up</h1>
+    <p class="lede">Which answers felt weakest, and why? Aim for three. Writing this now, before you check anything, lets your own read be compared with the scores.</p>
+    <textarea class="spoken self" id="self" placeholder="1. …&#10;2. …&#10;3. …"></textarea>
+    <div class="actions"><button class="primary" data-act="done">Save and finish</button></div></div>`;
+  $("#self").focus();
+  $("#self").oninput = (e) => { A.selfReview = e.target.value; save(true); };
+  app.onclick = async (e) => { if (e.target.closest("[data-act='done']")) { await save(); done(); } };
+}
+
+function timesHtml(total) {
+  return `<div class="card"><h3>Where the time went</h3><table class="times"><tr><th>Question</th><th>Spent</th><th>Suggested</th></tr>
+      ${S.questions.map((x) => { const s = qs(x.id).spent; return `<tr><td>${esc(x.label)}</td><td class="${s > x.minutes * 60 ? "over" : ""}">${clock(s)}</td><td>${num(x.minutes)}:00</td></tr>`; }).join("")}
+      <tr><td><strong>Total</strong></td><td class="${total > S.minutes * 60 ? "over" : ""}"><strong>${clock(total)}</strong></td><td>${num(S.minutes)}:00</td></tr></table></div>`;
+}
+
+function done() {
+  app.onclick = null;
+  app.innerHTML = `<div class="sheet"><div class="kicker">Saved</div><h1>Done. Now ask Claude Code: “${esc(scoreSay())}”.</h1>
+    <p class="lede">Your answers, your think-aloud notes and every run are saved. The grading reads them afterwards: reasoning first, syntax second.</p>
+    ${timesHtml(usedSec(A))}
+    <p class="muted">Saved as ${esc(S.savedTo || "attempts/" + S.id + "/")}${esc(attemptId)}.json</p></div>`;
+}
+
+// ---- review screen ----------------------------------------------------------------------------------------------
+// ?session=<id>&review=1 opens the scored attempt next to its review file: the same question panel as the practice
+// run, every part open, no clock; on the right, in this order: the saved answer, what went wrong, the solution, why
+// it's right. Every fenced sql or python block in the review becomes a "Run this" button.
+let R = null, RV = { qi: 0, pi: 0 }, RVCODE = [];
+const rvInline = (s) => {
+  const codes = [];
+  let h = String(s ?? "").replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0001" + (codes.length - 1) + "\u0002"; });
+  h = esc(h.replace(/\\\*/g, "\u0003")).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\u0003/g, "*");
+  return h.replace(/\u0001(\d+)\u0002/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+};
+function rvCode(code, lang) {
+  // Python runs in a copy of the session's files; SQL needs the session's practice database
+  const py = lang === "python" || lang === "py";
+  const i = RVCODE.push({ code, lang: py ? "python" : "sql" }) - 1;
+  const runnable = py || (S.dataset && (lang === "sql" || (!lang && /^\s*(with|select)\b/i.test(code))));
+  return `<div class="rv-code"><pre class="block">${esc(code.replace(/^\n+|\s+$/g, ""))}</pre>${runnable
+    ? `<div class="runbar"><button data-act="rvrun" data-k="${i}">Run this</button><span class="status" data-st="${i}"></span></div><div class="rv-out" data-out="${i}"></div>` : ""}</div>`;
+}
+function md(text) {
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
+  let html = "", para = [];
+  const stack = [];
+  const flush = () => { if (para.length) { html += `<p>${rvInline(para.join(" "))}</p>`; para = []; } };
+  const close = (to = -1) => { while (stack.length && stack[stack.length - 1].ind > to) html += `</li></${stack.pop().tag}>`; };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const fence = line.match(/^(\s*)```(\w*)\s*$/);
+    if (fence) {
+      flush(); close();
+      const ind = fence[1].length, body = [];
+      for (i++; i < lines.length && !/^\s*```\s*$/.test(lines[i]); i++) body.push(lines[i].slice(Math.min(ind, lines[i].length - lines[i].trimStart().length)));
+      html += rvCode(body.join("\n"), fence[2]);
+      continue;
+    }
+    const item = line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+    if (item) {
+      flush();
+      const ind = item[1].length, tag = /\d/.test(item[2]) ? "ol" : "ul", top = stack[stack.length - 1];
+      if (top && ind > top.ind) { stack.push({ ind, tag }); html += `<${tag}><li>`; }
+      else {
+        close(ind);
+        const t2 = stack[stack.length - 1];
+        if (t2 && t2.ind === ind && t2.tag === tag) html += "</li><li>";
+        else { if (t2 && t2.ind === ind) html += `</li></${stack.pop().tag}>`; stack.push({ ind, tag }); html += `<${tag}><li>`; }
+      }
+      html += rvInline(item[3]);
+      continue;
+    }
+    if (!line.trim()) { flush(); continue; }
+    if (stack.length && /^\s/.test(line)) { html += " " + rvInline(line.trim()); continue; }
+    close(); para.push(line.trim());
+  }
+  flush(); close();
+  return html;
+}
+
+async function reviewBoot(sid) {
+  R = await api("/api/review?session=" + encodeURIComponent(sid));
+  if (R.error || !R.attempt) {
+    const why = R.error && !/^no review yet/.test(R.error) ? `<div class="card problem"><p>${esc(R.error)}</p></div>` : "";
+    app.innerHTML = `<div class="sheet"><div class="kicker">Review</div><h1>${esc(S.title)}</h1>
+      <p class="lede">There's no review for this session yet. Take it, then ask Claude Code: “${esc(scoreSay())}”. The review appears here once it's scored.</p>
+      ${why}<div class="actions"><a class="plain" href="?session=${esc(S.id)}">Go to the session</a><a class="plain" href="./">All sessions</a></div></div>`;
+    return;
+  }
+  A = Object.assign({ current: 0, q: {}, selfReview: "" }, R.attempt.state);
+  document.title = "Review · " + S.title;
+  reviewIntro();
+}
+
+function reviewIntro() {
+  app.onclick = app.oninput = app.onkeydown = null;
+  RVCODE = [];   // the intro and "What to remember" may hold code blocks of their own
+  const total = A.finishedAt ? usedSec(A) : 0;
+  app.innerHTML = `<div class="sheet"><div class="kicker">Review · ${S.demo ? "sample attempt" : "attempt " + esc(R.attemptId)}</div><h1>${esc(S.title)}</h1>
+    <div class="lede rv-text">${md(R.intro)}</div>
+    ${R.remember ? `<div class="card"><h3>What to remember</h3><div class="rv-text">${md(R.remember)}</div></div>` : ""}
+    ${A.selfReview ? `<div class="card"><h3>The note written right after (weakest answers)</h3><div class="rv-mine">${esc(A.selfReview)}</div></div>` : ""}
+    ${total ? timesHtml(total) : ""}
+    <div class="actions"><button class="primary" data-act="rvgo">Go through the answers →</button><a class="plain" href="?session=${esc(S.id)}">Practice it again</a><a class="plain" href="./">All sessions</a></div></div>`;
+  app.onclick = reviewClick;
+}
+
+function reviewRender() {
+  RVCODE = [];
+  const question = S.questions[RV.qi], part = question.parts[RV.pi], p = ps(question, part);
+  const secs = (R.parts[question.id + "/" + part.id]) || [];
+  const t = think(p), thinkHtml = [["Approach", t.approach], ["Assuming", t.assuming], ["Check", t.check]].filter(([, v]) => v.trim());
+  const mine = part.kind === "text"
+    ? ((p.answer || "").trim() ? `<div class="rv-mine">${esc(p.answer)}</div>` : `<p class="muted">No answer written.</p>`)
+    : (thinkHtml.length ? `<div class="rv-think">${thinkHtml.map(([k, v]) => `<div><b>${k}</b>${esc(v)}</div>`).join("")}</div>` : `<p class="muted">Think out loud boxes left empty.</p>`)
+      + ((p.code || "").trim() ? rvCode(p.code, part.kind) : `<p class="muted">No code written.</p>`)
+      + `<div class="status">${p.runs ? `${num(p.runs)} run${p.runs > 1 ? "s" : ""} during the session` : "Not run during the session"}</div>`;
+  const flat = S.questions.flatMap((x, qi) => x.parts.map((_, pi) => ({ qi, pi }))), at = flat.findIndex((f) => f.qi === RV.qi && f.pi === RV.pi);
+  const prev = flat[at - 1], next = flat[at + 1], label = (f) => `${S.questions[f.qi].label} · ${S.questions[f.qi].parts[f.pi].label}`;
+  app.innerHTML = `<div class="run">
+    <div class="top"><span class="name">${esc(S.title)}</span>
+      <div class="qtabs">${S.questions.map((x, i) => `<button class="qtab" data-act="rvq" data-i="${i}" aria-current="${i === RV.qi}">${i + 1} · ${esc(x.label)} <small>${x.parts.length} part${x.parts.length > 1 ? "s" : ""}</small></button>`).join("")}</div>
+      <span class="rv-tag">Review · no clock</span>
+      <button class="quiet" data-act="rvhome">Overview</button></div>
+    <div class="panes">
+      <section class="ask">
+        <div class="qhead"><span class="kicker">Question ${RV.qi + 1} of ${S.questions.length} · ${esc(question.label)} · part ${RV.pi + 1} of ${question.parts.length}${unscoredTag(question)}</span><span class="muted">about ${num(question.minutes)} min</span></div>
+        ${question.context ? `<div class="context">${prose(question.context)}</div>` : ""}
+        ${partsHtml(question, question.parts, RV.pi, "rvp")}
+        ${schemaHtml(question, false)}
+      </section>
+      <section class="answer">
+        ${question.parts.length > 1 ? `<div class="ptabs">${question.parts.map((x, i) => `<button class="ptab" data-act="rvp" data-i="${i}" aria-current="${i === RV.pi}">${esc(x.label)}</button>`).join("")}</div>` : ""}
+        <div class="rv-block"><div class="field-label"><b>Your answer</b><span>as you left it</span></div>${mine}</div>
+        ${secs.filter((s) => s.result || s.did).map((sec) => `<div class="rv-block wrong"><div class="field-label"><b>What you did, and what went wrong${secs.length > 1 ? ` · ${rvInline(sec.heading.split(" · ")[0])}` : ""}</b></div>
+          ${sec.result ? `<div class="rv-result">${rvInline(sec.result.charAt(0).toUpperCase() + sec.result.slice(1))}</div>` : ""}<div class="rv-text">${md(sec.did)}</div></div>`).join("")}
+        ${secs.length ? secs.map((sec) => `
+          ${secs.length > 1 ? `<div class="rv-sub">${rvInline(sec.heading)}</div>` : ""}
+          <div class="rv-block sol"><div class="field-label"><b>Solution</b><span>${secs.length > 1 ? "" : rvInline(sec.heading)}</span></div><div class="rv-text">${md(sec.solution)}</div></div>
+          ${sec.why ? `<div class="rv-block"><div class="field-label"><b>Why it's right</b></div><div class="rv-text">${md(sec.why)}</div></div>` : ""}`).join("")
+          : `<p class="muted">The review has no notes for this part.</p>`}
+        <div class="rv-nav">${prev ? `<button data-act="rvgo2" data-qi="${prev.qi}" data-pi="${prev.pi}">← ${esc(label(prev))}</button>` : "<span></span>"}
+          ${next ? `<button class="primary" data-act="rvgo2" data-qi="${next.qi}" data-pi="${next.pi}">${esc(label(next))} →</button>` : `<button class="primary" data-act="rvhome">Back to the overview</button>`}</div>
+      </section>
+    </div></div>`;
+  app.onclick = reviewClick; app.oninput = app.onkeydown = null;
+  $(".answer").scrollTop = 0;
+}
+
+async function reviewClick(e) {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act;
+  if (act === "rvgo") { RV = { qi: 0, pi: 0 }; return reviewRender(); }
+  if (act === "rvhome") return reviewIntro();
+  if (act === "rvq") { RV = { qi: +el.dataset.i, pi: 0 }; return reviewRender(); }
+  if (act === "rvp") { RV.pi = +el.dataset.i; return reviewRender(); }
+  if (act === "rvgo2") { RV = { qi: +el.dataset.qi, pi: +el.dataset.pi }; return reviewRender(); }
+  if (act === "rvrun") {
+    const k = el.dataset.k, st = $(`[data-st="${k}"]`), out = $(`[data-out="${k}"]`), item = RVCODE[+k];
+    if (!item || !st || !out) return;
+    st.textContent = "Running…";
+    let res;
+    try { res = await api("/api/run", { session: S.id, review: true, lang: item.lang, code: item.code }); }
+    catch (err) { res = { ok: false, error: "The server isn't answering. Is it still running?" }; }
+    out.innerHTML = `<div class="results">${resultHtml(res)}</div>`;
+    st.textContent = resultStatus(res);
+  }
+}
+
+(async function boot() {
+  const params = new URLSearchParams(location.search), sid = params.get("session");
+  if (!sid) return home();
+  S = await api("/api/session?id=" + encodeURIComponent(sid));
+  if (S.error) { const msg = S.error; S = null; return problem("This session can't be opened", msg); }
+  document.title = S.title;
+  if (params.get("review")) return reviewBoot(sid);
+  const r = await api("/api/attempt?session=" + encodeURIComponent(sid));
+  if (r.error) return problem("This session can't be opened", r.error);
+  intro(r.attempt);
+})();
+</script>
+</body>
+</html>

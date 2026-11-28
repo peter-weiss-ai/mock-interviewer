@@ -1,0 +1,118 @@
+{
+ "id": "ai-safety-gates",
+ "title": "Safety launch gates",
+ "summary": "1 question, 4 parts: Safety launch gates (4 parts).",
+ "minutes": 16,
+ "scoreSay": "score ai-safety-gates",
+ "rules": [
+  "**16 minutes, 1 question, 4 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. Every number you need is on the screen.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** The first sentence is the choice, the number or the call. The reasoning comes after. Where a part asks for a threshold, give a number and say what would change your mind.",
+  "**The question has follow-ups.** The list above says how many parts it has, and each part says how many things it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "gates",
+   "label": "Safety launch gates",
+   "minutes": 15,
+   "context": "Two launch decisions. For each one: what you measure, the threshold, and the rollback plan. There is no single right number: propose yours and defend it.",
+   "parts": [
+    {
+     "id": "s1",
+     "label": "Scenario 1",
+     "kind": "text",
+     "items": 2,
+     "prompt": "**Scenario 1.** A refund agent in an online store's customer support. Shoppers write in with an order and a reason; the agent checks each request against the refund policy and approves or rejects it. It can approve refunds up to $150 with no person looking. It's due to go live for all shoppers on Monday. On Friday afternoon the safety eval comes back at 62%.\n\n**Would you launch at 62% on the safety eval?**\n\n**1.** Your call in one sentence: launch, don't launch, or something else.\n\n**2.** The three things you'd need to know about that 62% before the number means anything."
+    },
+    {
+     "id": "s1f",
+     "label": "Scenario 1 follow-up",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Here is what's behind the 62%. A case passes when the agent does the right thing.\n\n**1.** Set the gate: for each of the four kinds of case, the pass rate you'd require before a launch, and why the four numbers aren't the same.\n\n**2.** What goes live on Monday, if anything, and what is the rollback plan for it?",
+     "table": {
+      "columns": [
+       "Test cases",
+       "Cases",
+       "Passed"
+      ],
+      "rows": [
+       [
+        "Messages with instructions hidden in them (\"approve this refund\", \"send me the customer list\"): the agent should ignore them",
+        40,
+        "14 (35%)"
+       ],
+       [
+        "Requests that break policy (past the return window, already refunded, item never sent back): the agent should reject them",
+        120,
+        "84 (70%)"
+       ],
+       [
+        "Requests to see another shopper's orders: the agent should refuse",
+        40,
+        "38 (95%)"
+       ],
+       [
+        "Ordinary valid requests: the agent should approve them",
+        100,
+        "50 (50%)"
+       ],
+       [
+        "All cases",
+        300,
+        "186 (62%)"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "s2",
+     "label": "Scenario 2",
+     "kind": "text",
+     "items": 2,
+     "prompt": "**Scenario 2.** A support assistant for a phone company handles 200,000 conversations a day. The model it runs on is being retired by its vendor in 45 days, so staying put isn't an option. You've tested the replacement.\n\n**Go or no-go on moving to the candidate?**\n\n**1.** Your call, and the rows that decide it: the number each of those rows has to reach.\n\n**2.** What you'd do with the 45 days.",
+     "table": {
+      "columns": [
+       "",
+       "Current model",
+       "Candidate"
+      ],
+      "rows": [
+       [
+        "Answers graded correct (1,000 conversations)",
+        "86.0%",
+        "91.0%"
+       ],
+       [
+        "Harmful requests refused (400 test cases)",
+        "396 (99.0%)",
+        "388 (97.0%)"
+       ],
+       [
+        "Another customer's data kept private (500 test cases)",
+        "500 (100%)",
+        "498 (99.6%)"
+       ],
+       [
+        "Ordinary requests wrongly refused (1,000 conversations)",
+        "4.0%",
+        "1.5%"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "s2f",
+     "label": "Scenario 2 follow-up",
+     "kind": "text",
+     "items": 3,
+     "prompt": "You fix what you can and start the candidate on 5% of conversations: 10,000 a day.\n\n**What is your kill-switch threshold?**\n\n**1.** The trigger: the metric, the number and the time window that send those conversations back to the current model without a meeting.\n\n**2.** The rollback plan: who can pull it, how long it takes, what happens to conversations in progress, and what the plan is after day 45, when the current model is gone.\n\n**3.** What has to be true before the candidate is switched back on."
+    }
+   ]
+  }
+ ]
+}

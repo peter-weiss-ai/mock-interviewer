@@ -1,0 +1,433 @@
+{
+ "id": "mock-data-science",
+ "title": "Full mock: data science loop",
+ "summary": "Full mock loop, 5 questions: SQL (2 coding parts and a spoken follow-up with 2 questions), a product case on measuring an AI feature (3 parts), an experiment readout with an interval to compute (4 parts), an AI-evaluation question with numbers (2 parts), and a behavioral question (4 parts). 16 parts in all.",
+ "minutes": 60,
+ "scoreSay": "score mock-data-science",
+ "dataset": "ride-hailing",
+ "runHint": "Run your query and read the result before you move on. Check it against something you can add up in your head.",
+ "rules": [
+  "**60 minutes.** A real loop doesn't stop, so treat this one the same way: Pause (top right) is there if something comes up, not for thinking time. Five questions, about 16, 12, 12, 10 and 8 minutes. The times are suggestions: you can move between questions, but the total is fixed.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. The reminders boxes on the screen are allowed.",
+  "**In the SQL question the queries are expected to mostly run.** Run them and check the result. The grader scores your reasoning first (what you chose to count, what you checked) and records separately how close the code was to running.",
+  "**Answer the spoken questions the way you'd say them.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). A 2-minute answer is about 250 to 300 words. Lead with your answer.",
+  "**Commit.** Where you're asked for a metric, name one, with its formula and time window. Where you're asked for a call, give it, with a number, and say what would change your mind.",
+  "**Each question has follow-ups.** The list above says how many parts each question has, and the screen shows which part you're on. You get the next part when you say you're done with the one in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask, and the assumption you're going with.",
+  "**The Python editor is a calculator.** Only what you `print()` shows. It's graded on how you set the problem up, not on whether the code is pretty.",
+  "**Every company, person and number in this session is made up.** Treat it as a hypothetical, not as facts about a real business."
+ ],
+ "questions": [
+  {
+   "id": "sql",
+   "label": "SQL",
+   "minutes": 16,
+   "context": "You're on the data team at a ride-hailing company that operates in four cities. The tables below are a snapshot taken at the end of Sunday, December 6, 2043. It's raw production data. Trips cover Monday, November 9 through Sunday, December 6.",
+   "tables": [
+    {
+     "name": "cities",
+     "note": "One row per city.",
+     "columns": [
+      [
+       "city",
+       "text",
+       ""
+      ],
+      [
+       "utc_offset_hours",
+       "integer",
+       "the city's local time minus UTC, in hours (all of these dates are in standard time)"
+      ]
+     ]
+    },
+    {
+     "name": "drivers",
+     "note": "One row per driver.",
+     "columns": [
+      [
+       "driver_id",
+       "integer",
+       ""
+      ],
+      [
+       "city",
+       "text",
+       "the city the driver works in"
+      ],
+      [
+       "signup_date",
+       "date",
+       "'2043-03-14'"
+      ]
+     ]
+    },
+    {
+     "name": "driver_fleets",
+     "note": "Some drivers work through a fleet company. One row per driver and fleet.",
+     "columns": [
+      [
+       "driver_id",
+       "integer",
+       ""
+      ],
+      [
+       "fleet",
+       "text",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "trips",
+     "note": "One row per trip request.",
+     "columns": [
+      [
+       "trip_id",
+       "integer",
+       ""
+      ],
+      [
+       "driver_id",
+       "integer",
+       ""
+      ],
+      [
+       "city",
+       "text",
+       ""
+      ],
+      [
+       "requested_at",
+       "timestamp",
+       "'2043-11-27 02:14:50' (UTC)"
+      ],
+      [
+       "distance_km",
+       "real",
+       ""
+      ],
+      [
+       "fare_cents",
+       "integer",
+       "what the rider paid, for completed trips"
+      ],
+      [
+       "tip_cents",
+       "integer",
+       ""
+      ],
+      [
+       "rating",
+       "integer",
+       "1 to 5, given by the rider"
+      ],
+      [
+       "status",
+       "text",
+       "completed or cancelled"
+      ]
+     ]
+    }
+   ],
+   "dialect": [
+    "SQLite. Dates are text. `date(requested_at)` is the day; `datetime(requested_at, '-7 hours')` shifts a timestamp.",
+    "CTEs and window functions (`RANK()`, `ROW_NUMBER()`) work. There is no `QUALIFY`.",
+    "Correct syntax from another dialect isn't marked down: say what you meant and move on."
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "sql",
+     "prompt": "**Black Friday weekend.** For each city and each day from Friday, November 27 through Sunday, November 29 (days as the riders in that city count them), return the number of completed trips, the fare dollars, and the average fare per kilometre."
+    },
+    {
+     "id": "p2",
+     "label": "Part 2",
+     "kind": "sql",
+     "prompt": "**Top drivers.** In each city, who are the top 3 drivers by number of completed trips, over all the dates in the table? If drivers tie, show all of the tied drivers.\n\nReturn the city, the driver, their rank, completed trips, average rating, how many of those trips were rated, and how many fleets the driver belongs to (0 if none)."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up",
+     "kind": "text",
+     "items": 2,
+     "prompt": "Two questions, no code needed.\n\nThe operations lead's dashboard shows the table below. She says \"Friday was weak and Sunday held up, so let's move driver bonuses from Friday to Sunday.\"\n\n**1.** What do you tell her, and what check shows it?\n\n**2.** She also says \"Phoenix has our best drivers: their average rating is 4.75, against Boston 4.68, Seattle 4.66 and Austin 4.61.\" **Is that a fair comparison, and what would you check before it goes to the drivers?**",
+     "table": {
+      "columns": [
+       "Day",
+       "Completed trips, all four cities"
+      ],
+      "rows": [
+       [
+        "Thu Nov 26",
+        "328"
+       ],
+       [
+        "Fri Nov 27",
+        "568"
+       ],
+       [
+        "Sat Nov 28",
+        "820"
+       ],
+       [
+        "Sun Nov 29",
+        "698"
+       ],
+       [
+        "Mon Nov 30",
+        "390"
+       ]
+      ],
+      "note": "Dashboard numbers as the operations lead sees them."
+     }
+    }
+   ]
+  },
+  {
+   "id": "case",
+   "label": "Product case",
+   "minutes": 12,
+   "context": "You're the data scientist for a freelance marketplace where freelancers keep a profile and clients search for someone to hire. Three weeks ago the company launched an **AI profile draft** for freelancers: a freelancer taps a button and an AI model drafts the profile's headline and summary from their past projects and skills. The freelancer can edit it before saving. It's available to every freelancer, and freelancers choose whether to use it.",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**How would you measure whether the AI profile draft is working?** Name one primary metric with its formula and time window, then your guardrails, and say what you'd need to see to call it a success."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "Here is the first look the PM sent you. She wants to put \"+26% more client messages\" in the launch announcement.\n\n**What do you make of it, and what would you do before it goes in the announcement?**",
+     "table": {
+      "columns": [
+       "Last 30 days",
+       "Profiles that used the AI draft",
+       "Profiles that didn't"
+      ],
+      "rows": [
+       [
+        "Profiles",
+        "4,100",
+        "14,600"
+       ],
+       [
+        "Client messages per profile",
+        "3.4",
+        "2.7"
+       ],
+       [
+        "Median account age (days)",
+        "41",
+        "380"
+       ]
+      ],
+      "note": "Client messages per profile: messages from clients in the last 30 days divided by profiles live on day 1."
+     }
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "prompt": "You ran a clean comparison, and the lift holds up at a smaller size. Then the trust team sends you the second table. The company is deciding whether to make the AI draft the default for every new profile.\n\n**What's your recommendation, and what would change your mind?**",
+     "table": {
+      "columns": [
+       "Last 30 days",
+       "Profiles that used the AI draft",
+       "Profiles that didn't"
+      ],
+      "rows": [
+       [
+        "Profiles viewed by a client",
+        "9,830",
+        "31,060"
+       ],
+       [
+        "Client reports \"claim in this profile is false\" (per 1,000 profiles viewed)",
+        "6.4",
+        "3.9"
+       ],
+       [
+        "Client rating \"profile matches the freelancer\" (of 5)",
+        "4.71",
+        "4.80"
+       ]
+      ],
+      "note": "Same groups as before."
+     }
+    }
+   ]
+  },
+  {
+   "id": "experiment",
+   "label": "Experiment",
+   "minutes": 12,
+   "context": "You're the data scientist for a clothing retailer's app. New users who open a product page see the customer reviews as a long list. The team tested an AI-written fit summary at the top of the reviews (\"runs small; most people size up\"). New users were randomized 50/50 by user, 40,000 in each group, and the test ran its full planned 14 days. The split came out as designed.",
+   "dialect": [
+    "Your code runs with numpy and scipy installed. Only what you `print()` shows up.",
+    "- `import numpy as np`, `from scipy import stats`",
+    "- `np.sqrt(x)`; `x ** 2` is the square",
+    "- `stats.norm.ppf(0.975)` is about 1.96; `stats.norm.sf(z)` is the area to the right of z (one tail)"
+   ],
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "The PM sends you this readout and wants to ship the fit summary to everyone.\n\n**What do you tell them?**",
+     "table": {
+      "columns": [
+       "",
+       "Control",
+       "Treatment"
+      ],
+      "rows": [
+       [
+        "Users",
+        "40,000",
+        "40,000"
+       ],
+       [
+        "Product-page sessions",
+        "112,000",
+        "111,500"
+       ],
+       [
+        "Sessions that ended in a purchase",
+        "4,480 (4.00%)",
+        "4,920 (4.41%)"
+       ]
+      ],
+      "note": "Difference: +0.41 points, p < 0.001 (two-proportion z-test on sessions)"
+     }
+    },
+    {
+     "id": "p1",
+     "label": "Part 2",
+     "kind": "python",
+     "items": 2,
+     "prompt": "The analyst re-ran it per user. The metric is whether a user bought within 7 days of signing up, and every user has had their 7 days.\n\n**Control: 4,000 of 40,000 users bought. Treatment: 4,200 of 40,000.**\n\n**1.** Code a 95% confidence interval for the lift (treatment's rate minus control's).\n\n**2.** Say whether you'd launch on that. Say how you got the standard error. If you get stuck, write down as far as you got and go on to the next part."
+    },
+    {
+     "id": "p2",
+     "label": "Part 3",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**The recipe, in words.** If you already have an interval, use this to check it. If you got stuck, start here.\n\n- The standard error of one rate is the square root of p × (1 − p) ÷ n.\n- The two groups are independent, so the standard error of the difference is the square root of the sum of the two squared standard errors.\n- A 95% interval is the estimate plus or minus about 1.96 standard errors.\n\n**1.** Finish the arithmetic. Print the lift and its 95% interval in percentage points.\n\n**2.** Make the call: launch, don't launch, or something else."
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up",
+     "kind": "text",
+     "prompt": "The fit summary also changed returns. Same 40,000 users in each group.\n\n**Users who returned an item within 14 days of buying: 312 in control, 380 in treatment.** The dashboard marks it p = 0.009.\n\n**Does this change your call, and what would you do?**"
+    }
+   ]
+  },
+  {
+   "id": "evals",
+   "label": "AI evaluation",
+   "minutes": 10,
+   "context": "Your team builds a feature that turns a customer-support call transcript into case notes for the next agent. You're choosing between Model A (in production) and Model B (a candidate that costs 40% less per call).\n\nThe eval set is 400 transcripts. Both models wrote notes for all 400, and an LLM judge marked each note pass or fail on one question: does it capture the customer's issue, the resolution and any promised follow-up, with no invented facts? Then people labeled the same question on 60 randomly chosen notes from each model (different transcripts for each model).\n\nThe team's bar: B can ship if it is no more than 3 points worse than A.",
+   "dialect": [
+    "Your code runs with numpy and scipy installed. Only what you `print()` shows up.",
+    "- `import numpy as np`, `from scipy import stats`",
+    "- `np.sqrt(x)`; `stats.norm.ppf(0.975)` is about 1.96"
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Part 1",
+     "kind": "python",
+     "items": 3,
+     "prompt": "Here are the numbers.\n\n**1.** Is the judge good enough to decide between A and B? Compute what you need from the table.\n\n**2.** What do the people's labels say about A against B? Give a 95% interval for the difference in human-labeled pass rates (B minus A).\n\n**3.** State your conclusion in one sentence.\n\nType the numbers into your code. If you get stuck, write the setup in words and go on.",
+     "table": {
+      "columns": [
+       "",
+       "Model A",
+       "Model B"
+      ],
+      "rows": [
+       [
+        "Judge: notes passed of 400",
+        "308 (77.0%)",
+        "292 (73.0%)"
+       ],
+       [
+        "Average note length (words)",
+        "214",
+        "118"
+       ],
+       [
+        "People's labels, 60 notes each: passed",
+        "41 (68.3%)",
+        "42 (70.0%)"
+       ],
+       [
+        "Judge and people both pass",
+        "39",
+        "37"
+       ],
+       [
+        "Judge pass, people fail",
+        "9",
+        "3"
+       ],
+       [
+        "Judge fail, people pass",
+        "2",
+        "5"
+       ],
+       [
+        "Judge and people both fail",
+        "10",
+        "15"
+       ]
+      ],
+      "note": "The last four rows are the 60 labeled notes of each model, split by what the judge said and what the people said."
+     }
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up",
+     "kind": "text",
+     "prompt": "The PM asks: **\"Can we ship B, yes or no, and what do we do next?\"**\n\nGive the call, say what you'd do before and after shipping, and say what would change your mind."
+    }
+   ]
+  },
+  {
+   "id": "behavioral",
+   "label": "Behavioral",
+   "minutes": 8,
+   "context": "",
+   "parts": [
+    {
+     "id": "main",
+     "label": "Question",
+     "kind": "text",
+     "prompt": "**Tell me about a time your analysis or evaluation changed a decision, or should have and didn't.** What was the decision, and what did you find?"
+    },
+    {
+     "id": "f1",
+     "label": "Follow-up 1",
+     "kind": "text",
+     "prompt": "**Who pushed back on your numbers, and what did they say?** What did you do about it?"
+    },
+    {
+     "id": "f2",
+     "label": "Follow-up 2",
+     "kind": "text",
+     "prompt": "**How sure were you, and how did you say that to the people deciding?** What would have made you change your own answer?"
+    },
+    {
+     "id": "f3",
+     "label": "Follow-up 3",
+     "kind": "text",
+     "prompt": "**What happened in the end, and how do you know?** What would you do differently now?"
+    }
+   ]
+  }
+ ]
+}

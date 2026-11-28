@@ -1,0 +1,80 @@
+{
+ "id": "stats-probability",
+ "title": "Probability, applied",
+ "summary": "1 question, 6 parts: Applied probability (6 parts).",
+ "minutes": 18,
+ "scoreSay": "score stats-probability",
+ "runHint": "The editor is a calculator in this session. Only what you print() shows here. The first run takes a few seconds.",
+ "rules": [
+  "**18 minutes, 1 question, 6 parts.** The clock starts when you press Start. Pause (top right) stops it and hides the questions; resume now or any time later.",
+  "**No AI, no notes, no search.** Close the chat and other tabs first. Every number you need is on the screen. The percentages and dollar amounts are made up.",
+  "**The probability parts have a code editor. It's a calculator.** Type the arithmetic and `print()` the results. Your spoken answer goes in the box above the editor: the setup (which counts you're working out) and what the number means. The setup is graded, not the code. Count it out in natural frequencies (\"out of 10,000 accounts...\") if that helps.",
+  "**Answer the way you'd say it.** Dictation works in the answer boxes (on a Mac, press the microphone key or Fn twice). Typed bullets are fine too. A 2-minute spoken answer is about 250 to 300 words.",
+  "**Lead with your answer.** The first sentence is the choice, the number or the call. The reasoning comes after. Where a part asks for a threshold or a decision, give one and say what would change your mind.",
+  "**The question has follow-ups.** The list above says how many parts it has, and each part says how many things it asks. You get the next part when you say you're done with the one in front of you, like an interviewer would.",
+  "**You can't ask clarifying questions here.** Write the question you'd ask and the assumption you're going with.",
+  "**The times are suggestions, but the total is fixed.**"
+ ],
+ "questions": [
+  {
+   "id": "prob",
+   "label": "Applied probability",
+   "minutes": 17,
+   "context": "Five applied questions on Bayes' rule and expected value, in six parts (the second part is a fallback for the first). All the numbers are made up.",
+   "dialectTitle": "Calculator reminders",
+   "dialect": [
+    "The editor runs Python. Use it as a calculator: only what you `print()` shows up. If you forget how to write something, say what you mean in the box above the editor and keep going.",
+    "- `print(10_000 * 0.01)` prints 100.0. Underscores inside a number are allowed and ignored.",
+    "- `x = 0.95 * 100` stores a number under a name. `print(x, x * 2)` prints several values on one line.",
+    "- `print(f\"{x:,.0f}\")` prints a number with thousands separators and no decimals. `print(f\"{x:.1%}\")` prints 0.857 as 85.7%.",
+    "- `round(x, 2)` rounds to 2 decimals. `0.3 ** 3` is 0.3 to the power of 3.",
+    "- A small table: `rows = [(0.9, 0.42), (0.8, 0.61)]` then `for t, r in rows: print(t, r * 500)` prints one line per row."
+   ],
+   "parts": [
+    {
+     "id": "p1",
+     "label": "Question 1 (of 5)",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**Fake accounts.** A classifier catches 95% of fake accounts and wrongly flags 2% of real ones. 1% of accounts are fake.\n\n**1.** What share of flagged accounts are fake? Say the setup first, then print the number.\n\n**2.** The trust and safety lead says \"the classifier is 95% accurate, so a flag means it's fake\". Answer in two sentences.\n\nThe editor is a calculator here. If you get stuck, write down as far as you got and go on to the next part."
+    },
+    {
+     "id": "p2",
+     "label": "Fallback for question 1",
+     "kind": "python",
+     "items": 2,
+     "itemsLabel": "steps",
+     "prompt": "**Count it out.** If you already have a number, use this to check it. If you got stuck, start here.\n\n- Imagine 10,000 accounts. How many are fake, and how many are real?\n\n- Of the fake ones, how many does the classifier flag? Of the real ones, how many does it flag?\n\n- The share you want is the fake flagged accounts divided by all flagged accounts.\n\n**1.** Print each count, then the share.\n\n**2.** Now suppose 5% of accounts are fake (a bot wave). Print the new share and say in one sentence what moved it."
+    },
+    {
+     "id": "p3",
+     "label": "Question 2 (of 5)",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**An LLM judge.** You use an LLM judge to flag wrong answers in an eval set of 10,000 answers. 15% of the answers are really wrong. The judge flags 90% of the wrong ones and also flags 8% of the correct ones.\n\n**1.** Of the answers the judge flags, what share are really wrong?\n\n**2.** A teammate wants to use the flag count as the error rate of the model. What would you tell them, with a number?"
+    },
+    {
+     "id": "p4",
+     "label": "Question 3 (of 5)",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**Is a manual review worth it?** An order that the risk model scores as medium-risk can be sent to a manual reviewer. A review costs $4. If the order is fraud, the review stops it and saves $120. If it is not fraud, the review saves nothing. 3% of medium-risk orders are fraud.\n\n**1.** What is the expected value of reviewing one such order? Do you review them?\n\n**2.** At what fraud rate would you break even? What would change your answer?"
+    },
+    {
+     "id": "p5",
+     "label": "Question 4 (of 5)",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**Which platform?** 60% of visits come from web and 40% from mobile. Web visits convert at 5%, mobile visits at 3%.\n\n**1.** What is the overall conversion rate?\n\n**2.** One converted order is picked at random. What is the probability it came from mobile? Say why it is not 40%."
+    },
+    {
+     "id": "p6",
+     "label": "Question 5 (of 5)",
+     "kind": "python",
+     "items": 2,
+     "prompt": "**Agent retries.** An agent completes a task on each attempt with probability 70%, independently, and retries up to 3 attempts in all (it stops at the first success). Each attempt costs $0.50 in model calls.\n\n**1.** What is the chance the task is done within 3 attempts?\n\n**2.** What is the expected number of attempts, and the expected cost per task? Say the setup, then print."
+    }
+   ]
+  }
+ ]
+}
