@@ -20,7 +20,7 @@
    "id": "drop",
    "label": "Diagnosing a metric drop",
    "minutes": 28,
-   "context": "You're a data scientist on the Staylist app team (a marketplace for short-term home rentals). It's Tuesday, November 10. The weekly business review shows **daily active users (DAU) fell 5% week over week**. The VP asks you to explain it. You hold the data. The interviewer reveals it when you say what you would cut and ask for it.",
+   "context": "You're a data scientist on the Contoso Stays app team (a marketplace for short-term home rentals). It's Tuesday, November 10. The weekly business review shows **daily active users (DAU) fell 5% week over week**. The VP asks you to explain it. You hold the data. The interviewer reveals it when you say what you would cut and ask for it.",
    "parts": [
     {
      "id": "main",

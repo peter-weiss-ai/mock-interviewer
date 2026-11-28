@@ -20,7 +20,7 @@
    "id": "metrics",
    "label": "Success metrics and a launch decision",
    "minutes": 21,
-   "context": "You're the product lead for the Staylist app, a marketplace for short-term home rentals. The team built **price-drop alerts**: if you save a listing to a wishlist and its nightly price falls by 8% or more for your dates, you get a push notification. It is built and the experiment has finished.",
+   "context": "You're the product lead for the Contoso Stays app, a marketplace for short-term home rentals. The team built **price-drop alerts**: if you save a listing to a wishlist and its nightly price falls by 8% or more for your dates, you get a push notification. It is built and the experiment has finished.",
    "parts": [
     {
      "id": "main",
@@ -68,13 +68,13 @@
         "+0.1 points, not significant"
        ],
        [
-        "Revenue to Staylist per eligible user (about $75 per booking)",
+        "Revenue to Contoso Stays per eligible user (about $75 per booking)",
         "$2.33",
         "$2.44",
         "+$0.11"
        ]
       ],
-      "note": "Notification opt-outs hurt every other Staylist push (trip reminders, messages from hosts, review requests), not only price alerts."
+      "note": "Notification opt-outs hurt every other Contoso Stays push (trip reminders, messages from hosts, review requests), not only price alerts."
      }
     },
     {
