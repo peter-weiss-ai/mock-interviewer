@@ -101,29 +101,6 @@ attempts, the reference scores and the checks as well as the grades, so a blind 
 reference is a careful reading of the rubric rather than a panel of human graders; and only one model was tested.
 `python3 eval/grader_agreement.py` recomputes every number from the saved gradings, with no model and no network.
 
-## My part
-
-I owned this project end to end: the spec, the design calls and the review. Claude Code wrote most of the code under
-my direction.
-
-- **Designed the product.** A practice screen that runs like a live round (the question, a plain code box and a clock)
-  instead of answering in a chat window, with follow-ups revealed one at a time and a Pause that stops the clock.
-- **Designed the grading approach.** Coding answers are graded on reasoning, not syntax: the approach, the assumptions
-  and how you'd check the result, with no credit for whether the code ran. The rubric's 45/30/25 split puts that into
-  numbers.
-- **Designed the think-aloud.** Three boxes per coding part (approach, assumptions, how you'd check), starting empty,
-  so each habit gets its own prompt without suggesting an answer.
-- **Caught in testing:** a score scale too coarse to tell answers apart, which I had rebuilt as a 10-point score with
-  defined bands, and sessions that didn't say how many follow-ups were coming; every session now states its questions
-  and parts up front, and the tests check the counts.
-- **Designed the review screen:** your answer, what went wrong, the solution and why it's right, in the same screen
-  you practiced in.
-- **Ran a grader-agreement study in two rounds** before trusting the grader's numbers: measured it, added a per-point
-  rubric for the gap it found, measured again, and reviewed the results before publishing
-  ([Is the grader any good?](#is-the-grader-any-good)).
-
-The repository contains only synthetic example data.
-
 ## Quick start
 
 From a clone of this repository, with Python 3.9 or newer. The server, the data build and the tests need nothing
@@ -293,6 +270,10 @@ on Python 3.10 to 3.13 with the pinned libraries installed from wheels only, wit
 - [`tests/test_reference_answers.py`](tests/test_reference_answers.py): how the answer keys are kept honest.
 - [`eval/README.md`](eval/README.md): how the grader was measured, and [`eval/RESULTS.md`](eval/RESULTS.md), the
   numbers and every question's gradings.
+
+## Credits
+
+Designed by me, built with Claude Code. The repository contains only synthetic example data.
 
 ## License
 
