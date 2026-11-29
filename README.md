@@ -8,7 +8,9 @@ Claude Code against a written rubric.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.9 to 3.13](https://img.shields.io/badge/python-3.9%20to%203.13-blue.svg)](#how-i-know-it-works)
 
-![The review screen: what went wrong, then the solution with its Run this result](docs/review.png)
+![The review screen: what went wrong, then the solution, and Run this re-running it against the practice data](docs/review.gif)
+
+**[A one-minute walkthrough →](docs/DEMO.md)**
 
 **Who it's for:** candidates preparing for data science and AI product interview loops: think-aloud SQL, experiment
 design, product cases and AI evals, which coding-only practice sites don't cover.
@@ -196,7 +198,7 @@ runs in a temporary copy of the practice files with a short environment and a 30
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 177 tests in about 20 seconds; about 5 seconds of that is one test
+`python3 -m unittest discover -s tests -v` runs 178 tests in about 20 seconds; about 5 seconds of that is one test
 that waits out the 5-second SQL limit. On a Python without pandas, the one test that needs it is skipped, and
 without Node.js so are the 5 tests of the page's script.
 
@@ -225,11 +227,11 @@ without Node.js so are the 5 tests of the page's script.
 - **`test_docs.py`** (9): the counts in this README and the scores in [demo/README.md](demo/README.md) match the
   repo, every relative link and image in the Markdown files exists, and the grader's guardrails on untrusted text and
   running code are in place.
-- **`test_grader_study.py`** (30): the grader study's arithmetic (rounding, band moves, caps), weighted kappa against
+- **`test_grader_study.py`** (31): the grader study's arithmetic (rounding, band moves, caps), weighted kappa against
   a hand-worked value, the seeded bootstrap, reading the grader's replies and score files, the 20 study attempts'
   shape and runs logs (every logged run replays exactly), every reference score in both rounds following the rubric,
-  and [eval/RESULTS.md](eval/RESULTS.md) and [eval/v2/RESULTS.md](eval/v2/RESULTS.md) matching a fresh run of the
-  analysis.
+  [eval/RESULTS.md](eval/RESULTS.md), [eval/v2/RESULTS.md](eval/v2/RESULTS.md) and the demo chart matching a fresh
+  run of the analysis.
 - **`test_page_script.py`** (5): functions cut from the page's script and run with Node.js (skipped without it):
   the bracket checker, Tab and Shift+Tab on a selection, keeping a resumed attempt inside its session, and reading
   the key from the address.

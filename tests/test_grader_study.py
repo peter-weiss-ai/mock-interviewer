@@ -265,6 +265,12 @@ class PublishedStudy(unittest.TestCase):
         self.assertEqual((ROOT / "eval" / "RESULTS.md").read_text(encoding="utf-8"), text,
                          "run python3 eval/grader_agreement.py --write")
 
+    def test_chart_is_current(self):
+        sys.path.insert(0, str(ROOT / "eval"))
+        import plot_agreement
+        self.assertEqual((ROOT / "docs" / "grader-agreement.svg").read_text(encoding="utf-8"), plot_agreement.svg(),
+                         "run python3 eval/plot_agreement.py")
+
     def test_round_two(self):
         v2 = ROOT / "eval" / "v2"
         reference, refs = ga.load_reference(v2 / "reference")
