@@ -275,6 +275,8 @@ on Python 3.10 to 3.13 with the pinned libraries installed from wheels only, wit
 
 Designed by me, built with Claude Code. The repository contains only synthetic example data.
 
+More projects: [github.com/peter-weiss-ai](https://github.com/peter-weiss-ai).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
