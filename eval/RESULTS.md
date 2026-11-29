@@ -1,7 +1,7 @@
 # Grader agreement: results
 
 Written by `python3 eval/grader_agreement.py --write` from the files in this folder.
-See [README.md](README.md) for the method.
+See [the method](README.md).
 
 60 grading runs (20 attempts in 4 sessions) gave 75 question gradings:
 one session has two scored questions, so there are 25 scored questions.

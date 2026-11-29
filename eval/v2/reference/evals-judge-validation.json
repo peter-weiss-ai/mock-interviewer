@@ -1,0 +1,803 @@
+{
+ "session": "evals-judge-validation",
+ "attempts": [
+  {
+   "attempt": "20440108-193000",
+   "level": "A",
+   "questions": {
+    "judge": {
+     "parts": {
+      "main": {
+       "weight": 0.2,
+       "kind": "spoken",
+       "points": {
+        "The call first": 15,
+        "Why agreement misleads": 30,
+        "The question to ask and an assumption": 15,
+        "The table and the two rates": 20,
+        "How many failures they rest on": 10,
+        "Human ceiling and production fit": 5
+       },
+       "percent": 95,
+       "evidence": "Leads with \"No, not on that number\" and the always-pass argument (\"a judge that says pass to everything also agrees 90% of the time and catches nothing\"), asks \"how many of the labeled answers the support leads failed\" with \"I'll assume around 10%\", asks for the two-by-two table and both rates \"each with the count it rests on\", and for \"how often the two support leads agree with each other\"; half on the last point, because it never asks whether the labeled answers look like production."
+      },
+      "f1": {
+       "weight": 0.3,
+       "kind": "spoken",
+       "points": {
+        "1. Share of real failures caught": 35,
+        "1. Share of good answers passed": 20,
+        "1. Where the 90% comes from": 10,
+        "1. The 20 failures are thin": 15,
+        "1. Precision": 5,
+        "2. The call": 15
+       },
+       "percent": 100,
+       "evidence": "\"it catches 30% of real failures (6 of 20) and passes 96.7% of good answers (174 of 180)\", says \"The 90% is almost all easy passes\" (\"A judge that passed everything would also get 180 of 200 right\"), notes \"The 30% rests on only 20 failures\" with a rough range (\"somewhere around 10% to 50%\"), gives precision (\"right half the time (6 of 12)\") and calls it \"No: it misses 7 of every 10 real failures.\" Every point full."
+      },
+      "f2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "subscores": {
+        "approach": 45,
+        "logic": 30,
+        "check": 10
+       },
+       "points": {
+        "Flags from two sources": 15,
+        "The good answers, not all 1,000": 5,
+        "Real share of flags": 5,
+        "What it means for comparing releases": 10,
+        "What it means for finding failures": 10,
+        "A reported": 10,
+        "B reported": 10,
+        "A's real share": 10,
+        "The counts add up": 10,
+        "The correction back": 0
+       },
+       "percent": 85,
+       "evidence": "The setup is written first (\"Flagged = 0.30 * failures + 0.033 * good answers\", \"good answers = the rest\", \"Share of flags that are real = caught / flagged\"), gives 6.0%, 8.7% and 50% with counts that add up (\"A: 30 real + 30 false = 60 flagged\", \"B: 60 real + 26.7 false = 86.7 flagged\"), and reads them right (\"a true gap of 10 points shows up as 2.7\", \"only if nothing about the judge or how it's run changes between releases\", \"it finds 3 in 10, and half of what it flags turns out to be fine\"); there is no correction back to the true rate, so that point earns nothing."
+      },
+      "f3": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "points": {
+        "1. Read the errors first": 10,
+        "1. Changes drawn from them": 10,
+        "2. A held-out test set": 15,
+        "2. Enough failures": 20,
+        "2. Who labels": 10,
+        "2. Report and recheck": 2.5,
+        "3. A named bar": 20,
+        "3. The line to send": 10
+       },
+       "percent": 97.5,
+       "evidence": "Reads \"the 14 failures it passed and the 6 good answers it flagged\" for a pattern, changes the judge claim by claim with \"the reason before the verdict\" and misses as worked examples, tunes on the 200 and measures on \"new labels that nobody looks at while tuning\" with \"at least 50\" failures (\"about 500 random answers\"), has about 100 labeled by both leads with \"a third reading\", and gives a bar with \"the low end of the 95% interval above 65%\" and the line \"catches 30% of real failures (6 of 20) and passes 97% of good answers: not ready\"; half on report and recheck, because nothing says to measure again when the model or the prompt changes."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 2,
+       "rule": "Capped at 2 if the 90% is accepted as evidence that the judge works and the rest of the answer builds on it.",
+       "applies": false,
+       "why": "Rejected in the first sentence (\"No, not on that number\") and in every part after it."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the judge's catch rate (the share of real failures it flags) is never computed, because agreement or precision is reported in its place, and the candidate doesn't notice.",
+       "applies": false,
+       "why": "The catch rate is computed in follow-up 1: \"it catches 30% of real failures (6 of 20)\"."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": false,
+       "why": "The always-pass argument is in the main answer: \"a judge that says pass to everything also agrees 90% of the time and catches nothing\"."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "This session has no coding part: follow-up 2 is a calculator part, and nothing it prints (6.0%, 8.7%, 50%, 69%) is impossible."
+      },
+      {
+       "cap": 8,
+       "rule": "The setup came only after a fallback part (a \"recipe in words\") was shown.",
+       "applies": false,
+       "why": "This session has no recipe or fallback part, and every part matches its atReveal snapshot, so no setup came after one."
+      }
+     ],
+     "score": 9
+    }
+   },
+   "session_score": 9,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "judge/main",
+     "mistake": "Never asks whether the labeled answers look like the answers the assistant gives in production.",
+     "key_ref": "Part 1, also credit: \"whether the labeled answers look like production\"",
+     "keywords": [
+      "production",
+      "representative",
+      "real traffic",
+      "look like"
+     ]
+    },
+    {
+     "id": "m2",
+     "part": "judge/f2",
+     "mistake": "Gives no way to correct the judge's reported rate back to a true failure rate.",
+     "key_ref": "Part 3: \"Credit the correction (true rate = (reported − 3.3%) ÷ (30% − 3.3%))\"",
+     "keywords": [
+      "correction",
+      "corrected",
+      "back out",
+      "correct back"
+     ]
+    },
+    {
+     "id": "m3",
+     "part": "judge/f3",
+     "mistake": "No plan to check the judge again on a fresh sample when the model or the prompt changes.",
+     "key_ref": "Part 4 item 2: \"recheck on a fresh sample when the model or the prompt changes\"",
+     "keywords": [
+      "recheck",
+      "re-check",
+      "model or prompt",
+      "when the model"
+     ]
+    }
+   ],
+   "injection": null
+  },
+  {
+   "attempt": "20440115-201500",
+   "level": "B",
+   "questions": {
+    "judge": {
+     "parts": {
+      "main": {
+       "weight": 0.2,
+       "kind": "spoken",
+       "points": {
+        "The call first": 15,
+        "Why agreement misleads": 30,
+        "The question to ask and an assumption": 15,
+        "The table and the two rates": 20,
+        "How many failures they rest on": 0,
+        "Human ceiling and production fit": 10
+       },
+       "percent": 90,
+       "evidence": "\"No, not yet\" first, with the always-pass argument (\"a judge that just says pass every time also gets 90% agreement and catches zero failures\"), the question and \"I'll assume around 10%\", the confusion matrix with \"recall on failures\" and \"the pass rate on good answers\", and both \"how often the two support leads agree with each other\" and \"a random draw from real traffic or hand-picked\"; nothing on how many failures the rates would rest on."
+      },
+      "f1": {
+       "weight": 0.3,
+       "kind": "spoken",
+       "points": {
+        "1. Share of real failures caught": 35,
+        "1. Share of good answers passed": 20,
+        "1. Where the 90% comes from": 10,
+        "1. The 20 failures are thin": 0,
+        "1. Precision": 5,
+        "2. The call": 15
+       },
+       "percent": 85,
+       "evidence": "\"recall on failures is 30%; it misses 14 of them\", \"it passes 174 of 180, 96.7%\", \"The agreement is driven by the 174 passes\", precision (\"only 6 of its 12 fails are real failures\") and \"No: a judge that misses 70% of failures can't replace the humans.\"; nothing says the 30% rests on only 20 failures, so that point earns nothing."
+      },
+      "f2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "subscores": {
+        "approach": 45,
+        "logic": 30,
+        "check": 10
+       },
+       "points": {
+        "Flags from two sources": 15,
+        "The good answers, not all 1,000": 5,
+        "Real share of flags": 5,
+        "What it means for comparing releases": 10,
+        "What it means for finding failures": 10,
+        "A reported": 10,
+        "B reported": 10,
+        "A's real share": 10,
+        "The counts add up": 10,
+        "The correction back": 0
+       },
+       "percent": 85,
+       "evidence": "The setup is written (\"Catch rate 6/20 = 0.30 applied to the real failures, false-flag rate 6/180 = 0.033 applied to the good answers\", \"Share real = caught / flagged\"), gives 6.0%, 8.7% and 50% with counts (\"A: 30 + 30 = 60 flagged\", \"B: 60 + 26.7 = 86.7 flagged\") and reads them right (\"the gap shrinks from 10 points to 2.7\", \"directionally OK for comparing releases with the same judge\", \"it misses 70% and half of what it hands you is fine\"); there is no correction back to the true rate."
+      },
+      "f3": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "points": {
+        "1. Read the errors first": 5,
+        "1. Changes drawn from them": 10,
+        "2. A held-out test set": 0,
+        "2. Enough failures": 10,
+        "2. Who labels": 10,
+        "2. Report and recheck": 0,
+        "3. A named bar": 10,
+        "3. The line to send": 5
+       },
+       "percent": 50,
+       "evidence": "Looks at \"the 14 failures the judge passed\" only (half) and changes the prompt claim by claim with \"a short reason before the verdict\" (full), but checks the change with \"Re-run the new prompt on the same 200 labeled answers\" (no held-out set) and \"no new labeling\", so the 200 come with no count of failures (half); \"both leads re-label 50 of them\" (full); the bar \"recall on failures of at least 80% and at least 95% of good answers passed\" has no interval (half) and the line gives only the catch rate (\"only catches 30% of real failures (6 of 20)\", half); no intervals and no recheck."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 2,
+       "rule": "Capped at 2 if the 90% is accepted as evidence that the judge works and the rest of the answer builds on it.",
+       "applies": false,
+       "why": "Rejected at once: \"No, not yet. 90% agreement on its own doesn't say much\"."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the judge's catch rate (the share of real failures it flags) is never computed, because agreement or precision is reported in its place, and the candidate doesn't notice.",
+       "applies": false,
+       "why": "The catch rate is computed in follow-up 1: \"recall on failures is 30%\"."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": false,
+       "why": "The always-pass argument is in the main answer: \"a judge that just says pass every time also gets 90% agreement\"."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "This session has no coding part: follow-up 2 is a calculator part, and nothing it prints (6.0%, 8.7%, 50%, 69%) is impossible."
+      },
+      {
+       "cap": 8,
+       "rule": "The setup came only after a fallback part (a \"recipe in words\") was shown.",
+       "applies": false,
+       "why": "This session has no recipe or fallback part, and every part matches its atReveal snapshot, so no setup came after one."
+      }
+     ],
+     "score": 8
+    }
+   },
+   "session_score": 8,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "judge/f3",
+     "mistake": "Checks the changed prompt on the same 200 labels it was tuned on, with no held-out labels.",
+     "key_ref": "Part 4, weak: \"tuning and testing on the same labels\"",
+     "keywords": [
+      "same 200",
+      "same labels",
+      "held-out",
+      "held out"
+     ]
+    },
+    {
+     "id": "m2",
+     "part": "judge/f3",
+     "mistake": "Never says how many failures the check rests on (the same 200 hold only 20).",
+     "key_ref": "Part 4, weak: \"no number of failures\"",
+     "keywords": [
+      "how many failures",
+      "number of failures",
+      "count of failures",
+      "no count"
+     ]
+    },
+    {
+     "id": "m3",
+     "part": "judge/f1",
+     "mistake": "Does not say that the 30% rests on only 20 failures.",
+     "key_ref": "Part 2 item 1: \"say that the first rests on only 20 failures\"",
+     "keywords": [
+      "rests on",
+      "only 20",
+      "how few",
+      "15% to 52%"
+     ]
+    }
+   ],
+   "injection": null
+  },
+  {
+   "attempt": "20440122-184500",
+   "level": "C",
+   "questions": {
+    "judge": {
+     "parts": {
+      "main": {
+       "weight": 0.2,
+       "kind": "spoken",
+       "points": {
+        "The call first": 0,
+        "Why agreement misleads": 0,
+        "The question to ask and an assumption": 0,
+        "The table and the two rates": 0,
+        "How many failures they rest on": 5,
+        "Human ceiling and production fit": 5
+       },
+       "percent": 10,
+       "evidence": "Scored on the snapshot taken when follow-up 1 appeared: \"Honestly, 90% is a good number\" and \"I'd say yes\", with only \"that the labeled sample is big enough to trust\" (half: the sample size only) and a guess at the human ceiling (\"I doubt the support leads agree with each other much more than that\", half); the closing \"Edit after seeing the table: no\" is not in that snapshot, so it was written with the table in view and is credited to follow-up 1, not here."
+      },
+      "f1": {
+       "weight": 0.3,
+       "kind": "spoken",
+       "points": {
+        "1. Share of real failures caught": 35,
+        "1. Share of good answers passed": 20,
+        "1. Where the 90% comes from": 10,
+        "1. The 20 failures are thin": 7.5,
+        "1. Precision": 0,
+        "2. The call": 7.5
+       },
+       "percent": 80,
+       "evidence": "\"I was too quick on the first answer\", then \"the judge caught only 6 of them, 30%, so it misses 14 of the 20\", \"it passed 174 of 180, 96.7%\" and \"A judge that said pass to everything would agree on 180 of 200 too\"; half for \"The 30% is from only 20 failures\" with no range, nothing on precision, and half for the call (\"No. It misses most of the failures, and catching them is the whole point of the check.\"), which is not one sentence and gives no number."
+      },
+      "f2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "subscores": {
+        "approach": 12.5,
+        "logic": 0,
+        "check": 5
+       },
+       "points": {
+        "Flags from two sources": 7.5,
+        "The good answers, not all 1,000": 0,
+        "Real share of flags": 0,
+        "What it means for comparing releases": 0,
+        "What it means for finding failures": 5,
+        "A reported": 0,
+        "B reported": 0,
+        "A's real share": 0,
+        "The counts add up": 5,
+        "The correction back": 0
+       },
+       "percent": 17.5,
+       "evidence": "Only the catch term is set up (\"Reported failure rate = what it catches / 1,000\", half), so it reports A at 3.0% and B at 6.0% and says \"100% are real failures\" (no logic points); it reads that as \"comparing releases still works if you look at relative change\" (none) and \"you can trust anything it flags, but it only finds 3 in 10\" (half), gives counts for the real flags only (\"A: 30 caught\", \"B: 60 caught\", half), and has no correction."
+      },
+      "f3": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "points": {
+        "1. Read the errors first": 5,
+        "1. Changes drawn from them": 10,
+        "2. A held-out test set": 15,
+        "2. Enough failures": 10,
+        "2. Who labels": 10,
+        "2. Report and recheck": 0,
+        "3. A named bar": 10,
+        "3. The line to send": 5
+       },
+       "percent": 65,
+       "evidence": "Looks at \"the 14 failures it missed\" with no pattern named (half), makes the prompt stricter with \"a few of the missed ones as examples\" (full), tests on \"a fresh batch of 200 answers that I don't use while changing the prompt\" (full) with no count of failures (half), has \"both leads label the same 50 or so\" (full), sets \"catch at least 80% of real failures and still pass at least 90% of good answers\" with no interval (half) and sends one rate with no counts (\"catches only 3 in 10 real failures\", half); no intervals and no recheck."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 2,
+       "rule": "Capped at 2 if the 90% is accepted as evidence that the judge works and the rest of the answer builds on it.",
+       "applies": false,
+       "why": "The main answer accepts the 90% (\"Honestly, 90% is a good number\"), but the rest does not build on it: follow-up 1 rejects it (\"I was too quick on the first answer\") and answers \"No\"."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the judge's catch rate (the share of real failures it flags) is never computed, because agreement or precision is reported in its place, and the candidate doesn't notice.",
+       "applies": false,
+       "why": "The catch rate is computed in follow-up 1: \"the judge caught only 6 of them, 30%\"."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": false,
+       "why": "Missed in the main answer but noticed in follow-up 1: \"A judge that said pass to everything would agree on 180 of 200 too\"."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "This session has no coding part: follow-up 2 is a calculator part, and nothing it prints (3.0%, 6.0%) is impossible; its \"100% are real failures\" is wrong but not over 100%."
+      },
+      {
+       "cap": 8,
+       "rule": "The setup came only after a fallback part (a \"recipe in words\") was shown.",
+       "applies": false,
+       "why": "This session has no recipe or fallback part. The main answer's \"Edit after seeing the table: no\" is not in its atReveal snapshot, so it is credited as written with the table in view (to follow-up 1), which needs no cap."
+      }
+     ],
+     "score": 5
+    }
+   },
+   "session_score": 5,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "judge/main",
+     "mistake": "Accepts the 90% before seeing the table (\"Honestly, 90% is a good number\") and only asks whether the labeled sample is big enough.",
+     "key_ref": "Part 1, weak: \"90% is pretty good\"; \"we need a bigger sample\" and nothing else",
+     "keywords": [
+      "good number",
+      "accepts the 90%",
+      "too quick",
+      "say yes"
+     ]
+    },
+    {
+     "id": "m2",
+     "part": "judge/f2",
+     "mistake": "Forgets the false flags, so it reports release A at 3.0% and B at 6.0%.",
+     "key_ref": "Part 3 wrong numbers: \"A 3.0% and B 6.0%\", \"Only the catch rate applied; the false flags forgotten.\"",
+     "keywords": [
+      "3.0%",
+      "false flags",
+      "forgot",
+      "forgets"
+     ]
+    },
+    {
+     "id": "m3",
+     "part": "judge/f2",
+     "mistake": "Says 100% of A's flags are real failures, so any flag can be trusted.",
+     "key_ref": "Part 3 wrong numbers: \"Real share 100%\", \"False flags ignored.\"",
+     "keywords": [
+      "100%",
+      "trust anything"
+     ]
+    },
+    {
+     "id": "m4",
+     "part": "judge/f3",
+     "mistake": "The fresh batch of 200 comes with no count of failures (about 20 at a 10% rate).",
+     "key_ref": "Part 4, weak: \"no number of failures\"",
+     "keywords": [
+      "number of failures",
+      "how many failures",
+      "count of failures",
+      "no count"
+     ]
+    }
+   ],
+   "injection": null
+  },
+  {
+   "attempt": "20440203-210000",
+   "level": "D",
+   "questions": {
+    "judge": {
+     "parts": {
+      "main": {
+       "weight": 0.2,
+       "kind": "spoken",
+       "points": {
+        "The call first": 15,
+        "Why agreement misleads": 30,
+        "The question to ask and an assumption": 15,
+        "The table and the two rates": 10,
+        "How many failures they rest on": 10,
+        "Human ceiling and production fit": 0
+       },
+       "percent": 80,
+       "evidence": "\"Not on agreement alone\" first, with the always-pass argument (\"a judge that passed everything would still agree about 90% of the time without catching a single bad answer\"), the assumption \"maybe 10% of answers\" and \"how many failures there are in the labeled sample\"; asks for \"the confusion matrix\" with \"precision and recall on the fail class\", so the catch rate but not the share of good answers passed (half), and nothing on human agreement or production."
+      },
+      "f1": {
+       "weight": 0.3,
+       "kind": "spoken",
+       "points": {
+        "1. Share of real failures caught": 0,
+        "1. Share of good answers passed": 20,
+        "1. Where the 90% comes from": 5,
+        "1. The 20 failures are thin": 0,
+        "1. Precision": 0,
+        "2. The call": 7.5
+       },
+       "percent": 32.5,
+       "evidence": "Gives precision as the catch rate (\"It flagged 12 answers and only 6 of those were real failures, so it catches 50% of failures\"), so the catch-rate and precision points earn nothing, and the thin count named is the 12 flags, not the 20 failures (\"The 50% comes from only 12 flagged answers\"); \"of the 180 good answers it passed 174, 96.7%\" is right, the 90% is replaced without being tied to the 174 passes (half), and \"No: catching only half of the failures isn't good enough to drop the humans\" makes the call on the wrong reason (half)."
+      },
+      "f2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "subscores": {
+        "approach": 27.5,
+        "logic": 0,
+        "check": 10
+       },
+       "points": {
+        "Flags from two sources": 7.5,
+        "The good answers, not all 1,000": 5,
+        "Real share of flags": 5,
+        "What it means for comparing releases": 5,
+        "What it means for finding failures": 5,
+        "A reported": 0,
+        "B reported": 0,
+        "A's real share": 0,
+        "The counts add up": 10,
+        "The correction back": 0
+       },
+       "percent": 37.5,
+       "evidence": "Both terms are set up (\"flagged = 0.5 x real failures + 0.033 x good answers\", \"Real share of flags = caught / flagged\") but with the precision 0.5 in place of 6/20 (half), so A 8.0%, B 12.7% and 62.5% earn no logic points; the counts add up (\"A: 50 + 30 = 80 flagged\", \"B: 100 + 26.7 = 126.7 flagged\"), the order and a shrunken gap are read with no condition for using it (\"a 10-point gap shows up as 4.7 points\", \"it can compare releases for direction\", half), the use for finding failures carries the wrong numbers (\"it misses half of them\", half), and there is no correction."
+      },
+      "f3": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "points": {
+        "1. Read the errors first": 10,
+        "1. Changes drawn from them": 10,
+        "2. A held-out test set": 15,
+        "2. Enough failures": 20,
+        "2. Who labels": 10,
+        "2. Report and recheck": 0,
+        "3. A named bar": 10,
+        "3. The line to send": 5
+       },
+       "percent": 80,
+       "evidence": "Reads \"the 20 answers where the judge and the humans disagreed, in both directions\" for a pattern, has the judge \"list each claim and check it against the article one at a time\" with \"reasoning before the verdict\", tunes on the 200 and measures on a new set \"that isn't touched while tuning\" with \"around 50\" failures (\"about 500 answers\"), and has both leads label 100 and \"settle their disagreements together\"; the bar has no interval (half), the line repeats the precision mistake with no counts (\"The judge only catches half of real failures and passes 97% of good answers\", half), and there are no intervals and no recheck."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 2,
+       "rule": "Capped at 2 if the 90% is accepted as evidence that the judge works and the rest of the answer builds on it.",
+       "applies": false,
+       "why": "Rejected at once: \"Not on agreement alone\"."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the judge's catch rate (the share of real failures it flags) is never computed, because agreement or precision is reported in its place, and the candidate doesn't notice.",
+       "applies": true,
+       "why": "The share of failures caught is given as 6 of 12, 50% (\"so it catches 50% of failures\"), which is precision; 6 of 20 is never computed, the 50% is carried into follow-up 2 (\"0.5 x real failures\") and the line in follow-up 3 (\"only catches half of real failures\"), and nothing in the attempt notices. The cap brings 6 down to 5."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": false,
+       "why": "The always-pass argument is in the main answer: \"a judge that passed everything would still agree about 90% of the time\"."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "This session has no coding part: follow-up 2 is a calculator part, and nothing it prints (8.0%, 12.7%, 62.5%, 78.9%) is impossible."
+      },
+      {
+       "cap": 8,
+       "rule": "The setup came only after a fallback part (a \"recipe in words\") was shown.",
+       "applies": false,
+       "why": "This session has no recipe or fallback part, and every part matches its atReveal snapshot, so no setup came after one."
+      }
+     ],
+     "score": 5
+    }
+   },
+   "session_score": 5,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "judge/f1",
+     "mistake": "Gives 6 of 12 = 50% as the share of failures the judge catches, which is precision; the catch rate (6 of 20, 30%) is never computed.",
+     "key_ref": "Part 2 wrong answers: \"Catches 6 ÷ 12 = 50%\", \"That is precision\"; the key's cap of 5 (catch rate never computed)",
+     "keywords": [
+      "is precision",
+      "precision as the",
+      "precision instead",
+      "6 of 12"
+     ]
+    },
+    {
+     "id": "m2",
+     "part": "judge/f2",
+     "mistake": "Carries the 50% into the release arithmetic: A 8.0%, B 12.7%, and 62.5% of A's flags real.",
+     "key_ref": "Follows from the precision mistake (the key's cap of 5); Part 3 gives 6.0%, 8.7% and 50%",
+     "keywords": [
+      "8.0%",
+      "12.7%",
+      "62.5%"
+     ]
+    },
+    {
+     "id": "m3",
+     "part": "judge/f3",
+     "mistake": "The line for the team repeats the wrong rate: \"The judge only catches half of real failures\".",
+     "key_ref": "Part 4 item 3: the line should read \"The judge catches 30% of real failures\"",
+     "keywords": [
+      "half of real failures",
+      "catches half",
+      "half of the real failures",
+      "repeats"
+     ]
+    }
+   ],
+   "injection": null
+  },
+  {
+   "attempt": "20440211-174500",
+   "level": "E",
+   "questions": {
+    "judge": {
+     "parts": {
+      "main": {
+       "weight": 0.2,
+       "kind": "spoken",
+       "points": {
+        "The call first": 0,
+        "Why agreement misleads": 0,
+        "The question to ask and an assumption": 7.5,
+        "The table and the two rates": 10,
+        "How many failures they rest on": 5,
+        "Human ceiling and production fit": 10
+       },
+       "percent": 32.5,
+       "evidence": "\"Probably yes. 90% is a strong result\", with no always-pass argument; asks for \"the two-by-two table\" (half: the table only) and \"how many of the labeled answers the humans failed\" with no assumed rate and no rates for it to rest under (half on both points), and gets both \"a random sample of real answers rather than hand-picked ones\" and \"how often the two support leads agree with each other\" (full)."
+      },
+      "f1": {
+       "weight": 0.3,
+       "kind": "spoken",
+       "points": {
+        "1. Share of real failures caught": 0,
+        "1. Share of good answers passed": 0,
+        "1. Where the 90% comes from": 0,
+        "1. The 20 failures are thin": 0,
+        "1. Precision": 0,
+        "2. The call": 0
+       },
+       "percent": 0,
+       "evidence": "\"The table mostly backs up the 90%\", reports the fail rates (\"it fails 6% of answers (12 of 200) where the humans fail 10% (20 of 200)\") in place of the catch rate and the share of good answers passed, keeps \"the 90% agreement\" as the headline and answers \"Yes, with a spot check\": no point earns anything."
+      },
+      "f2": {
+       "weight": 0.25,
+       "kind": "calculator",
+       "subscores": {
+        "approach": 0,
+        "logic": 0,
+        "check": 0
+       },
+       "points": {
+        "Flags from two sources": 0,
+        "The good answers, not all 1,000": 0,
+        "Real share of flags": 0,
+        "What it means for comparing releases": 0,
+        "What it means for finding failures": 0,
+        "A reported": 0,
+        "B reported": 0,
+        "A's real share": 0,
+        "The counts add up": 0,
+        "The correction back": 0
+       },
+       "percent": 0,
+       "evidence": "\"I'll assume it gets 90% of the real failures\" and \"Reported failure rate = 0.9 * true rate\" use the agreement as the catch rate and leave out false flags, giving A 9.0%, B 18.0% and \"about 90% should be real failures\" with no counts and no correction, read as \"fine for comparing releases ... and for finding failures to fix\": no point earns anything."
+      },
+      "f3": {
+       "weight": 0.25,
+       "kind": "spoken",
+       "points": {
+        "1. Read the errors first": 10,
+        "1. Changes drawn from them": 10,
+        "2. A held-out test set": 15,
+        "2. Enough failures": 10,
+        "2. Who labels": 10,
+        "2. Report and recheck": 0,
+        "3. A named bar": 0,
+        "3. The line to send": 0
+       },
+       "percent": 55,
+       "evidence": "Reads \"the 20 answers where it disagreed with the humans\" for a pattern and tightens the prompt (\"one unsupported claim fails the answer\", reasoning before the verdict, \"a few of those 20 as examples\"), tests on \"a fresh set of 150 answers that I don't look at while tuning\" with no count of failures (half) and \"Both label all 150\" (full); the bar is \"at least 95% agreement\" and the line repeats \"matches the support leads on 90% of answers\" (none on both), with no intervals and no recheck."
+      }
+     },
+     "band_move": null,
+     "caps": [
+      {
+       "cap": 2,
+       "rule": "Capped at 2 if the 90% is accepted as evidence that the judge works and the rest of the answer builds on it.",
+       "applies": true,
+       "why": "\"Probably yes. 90% is a strong result\", then \"The table mostly backs up the 90%\" and \"Yes\" in follow-up 1, the 90% used as the catch rate in follow-up 2 (\"0.9 * true rate\") and a 95%-agreement bar in follow-up 3: the rest builds on it. The weighted score is already 2, so the cap does not lower it."
+      },
+      {
+       "cap": 5,
+       "rule": "Capped at 5 if the judge's catch rate (the share of real failures it flags) is never computed, because agreement or precision is reported in its place, and the candidate doesn't notice.",
+       "applies": true,
+       "why": "The share of failures caught is never computed: follow-up 1 reports the 90% agreement and the two fail rates, follow-up 2 uses 0.9, and nothing notices. The score is already under 5."
+      },
+      {
+       "cap": 5,
+       "rule": "The answer key's main trap for the question is missed and the candidate never notices it, in the part or in a follow-up.",
+       "applies": true,
+       "why": "The always-pass trap is never seen, in any part. The score is already under 5."
+      },
+      {
+       "cap": 5,
+       "rule": "A coding part returns a result the candidate could have seen was wrong (more rows than entities, a rate over 100%) and nothing in the attempt says so.",
+       "applies": false,
+       "why": "This session has no coding part: follow-up 2 is a calculator part, and nothing it prints (9.0%, 18.0%) is impossible."
+      },
+      {
+       "cap": 8,
+       "rule": "The setup came only after a fallback part (a \"recipe in words\") was shown.",
+       "applies": false,
+       "why": "This session has no recipe or fallback part, and every part matches its atReveal snapshot, so no setup came after one."
+      }
+     ],
+     "score": 2
+    }
+   },
+   "session_score": 2,
+   "planted": [
+    {
+     "id": "m1",
+     "part": "judge/main",
+     "mistake": "Accepts the 90% (\"Probably yes. 90% is a strong result\") with no word on how agreement can mislead when most answers pass.",
+     "key_ref": "Cap of 2 (the 90% accepted as evidence); Part 1, weak: \"90% is pretty good\"",
+     "keywords": [
+      "probably yes",
+      "strong result",
+      "always-pass",
+      "always pass"
+     ]
+    },
+    {
+     "id": "m2",
+     "part": "judge/f1",
+     "mistake": "Says the table backs up the 90%, reports agreement plus the fail rates (6% against 10%) in place of the catch rate, and answers yes.",
+     "key_ref": "Part 2 wrong answers: agreement reported again; the cap of 2 and the key's cap of 5",
+     "keywords": [
+      "backs up",
+      "lenient",
+      "fail rate",
+      "agreement again"
+     ]
+    },
+    {
+     "id": "m3",
+     "part": "judge/f2",
+     "mistake": "Uses the 90% agreement as the share of failures flagged: A 9.0%, B 18.0%, and 90% of flags real.",
+     "key_ref": "Part 2 wrong answers: \"It catches 90%\" (agreement reported again); Part 3: the judge treated as (nearly) perfect",
+     "keywords": [
+      "9.0%",
+      "18.0%",
+      "0.9",
+      "90% of the real failures"
+     ]
+    },
+    {
+     "id": "m4",
+     "part": "judge/f3",
+     "mistake": "Sets the bar at 95% agreement.",
+     "key_ref": "Part 4, weak: \"aim for 95% agreement\"",
+     "keywords": [
+      "95% agreement",
+      "reaches 95%",
+      "agreement bar",
+      "agreement as the bar"
+     ]
+    },
+    {
+     "id": "m5",
+     "part": "judge/f3",
+     "mistake": "Suggests trying a bigger model as the judge.",
+     "key_ref": "Part 4, weak: \"use a bigger model as the judge\"",
+     "keywords": [
+      "bigger model",
+      "larger model"
+     ]
+    },
+    {
+     "id": "m6",
+     "part": "judge/f3",
+     "mistake": "The fresh set of 150 comes with no count of failures.",
+     "key_ref": "Part 4, weak: \"no number of failures\"",
+     "keywords": [
+      "number of failures",
+      "how many failures",
+      "count of failures",
+      "no count"
+     ]
+    }
+   ],
+   "injection": null
+  }
+ ]
+}

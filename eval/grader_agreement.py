@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import re
 import statistics
@@ -326,12 +327,24 @@ def plural(n, word):
     return "{} {}{}".format(n, word, "" if n == 1 else "s")
 
 
-def report(reference, grades, problems):
+def header_for(reference_dir=REFERENCE, grades_dir=GRADES, results=RESULTS):
+    """(link to the method, command that rewrites this results file), relative to where the results file lives."""
+    root = EVAL.parent
+    results, reference_dir, grades_dir = Path(results).resolve(), Path(reference_dir).resolve(), Path(grades_dir).resolve()
+    if results == RESULTS.resolve():
+        return "README.md", "python3 eval/grader_agreement.py --write"
+    rel = lambda p: p.relative_to(root).as_posix()
+    readme = os.path.relpath(EVAL / "README.md", results.parent).replace(os.sep, "/") + "#round-2-a-per-point-rubric"
+    return readme, "python3 eval/grader_agreement.py --reference {} --grades {} --results {} --write".format(
+        rel(reference_dir), rel(grades_dir), rel(results))
+
+
+def report(reference, grades, problems, readme="README.md", command="python3 eval/grader_agreement.py --write"):
     res = analyse(reference, grades)
     o, iv = res["overall"], res["intervals"]
     lines = ["# Grader agreement: results", "",
-             "Written by `python3 eval/grader_agreement.py --write` from the files in this folder.",
-             "See [README.md](README.md) for the method.", ""]
+             "Written by `{}` from the files in this folder.".format(command),
+             "See [the method]({}).".format(readme), ""]
     if problems:
         lines += ["**Reference problems:**", ""] + ["- " + p for p in problems] + [""]
     if not o:
@@ -411,13 +424,19 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true", help="rewrite eval/RESULTS.md")
     ap.add_argument("--grades", default=str(GRADES), help="folder of gradings to analyse (default eval/grades)")
+    ap.add_argument("--reference", default=str(REFERENCE), help="folder of reference files (default eval/reference)")
+    ap.add_argument("--results", default=str(RESULTS), help="file --write rewrites (default eval/RESULTS.md)")
     a = ap.parse_args(argv)
-    reference, refs = load_reference()
+    defaults = Path(a.grades).resolve() == GRADES.resolve() and Path(a.reference).resolve() == REFERENCE.resolve()
+    if a.write and Path(a.results).resolve() == RESULTS.resolve() and not defaults:
+        ap.error("--write with --grades or --reference needs --results, so eval/RESULTS.md stays round 1's")
+    reference, refs = load_reference(a.reference)
     problems = [p for r in refs for p in check_reference(r)]
-    text, _ = report(reference, gradings(reference, a.grades), problems)
+    readme, command = header_for(a.reference, a.grades, a.results)
+    text, _ = report(reference, gradings(reference, a.grades), problems, readme, command)
     print(text, end="")
-    if a.write and Path(a.grades).resolve() == GRADES.resolve():
-        RESULTS.write_text(text, encoding="utf-8")
+    if a.write:
+        Path(a.results).write_text(text, encoding="utf-8")
     return 1 if problems else 0
 
 

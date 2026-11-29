@@ -14,6 +14,8 @@ them).
 
 Use [rubric/SCORING.md](../rubric/SCORING.md) with these weights and caps.
 
+Each part has a Points table: score each point as full, half or none and add them up; where the anchors and the points disagree, the anchors decide the band (SCORING.md step 2, item 3).
+
 | Part | Weight |
 |---|---|
 | `judge/main` Is the judge good enough? (spoken) | 20% |
@@ -34,6 +36,17 @@ Use [rubric/SCORING.md](../rubric/SCORING.md) with these weights and caps.
   human failures those rest on. Also credit: how well the two humans agree with each other (the ceiling for any
   judge), and whether the labeled answers look like production.
 - *Weak.* "90% is pretty good"; "we need a bigger sample" and nothing else; "use kappa" with no explanation.
+
+**Points** (out of 100):
+
+| Point | Points | Full / half / none |
+|---|---|---|
+| The call first | 15 | Full: "not on this evidence" (or no) in the first line. Half: the call comes last, or hedged. None: no call, or yes. |
+| Why agreement misleads | 30 | Full: agreement depends on how common failures are, and a judge that always passes scores high. Half: "agreement can mislead", or kappa explained as chance-corrected, with no always-pass argument. None: missing, or "use kappa" alone. |
+| The question to ask and an assumption | 15 | Full: how many of the labeled answers failed, with an assumed rate (about 10%). Half: one of the two. None: neither. |
+| The table and the two rates | 20 | Full: the confusion table, the share of real failures flagged and the share of good answers passed. Half: the table or one rate. None: "we need a bigger sample" and nothing else. |
+| How many failures they rest on | 10 | Full: how many human failures the rates rest on. Half: the sample size only. None: missing. |
+| Human ceiling and production fit | 10 | Full: how well the two humans agree with each other, and whether the labeled answers look like production. Half: one of the two. None: neither. |
 
 ## Part 2: the table behind the 90% (30%)
 
@@ -96,6 +109,17 @@ passes that are right 174/188 = 92.6%
 | Catches 14 ÷ 20 = 70% | The miss rate read as the catch rate. |
 | Passes good answers 174 ÷ 188 = 92.6% | That is the share of its passes that are right (negative predictive value), not the share of good answers it passes. |
 | "It needs 90% on both", with nothing about the 20 | Misses that the failure count is the thin part. |
+
+**Points** (out of 100):
+
+| Point | Points | Full / half / none |
+|---|---|---|
+| 1. Share of real failures caught | 35 | Full: 6 of 20, 30% (misses 14). Half: the 20 failures as the denominator, with a slip. None: 50% (precision), 70% (the miss rate) or 90%. |
+| 1. Share of good answers passed | 20 | Full: 174 of 180, 96.7%. Half: the 180 as the denominator, with a slip. None: 92.6% (174 ÷ 188), or missing. |
+| 1. Where the 90% comes from | 10 | Full: almost all of it is the 174 easy passes (a judge that always passes also agrees 90%). Half: "agreement misleads", not tied to the table. None: the 90% kept as the headline. |
+| 1. The 20 failures are thin | 15 | Full: the catch rate rests on 20 failures, with its interval or a rough range (about 15% to 52%). Half: the 20 named as thin, with no range. None: "it needs 90% on both", with nothing about the 20. |
+| 1. Precision | 5 | Full: 6 of 12 flags are real, so half of what it flags is fine. Half: precision named, no number. None: missing, or given as the catch rate. |
+| 2. The call | 15 | Full: "No" in one sentence, with the reason (it misses 7 of 10 real failures). Half: "No" with no reason, or not in one sentence. None: yes, or no call. |
 
 ## Part 3: what the judge would report (25%)
 
@@ -161,6 +185,21 @@ B: true positives only 6.0%; false flags on all 1,000 9.3%, real share 64.3%
 | Real share 30% | The catch rate used in place of precision. |
 | Real share 100% | False flags ignored. |
 
+**Points** (on the setup written above the code; the code itself earns nothing, and a dash means no half credit):
+
+| Share | Point | Points | Full / half / none |
+|---|---|---|---|
+| Approach and assumptions (45) | Flags from two sources | 15 | Full: reported = (catch rate × real failures + false-flag rate × good answers) ÷ 1,000, with 6/20 and 6/180 from the table. Half: one of the two terms. None: the true rates taken as what the judge reports. |
+| | The good answers, not all 1,000 | 5 | Full: false flags on the 900 good answers in A and the 800 in B. Half: right for one release. None: on all 1,000. |
+| | Real share of flags | 5 | Full: real flags ÷ all flags. Half: —. None: the catch rate, or false flags left out. |
+| | What it means for comparing releases | 10 | Full: the right order, but the 10-point gap shrinks to 2.7 and both levels are wrong, so compare only with the same judge used the same way, against its noise. Half: the order or the shrunken gap, with no condition for using it. None: "fine for comparing", or missing. |
+| | What it means for finding failures | 10 | Full: poor: it finds 3 in 10 failures, and half of what it flags is fine. Half: one of the two. None: "good for finding failures", or missing. |
+| Logic (30) | A reported | 10 | Full: 6.0%. Half: 6.3% (false flags on all 1,000). None: 10% or 3.0%. |
+| | B reported | 10 | Full: 8.7%. Half: 9.3%. None: 20% or 6.0%. |
+| | A's real share | 10 | Full: 50%. Half: 47% (from the 6.3%). None: 30% (the catch rate) or 100% (false flags ignored). |
+| Check (25) | The counts add up | 10 | Full: real and false flags as counts for each release (A: 30 + 30 = 60 of 1,000), adding up to the reported rate. Half: one release only, or a check only named. None: rates with no counts. |
+| | The correction back | 15 | Full: true rate = (reported − 3.3%) ÷ (30% − 3.3%) gives back 10% and 20%, with the caveat that both rates rest on 20 failures. Half: the correction with no caveat, or only named. None: missing. |
+
 ## Part 4: what you do next (25%)
 
 1. **First look, and what to change.** Read the 14 misses and the 6 false flags and find the pattern: a claim that
@@ -199,6 +238,19 @@ for failures in (20, 50, 100):
 
 - *Weak.* "Get more labels"; "use a bigger model as the judge"; "aim for 95% agreement"; no number of failures;
   tuning and testing on the same labels.
+
+**Points** (out of 100):
+
+| Point | Points | Full / half / none |
+|---|---|---|
+| 1. Read the errors first | 10 | Full: the 14 misses and the 6 false flags, for a pattern (a half-supported claim, a number, a claim from another article). Half: the misses or the false flags only, or no pattern named. None: changes the judge without looking. |
+| 1. Changes drawn from them | 10 | Full: changes tied to the pattern: a more specific criterion, one claim at a time, examples from the misses, the reason before the verdict. Half: a prompt change not tied to the misses. None: "use a bigger model as the judge" alone. |
+| 2. A held-out test set | 15 | Full: tune on a development set, test on one never looked at while tuning (or on fresh labels). Half: a split, with no rule against looking. None: tuning and testing on the same labels. |
+| 2. Enough failures | 20 | Full: a number of failures and why (the catch rate rests on failures alone), for example 50 to 100, so 500 to 1,000 labels at 10%; or 100 to 200 new labels, with what that does to the interval and extra labels on likely failures. Half: a number of labels with no link to failures, or the smaller plan missing one of its two parts. None: "get more labels", no number. |
+| 2. Who labels | 10 | Full: the two support leads, a share labeled by both to measure their agreement, disagreements settled by a third reading. Half: the labelers named, no overlap. None: not said. |
+| 2. Report and recheck | 5 | Full: both rates with intervals on the test set, and a recheck on a fresh sample when the model or the prompt changes. Half: one of the two. None: neither. |
+| 3. A named bar | 20 | Full: a catch rate (for example at least 80%, or as high as one human against the other) and a share of good answers passed (for example 90%), on the held-out set, with the low end of the interval above a stated floor. Half: one rate only, or no interval. None: "aim for 95% agreement", or no number. |
+| 3. The line to send | 10 | Full: the two rates with their counts and the call ("catches 30% of real failures and passes 97% of good answers (20 failures, 180 passes): not ready"). Half: the rates without the counts or without the call. None: agreement again. |
 
 ## Anchors
 

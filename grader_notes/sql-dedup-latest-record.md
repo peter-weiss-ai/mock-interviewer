@@ -12,6 +12,8 @@ Every query below was run on the data that `build_data.py` builds, and the block
 
 Use [rubric/SCORING.md](../rubric/SCORING.md) with these weights and caps.
 
+Each part has a Points table: score each point as full, half or none and add them up; where the anchors and the points disagree, the anchors decide the band (SCORING.md step 2, item 3).
+
 | Part | Weight |
 |---|---|
 | `dedup/p1` Remove the duplicates (SQL) | 37.5% |
@@ -122,6 +124,21 @@ from some row of the group; most engines reject it. The intent is right: note it
 - *Check (25%).* Rows left equal `COUNT(DISTINCT update_id)`, 1,073. No `update_id` appears twice in the output. The
   copies of an id agree with each other (the versions query above). 75 rows dropped is plausible for a job that
   "sometimes" double-loads.
+
+**Points.**
+
+| Share | Point | Points | Full / half / none |
+|---|---|---|---|
+| Approach and assumptions, 45 | A duplicate is the same `update_id` | 15 | Full: says so, or that every column but `loaded_at` matches. Half: "the same change", no column named. None: not said. |
+| | The whole row is the wrong test: `loaded_at` describes the load, not the change | 14 | Full: says the copies can differ in `loaded_at` (follow-up 2 counts; note that it took the prompt). Half: "ignore `loaded_at`", no reason. None: the whole row is the test. |
+| | Same customer and same second is not a duplicate | 8 | Full: says so, because two real changes can share a second. Half: raises it, no reason. None: not said, or it is the key used. |
+| | Which copy survives, and why | 8 | Full: names it (the earliest load, or any, since the copies agree) and says why. Half: names it, no reason. None: not said. |
+| Logic, 30 | One row per `update_id`, 1,073 rows | 24 | Full: as meant, 1,073 rows. Half: `DISTINCT *` corrected only in follow-up 2. None: 1,105, 1,066, 380 or 1,148 rows, left as they are. |
+| | All columns kept | 6 | Full: all eight, or seven with the dropped `loaded_at` said. Half: `loaded_at` dropped without a word. None: other columns missing. |
+| Check, 25 | Rows left equal `COUNT(DISTINCT update_id)`, 1,073 | 12 | Full: run and read. Half: named only, or run and not read. None: not there. |
+| | The copies of an id agree with each other | 6 | Full: run and read. Half: named only, or run and not read. None: not there. |
+| | No `update_id` appears twice in the output | 4 | Full: run and read. Half: named only, or run and not read. None: not there. |
+| | 75 rows dropped is plausible for a job that "sometimes" double-loads | 3 | Full: the number dropped and whether it fits. Half: the number alone. None: not there. |
 
 **Wrong answers, and the mistake behind each number.**
 
@@ -239,6 +256,21 @@ is stated, has a reason, and gives the same answer on every run.
   signup row of 2043-01-05.
 - Knowing that `QUALIFY` exists is enough. On this screen it is a syntax error; the intent is right.
 
+**Points.**
+
+| Share | Point | Points | Full / half / none |
+|---|---|---|---|
+| Approach and assumptions, 45 | `ROW_NUMBER` per customer, newest first, keep row 1, and why not a `MAX` join | 14 | Full: the construct and why: the `MAX` join loses the row, or returns two on a tied time. Half: the construct, no reason. None: not said, or the `MAX` join chosen. |
+| | "Most recent" is `updated_at` | 8 | Full: says so, not `loaded_at`. Half: "the latest time", no column named. None: not said, or `loaded_at`. |
+| | Part 1's copies are harmless here, or part 2 builds on part 1 | 8 | Full: says either, with the reason (one row kept, the copies agree). Half: mentions the copies, not how they're handled. None: not said. |
+| | What happens on a tie | 15 | Full: a tied `updated_at` named and a rule with a reason (follow-up 1 counts; note that it took the prompt). Half: the tie named, no rule or no reason. None: not said. |
+| Logic, 30 | Exactly one row per customer, 380 rows | 12 | Full: as meant, 380 rows. Half: extra rows (423, 401 or 387) noticed only in follow-up 1. None: extra rows never noticed. |
+| | The latest record | 10 | Full: newest `updated_at` first. Half: the bare-column `MAX(updated_at) ... GROUP BY customer_id`, with no word that only SQLite fills the other columns from that row. None: `DESC` missing, so 3001 shows 2043-01-05 13:34:41. |
+| | The tie broken on purpose | 8 | Full: a second sort key, or part 2 says the tie is left open. Half: left open, said only in follow-up 1. None: `updated_at DESC` alone, no word. |
+| Check, 25 | `COUNT(*)` equals `COUNT(DISTINCT customer_id)`, 380 | 10 | Full: run and read. Half: named only, or run and not read. None: not there. |
+| | The kept `updated_at` equals each customer's `MAX(updated_at)` | 8 | Full: run and read. Half: named only, or run and not read. None: not there. |
+| | One customer with several changes traced by hand (3001: 2043-09-08 19:48:28) | 7 | Full: looked up and compared. Half: named only, or a customer with one row. None: not there. |
+
 **Wrong answers, and the mistake behind each number.**
 
 | Result | What happened |
@@ -342,6 +374,19 @@ two updates, same time | 7 | 7
 
 If part 1 used `DISTINCT *` and the candidate corrects it here, credit most of part 1's trap and note that it took
 the prompt.
+
+**Points.**
+
+| Question | Point | Points | Full / half / none |
+|---|---|---|---|
+| 1. The tie, 50 | What the candidate's own query keeps | 12 | Full: says it for their query (`updated_at DESC` alone: one at the database's whim; `RANK` or a `MAX` join: both). Half: a general answer, not their query. None: not said. |
+| | A rule, and why | 20 | Full: one rule with its reason (the higher `update_id`, assuming ids follow arrival order; or a `source` priority to confirm). Half: a rule with no reason, or two and no choice. None: "it doesn't matter", "pick either". |
+| | `loaded_at` can't break it | 8 | Full: says so, because both rows came in the same load. Half: says so, no reason. None: not said, or `loaded_at` offered as the tie-breaker. |
+| | The two rows disagree, so either choice loses a change | 10 | Full: says so and suggests listing the 7 customers for the data owner. Half: one of the two. None: neither. |
+| 2. `DISTINCT *`, 50 | No, and what it misses | 18 | Full: no, because the copies loaded again an hour later differ in `loaded_at`. Half: "no, use `ROW_NUMBER`", nothing on what it misses. None: yes. |
+| | The numbers | 10 | Full: 1,105 rows where 1,073 is right, or the 32 left over. Half: one number. None: no number. |
+| | How to find out | 14 | Full: a concrete test: the count after `DISTINCT` against `COUNT(DISTINCT update_id)`, or `GROUP BY update_id HAVING COUNT(*) > 1` and which column differs. Half: "compare the counts", nothing named to compare. None: not said. |
+| | When it would be enough | 8 | Full: a double load inside one run, where every column matches. Half: "it catches exact copies", no case named. None: not said. |
 
 ## Anchors
 

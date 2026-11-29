@@ -63,7 +63,7 @@ class Readme(unittest.TestCase):
                 self.assertEqual(int(count), tests_in(name))
 
     def test_every_relative_link_and_image_exists(self):
-        for doc in sorted(ROOT.glob("*.md")) + sorted(ROOT.glob("*/*.md")) + sorted(ROOT.glob("eval/*/README.md")):
+        for doc in sorted(ROOT.glob("*.md")) + sorted(ROOT.glob("*/*.md")) + sorted(ROOT.glob("eval/*/*.md")):
             text = doc.read_text(encoding="utf-8")
             for target in re.findall(r"\]\(([^)\s]+)\)", text):
                 if re.match(r"[a-z]+:", target) or target.startswith("#"):

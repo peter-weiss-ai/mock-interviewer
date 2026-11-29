@@ -13,6 +13,8 @@ it gives the same 1.96.
 
 Use [rubric/SCORING.md](../rubric/SCORING.md) with these weights and caps.
 
+Each part has a Points table: score each point as full, half or none and add them up; where the anchors and the points disagree, the anchors decide the band (SCORING.md step 2, item 3).
+
 | Part | Weight |
 |---|---|
 | `intervals/p1` Two intervals, cold (calculator) | 50% |
@@ -126,6 +128,19 @@ of a point, so only the code shows it: one sentence of feedback, not a lost mark
 intervals (4.96 to 7.04% against 6.35 to 8.65%) and calling "overlap, so no difference" is not a test: two intervals
 can overlap while the difference is clearly not zero.
 
+**Points.** Scored on the setup written above the code; the code itself earns nothing.
+
+| Group | Point | Points | Full / half / none |
+|---|---|---|---|
+| Approach (45) | Standard error of one rate: √(p(1 − p) ÷ n), with the group's own rate | 15 | Full: the formula, written. Half: "the binomial standard error", no formula. None: missing, or a margin that is not a standard error. |
+| Approach (45) | Standard error of the lift: the groups are independent, so square the two, add, take the root | 15 | Full: said, with own rates or a pooled rate (pooling is feedback, not a lost mark). Half: both groups combined the wrong way (standard errors added, one rate over all 4,000). None: one group's only, no square root, or missing. |
+| Approach (45) | 1.96 for 95% | 5 | Full: 1.96, or `norm.ppf(0.975)`. Half: a z with no value. None: 1.645, or no multiplier. |
+| Approach (45) | The normal approximation is fair: 120 and 150 events, far more than the usual 10 | 10 | Full: said, with the counts. Half: the approximation named, counts not checked. None: not mentioned. |
+| Logic (30) | Control's interval as meant: 6% ± about 1 point (4.96% to 7.04%) | 10 | Full: the code as meant gives it. Half: right method, one wrong number (1.645). None: a wrong method, or no interval. |
+| Logic (30) | The lift's interval as meant: +1.50 points, −0.05 to +3.05 (pooled: −0.06 to +3.06) | 20 | Full: the code as meant gives it. Half: right method, one wrong number (1.645). None: any other wrong interval above, or none. |
+| Check (25) | Reads the lift's interval: leans positive but just includes zero, so suggestive, not conclusive at 95% | 15 | Full: both halves. Half: "includes zero, not significant" and no more. None: a clear win or a clear null, or "the intervals overlap, so no difference". |
+| Check (25) | A sanity check on the numbers: control about ±1 point around 6%, or a z or p (1.89, 0.059) that agrees with an interval just reaching zero | 10 | Full: run and read. Half: named only. None: no check. |
+
 ## Part 2: the recipe, then the launch call (25%)
 
 The part prints the recipe in words: the standard error of one rate, the square root of the sum of squares, and
@@ -163,6 +178,17 @@ users per group where this interval would clear zero: 2148
 
 - *Weak.* "p is above 0.05, so it doesn't work" (no evidence of an effect is not evidence of none); "25% better,
   ship it" with no interval; "it depends" with no call; a confident launch built on one of the wrong intervals.
+
+**Points.** Scored on the setup and the call written above the code; the code itself earns nothing.
+
+| Group | Point | Points | Full / half / none |
+|---|---|---|---|
+| Approach (45) | A decision first: launch, launch with a holdback, run a test sized for it, or don't launch | 20 | Full: leads with one call. Half: a call, but last or split two ways. None: "it depends" with no call. |
+| Approach (45) | Tied to the cost of being wrong: cheap, easy to reverse and flat guardrails, launch with a holdback; costly or hard to undo, a test sized for it | 25 | Full: the condition and how it moves the call. Half: cost or guardrails named, not tied to the call. None: not mentioned. |
+| Logic (30) | The lift and its interval as meant, in points: +1.50, −0.05 to +3.05 | 10 | Full: printed here, or already right in part 1. Half: right method, one wrong number. None: a wrong interval, or none. |
+| Logic (30) | The call rests on what the interval shows: leans positive (+1.5 points, +25% relative) but can't rule out no effect | 20 | Full: both sides weighed. Half: one side only. None: "p is above 0.05, so it doesn't work", "25% better, ship it", or a launch on a wrong interval. |
+| Check (25) | What would change the call: a guardrail moving, a bigger sample that still straddles zero, the effect fading after the first week | 15 | Full: one or more, concrete. Half: a vague one ("if the numbers change"). None: nothing. |
+| Check (25) | More data, sized and planned: about 4,400 per group for 80% power at +1.5 points (about 2,150 to clear zero), from a planned extension or a new test, since topping up this one is peeking | 10 | Full: a rough size and the peeking point. Half: one of the two. None: neither. |
 
 ## Follow-up: same code, a rarer event (25%)
 
@@ -223,6 +249,15 @@ Fisher's exact test, two-sided p = 0.14
 
 - *Weak.* "The interval includes zero, so it's not significant", and nothing else. That reads the output without
   questioning it.
+
+**Points.**
+
+| Point | Points | Full / half / none |
+|---|---|---|
+| The call first: no, don't trust these intervals | 15 | Full: leads with it. Half: doubts them, no clear call. None: trusts them. |
+| Why: the formula leans on a normal approximation that needs enough events in each group, and there are 3 and 9 | 35 | Full: the approximation and the counts. Half: "the sample is too small", not tied to the event counts. None: no reason. |
+| The symptom on the screen: control's interval goes below zero, and a rate can't | 25 | Full: points to it and says why it's impossible. Half: the intervals called odd or too wide, not the negative end. None: not noticed. |
+| What to do: get more data, or use an interval built for small counts, and say so | 25 | Full: either, with why; naming one (Wilson, exact) isn't needed. Half: a vague fix ("use another test"). None: nothing, or "includes zero, so not significant" and stop. |
 
 ## Anchors
 

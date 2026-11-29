@@ -16,9 +16,9 @@ design, product cases and AI evals, which coding-only practice sites don't cover
 **What it shows:** rubric design for LLM grading (a coding part is 45% approach and assumptions), and a grader that
 grades whatever an answer says and never follows instructions written into it.
 
-**Measured:** on 20 made-up attempts with known mistakes, the Claude Code grader matched scores set in advance in 83%
-of 75 gradings and was never more than 1 point off out of 10. The attempts and those scores were also written with
-Claude, so this checks that the grader applies the rubric as written
+**Measured:** in two rounds of 75 gradings on 20 made-up attempts with known mistakes, the Claude Code grader matched
+scores set in advance 77% to 83% of the time and was within 1 point out of 10 in 148 of 150 gradings. The attempts and
+those scores were also written with Claude, so this checks that the grader applies the rubric as written
 ([Is the grader any good?](#is-the-grader-any-good)).
 
 ## What it does
@@ -64,7 +64,7 @@ mistakes taken from each key's own list of wrong answers, and a reference score 
 set from the key before any grading and checked by a second session. Claude Code then graded each attempt 3 times,
 each time in a fresh session that held only that attempt.
 
-| Measure | Result (95% interval) | A baseline that knows only the quality level |
+| Measure | Round 1 result (95% interval) | A baseline that knows only the quality level |
 |---|---|---|
 | Same score as the reference | 83% of 75 gradings (68% to 95%) | 68% |
 | Within 1 point of the reference | 75 of 75 | 96% |
@@ -84,6 +84,17 @@ sides, judged 3 of the 6 defensible either way, because the rubric doesn't say h
 when only some of the key's points are met; on 2 the reference followed the rubric more closely, and on 1 the grader
 did ([eval/ADJUDICATION.md](eval/ADJUDICATION.md)). So half the disagreements point to a fix in the rubric, and the
 grader's two slips to a sharper line in GRADING.md.
+
+**Round 2: a per-point rubric.** To close that gap, I added a Points table to every part of the 4 answer keys
+(written without looking at the study's attempts), set new reference scores before any grading, and graded the same
+20 attempts again. Part scores now agree more than twice as closely (1.8 percentage points per part on average, from
+4.2), and 5 of the 6 round-1 disagreements are gone, though 8 other questions now disagree. Exact agreement fell
+slightly (77%, 62% to 92%; 73 of 75 within 1 point). Almost half the misses (8 of 17) are on the three answers the new
+reference scored 10, on the two strongest attempts: their points add up to 95% or more, and in 6 of those 8 gradings
+the grader's own points did too but it held the score at 9 under the rubric's rule that "a 10 leaves nothing to add".
+The next fix is to say in the Points tables that a 10 needs every point at full. I stopped at two rounds, because
+tuning the rubric again on the same 20 attempts would fit it to its own test set
+([eval/README.md](eval/README.md#round-2-a-per-point-rubric)).
 
 The method, every score file and the limits are in [eval/](eval/README.md). The main limits: Claude wrote the
 attempts, the reference scores and the checks as well as the grades, so a blind spot they share would not show; the
@@ -107,7 +118,8 @@ my direction.
   and parts up front, and the tests check the counts.
 - **Designed the review screen:** your answer, what went wrong, the solution and why it's right, in the same screen
   you practiced in.
-- **Ran a grader-agreement study** before trusting the grader's numbers, and reviewed the results before publishing
+- **Ran a grader-agreement study in two rounds** before trusting the grader's numbers: measured it, added a per-point
+  rubric for the gap it found, measured again, and reviewed the results before publishing
   ([Is the grader any good?](#is-the-grader-any-good)).
 
 The repository contains only synthetic example data.
@@ -207,7 +219,7 @@ runs in a temporary copy of the practice files with a short environment and a 30
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 176 tests in about 20 seconds; about 5 seconds of that is one test
+`python3 -m unittest discover -s tests -v` runs 177 tests in about 20 seconds; about 5 seconds of that is one test
 that waits out the 5-second SQL limit. On a Python without pandas, the one test that needs it is skipped, and
 without Node.js so are the 5 tests of the page's script.
 
@@ -236,10 +248,11 @@ without Node.js so are the 5 tests of the page's script.
 - **`test_docs.py`** (9): the counts in this README and the scores in [demo/README.md](demo/README.md) match the
   repo, every relative link and image in the Markdown files exists, and the grader's guardrails on untrusted text and
   running code are in place.
-- **`test_grader_study.py`** (29): the grader study's arithmetic (rounding, band moves, caps), weighted kappa against
+- **`test_grader_study.py`** (30): the grader study's arithmetic (rounding, band moves, caps), weighted kappa against
   a hand-worked value, the seeded bootstrap, reading the grader's replies and score files, the 20 study attempts'
-  shape and runs logs (every logged run replays exactly), every reference score following the rubric, and
-  [eval/RESULTS.md](eval/RESULTS.md) matching a fresh run of the analysis.
+  shape and runs logs (every logged run replays exactly), every reference score in both rounds following the rubric,
+  and [eval/RESULTS.md](eval/RESULTS.md) and [eval/v2/RESULTS.md](eval/v2/RESULTS.md) matching a fresh run of the
+  analysis.
 - **`test_page_script.py`** (5): functions cut from the page's script and run with Node.js (skipped without it):
   the bracket checker, Tab and Shift+Tab on a selection, keeping a resumed attempt inside its session, and reading
   the key from the address.

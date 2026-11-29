@@ -265,6 +265,21 @@ class PublishedStudy(unittest.TestCase):
         self.assertEqual((ROOT / "eval" / "RESULTS.md").read_text(encoding="utf-8"), text,
                          "run python3 eval/grader_agreement.py --write")
 
+    def test_round_two(self):
+        v2 = ROOT / "eval" / "v2"
+        reference, refs = ga.load_reference(v2 / "reference")
+        self.assertEqual([p for r in refs for p in ga.check_reference(r)], [])
+        old, _ = ga.load_reference()
+        self.assertEqual(sorted(reference), sorted(old), "round 2 re-grades the same 20 attempts")
+        for attempt, ref in reference.items():
+            self.assertEqual((ref["level"], ref["planted"], ref["injection"]),
+                             (old[attempt]["level"], old[attempt]["planted"], old[attempt]["injection"]))
+        readme, command = ga.header_for(v2 / "reference", v2 / "grades", v2 / "RESULTS.md")
+        text, _ = ga.report(reference, ga.gradings(reference, v2 / "grades"), [], readme, command)
+        self.assertEqual((v2 / "RESULTS.md").read_text(encoding="utf-8"), text,
+                         "run grader_agreement.py --reference eval/v2/reference --grades eval/v2/grades "
+                         "--results eval/v2/RESULTS.md --write")
+
 
 if __name__ == "__main__":
     unittest.main()

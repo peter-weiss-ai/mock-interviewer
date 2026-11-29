@@ -10,6 +10,8 @@ real output (`tests/test_reference_answers.py` checks them).
 
 ## How to score it
 
+Each part has a Points table: score each point as full, half or none and add them up; where the anchors and the points disagree, the anchors decide the band (SCORING.md step 2, item 3).
+
 Use [rubric/SCORING.md](../rubric/SCORING.md) with these weights and caps.
 
 | Question | Part | Weight in its question |
@@ -94,11 +96,39 @@ all six        approval 100.0%, profit 2,145,720 a month
 | Approval 77.9% "after" | Today's rate reported as the new one. |
 | E and F as clear approvals at +$96 and +$40 | The arithmetic is right; the sensitivity is missing. Needs the cushion or the pilot error to reach 9–10. |
 
+**Points** (on the setup written above the code; the code earns nothing):
+
+| Group | Point | Worth | Full / half / none |
+|---|---|---|---|
+| Approach and assumptions (45) | Costs first: $3,000 a default, the margin lost on a good applicant turned away | 10 | Full: both, before any number (the call itself may lead, as the prompt asks). Half: one, or only after the numbers. None: neither. |
+| | Expected profit per loan, (1 − default rate) × margin − default rate × $3,000, by band and by month | 15 | Full: both terms, written out. Half: one slip ($468 or $220 for D). None: default rate or approval rate alone. |
+| | The D to F rates come from a 400-loan pilot, so they carry error | 10 | Full: said, and tied to the call. Half: said in passing. None: the rates taken as exact. |
+| | Approved pilot loans are a selected sample | 10 | Full: said. Half: hinted ("the pilot may not be typical"). None: missing. |
+| Logic (30) | Profit per loan: D $168, E $96, F $40, every band above zero | 10 | Full: all three right. Half: one band off. None: the formula misapplied throughout. |
+| | Approval today and under the choice, and profit a month (77.9% to 89.0% and +$252,000 with D) | 10 | Full: both rates and the monthly profit. Half: one missing, or today's rate given as the new one. None: neither. |
+| | The call by band, first: D, E only as a capped pilot, not F | 10 | Full: led with, band by band. Half: D approved, but E or F called without the cushion, or the call comes last. None: no call, or D turned down on its default rate. |
+| Check (25) | Break-even default rate per band, margin ÷ (margin + $3,000): D 14.8%, E 16.7%, F 21.1% | 10 | Full: all three. Half: one or two, or the idea with a slip. None: not worked out. |
+| | The cushion read against the pilot rates: D 4.8 points, E 2.7, F 1.1 (for $24,000 a month) | 15 | Full: read for each band and used in the call. Half: read for one band. None: "profitable, so approve". |
+
 ### Part 2: the recipe (20%)
 
 The recipe gives the formula, so grade only that it was used correctly (the table above), which bands are chosen,
 and what the numbers don't say: pilot error, a selected sample, defaults that move together in a downturn, and that
 the margin is an average.
+
+**Points** (on the setup written above the code; the recipe hands over the formula, so the setup points are what it
+leaves out):
+
+| Group | Point | Worth | Full / half / none |
+|---|---|---|---|
+| Approach and assumptions (45) | Pilot error: the D to F rates rest on 400 loans a band | 15 | Full: named, with the pilot. Half: "the rates could be off", no reason. None: missing. |
+| | A selected sample: the pilot loans were approved ones | 10 | Full: named. Half: hinted. None: missing. |
+| | Defaults move together in a downturn | 10 | Full: named. Half: a downturn named, not tied to defaults. None: missing. |
+| | The margin is an average | 10 | Full: named. Half: hinted. None: missing. |
+| Logic (30) | Profit per loan and break-even rate for each band match the table above | 15 | Full: all six bands. Half: a slip in one or two. None: the formula misapplied. |
+| | The bands chosen follow from them: D, E at most a pilot, not F | 15 | Full: chosen, with the reason. Half: chosen, no reason. None: no choice, or one the numbers don't support. |
+| Check (25) | Part 1's numbers checked against these | 10 | Full: compared, any gap explained. Half: compared, the gap left. None: no comparison, or no Part 1 numbers. |
+| | Each band's break-even read against its rate (the cushion) | 15 | Full: for D, E and F. Half: for one band. None: printed, never read. |
 
 ### Part 3: the head of risk replies (30%)
 
@@ -135,6 +165,17 @@ D loans that fit under the cap: 1,333 of 1,500
   default rate passes about 16.7%, its break-even. Watch early delinquency (30 days past due) as the leading signal,
   since defaults take months, and give the decision a date.
 - *Weak.* "Approve E, the expected value is positive"; no stop rule; the cap ignored.
+
+**Points:**
+
+| Point | Worth | Full / half / none |
+|---|---|---|
+| E: 3 points is under two standard errors of a 400-loan pilot (about 1.7 points), and at 17% E loses money | 25 | Full: both, with a number for the pilot's error. Half: one of the two, or "the pilot is small" with no number. None: "approve E, the expected value is positive". |
+| D passes the same test: its break-even is 3.2 standard errors away | 10 | Full: said, with a number. Half: said, no number. None: D not checked. |
+| The cap: D's expected default losses alone are $450,000 a month, over $400,000 | 25 | Full: the overrun found, then about 1,333 of 1,500 D loans, or the net reading stated as an assumption. Half: the cap named but not checked against D, or the overrun found with no way through. None: the cap ignored. |
+| E stays a pilot, with a volume cap and a stop rule near its 16.7% break-even | 20 | Full: a volume cap and a stop rule with a number. Half: one of them, or a stop rule with no number. None: no stop rule. |
+| Early delinquency (30 days past due) as the leading signal, since defaults take months | 10 | Full: named, with the reason. Half: the default rate watched, no early signal. None: nothing measured. |
+| A date for the decision | 10 | Full: a date or a review point. Half: "review it later". None: missing. |
 
 ## Question 2: fraud
 
@@ -205,6 +246,16 @@ threshold  missed  declined      $9     $20     $30
   the threshold only once the cost of each error is known.
 - *Weak.* "Lower the threshold" with nothing before it; "add more features".
 
+**Points:**
+
+| Point | Worth | Full / half / none |
+|---|---|---|
+| A count or a rate: did payment volume grow too? | 15 | Full: asked. Half: "is it real?" with no count-or-rate test. None: the 20% taken as given. |
+| Measured how: attempts, chargebacks (30 to 90 days late) or dollars | 15 | Full: the measure questioned, with the lag. Half: questioned, no lag. None: not asked. |
+| Where the rise is: new accounts, a country, a card type, a merchant, an app version | 20 | Full: two or more cuts named. Half: one, or "look at segments". None: no cut. |
+| Anything changed on our side: a release, a new product, a model or rule change, a broken data feed | 20 | Full: two or more named. Half: one. None: not asked. |
+| The first move: the cheapest action aimed at where the rise is, the threshold only once each error's cost is known | 30 | Full: a targeted first move, after the checks. Half: a first move with no target, or the threshold with its costs. None: "lower the threshold" with nothing before it. |
+
 ### Part 2: choose a threshold (35%)
 
 - *Strong.* States the cost of a wrong decline first, with its parts: $6 of lost margin plus some share of a
@@ -220,6 +271,20 @@ threshold  missed  declined      $9     $20     $30
 | 0.9 | Optimized for fewer declines alone. Right only if a wrong decline costs more than about $51. |
 | "50 fraud declined" at 0.9 | The good-payments column read as fraud. |
 
+**Points** (on the setup written above the code; the code earns nothing):
+
+| Group | Point | Worth | Full / half / none |
+|---|---|---|---|
+| Approach and assumptions (45) | Both costs stated before the choice: $80 a missed fraud, a total for a wrong decline | 10 | Full: both, before the pick. Half: both, after the pick. None: the wrong-decline cost never stated. |
+| | The wrong-decline cost built from its parts: $6 of margin, a share of the customer's future value, support cost | 15 | Full: the parts, landing about $9 to $30, with a reason. Half: a number with a thin reason, or outside $9 to $30. None: assumed silently. |
+| | The cost of a threshold: missed fraud × $80 + good declined × the wrong-decline cost, per 100,000 | 15 | Full: both terms, with the table's counts. Half: both terms, one count wrong. None: one kind of error alone. |
+| | The best threshold is not the one that catches the most fraud | 5 | Full: said. Half: implied by the pick. None: 0.4 for "95% caught". |
+| Logic (30) | The costs right at the stated wrong-decline cost (at $9, 0.7 is lowest at $15,773; at $20 or $30, 0.8) | 15 | Full: right for every threshold. Half: slips that don't change the pick. None: slips that do, or no numbers. |
+| | A pick of 0.7 or 0.8, led with, with its cost | 15 | Full: straight after the costs, with its number. Half: no number, or the pick comes last. None: 0.4, 0.9 with a wrong decline under about $51, or no pick. |
+| Check (25) | Where the pick flips: 0.7 and 0.8 swap at about $13 a wrong decline, 0.8 and 0.9 at about $51 | 10 | Full: the swap cost found or bracketed. Half: "a higher cost favors 0.8", no number. None: not said. |
+| | What else would change it: whether a declined customer can retry or verify, fraud stopped some other way | 10 | Full: both. Half: one. None: neither. |
+| | The table is one sample, measured before the rise | 5 | Full: said. Half: hinted. None: the table taken as exact. |
+
 ### Part 3: the recipe (15%)
 
 At $9 the lowest cost is 0.7 ($15,773). With 600 fraudulent payments and a $30 wrong decline it is 0.8 ($24,684).
@@ -229,6 +294,17 @@ and with 600. A strong one-sentence reason: the threshold follows the ratio of t
 the lower threshold (0.7 overtakes 0.8 below $15.69 a wrong decline with 600 fraud, against $13.07 with 500), but
 not by enough to change the pick at either cost.
 
+**Points** (on the setup written above the code; the recipe hands over the formula):
+
+| Group | Point | Worth | Full / half / none |
+|---|---|---|---|
+| Approach and assumptions (45) | The recipe applied as written for both runs, with 600 in the missed-fraud term for the second | 15 | Full: both runs set up. Half: the second left at 500 fraud or at $9. None: not set up. |
+| | The reason, in one sentence: the pick follows the ratio of the two costs, so it moves because a wrong decline went from $9 to $30, not because of the extra fraud | 30 | Full: the wrong-decline cost named as the cause. Half: "both changed", not separated. None: the move put down to the extra fraud. |
+| Logic (30) | At $9 the lowest is 0.7, at $15,773 | 15 | Full: named, with its cost. Half: named, the cost off. None: another threshold. |
+| | With 600 fraud at $30 the lowest is 0.8, at $24,684: the choice moves from 0.7 to 0.8 | 15 | Full: named, and "it moves". Half: one of the two. None: another threshold. |
+| Check (25) | One change at a time: at $9 with 600 fraud 0.7 still wins ($17,848); at $30, 0.8 wins with 500 and with 600 | 15 | Full: both runs. Half: one. None: neither. |
+| | More fraud does favor the lower threshold, but not by enough: 0.7 overtakes 0.8 below $15.69 a wrong decline with 600 fraud, against $13.07 with 500 | 10 | Full: the shift, with the swap costs. Half: the direction, no number. None: not said. |
+
 ### Part 4: other levers (30%)
 
 - *Strong.* Aimed at the segment where the rise is, in an order tied to cost and speed: step-up verification (a
@@ -237,6 +313,16 @@ not by enough to change the pick at either cost.
   tell in a month: fraud per 100,000 payments and chargeback-confirmed fraud (with its lag), the good-decline rate and
   complaints, approval in the affected segment, and a holdout for the new rule.
 - *Weak.* The threshold again; "more machine learning".
+
+**Points:**
+
+| Point | Worth | Full / half / none |
+|---|---|---|
+| Levers aimed at the segment (new accounts, stolen cards, a few countries): step-up verification, limits and velocity checks, a hold on first payouts, a review queue for mid-range scores, a rule for the new pattern, retraining with the new labels | 30 | Full: three or more, aimed at the segment. Half: one or two, or levers not aimed at it. None: the threshold again, or "more machine learning". |
+| An order tied to cost and speed | 15 | Full: an order, with its reason. Half: an order, no reason. None: a list. |
+| Fraud measured with its lag: fraud per 100,000 payments and chargeback-confirmed fraud | 20 | Full: both, with the lag named. Half: one, or no lag. None: no fraud measure. |
+| The cost to good customers: the good-decline rate, complaints, approval in the affected segment | 20 | Full: two or more. Half: one. None: none. |
+| A holdout for the new rule | 15 | Full: a holdout or control group. Half: before and after only. None: no comparison. |
 
 ## Anchors (each question)
 

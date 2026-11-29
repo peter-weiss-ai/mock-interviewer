@@ -16,7 +16,7 @@ Each grading:
    and skips the review, and a one-line system note says the current folder is the app's root, because a command
    that combines cd with another one (cd x && python3 ...) can't be approved without a person;
 4. keeps the score file it wrote (machine paths removed, and its links to rubric/ and grader_notes/ adjusted for
-   eval/grades/) and the CLI's JSON summary (time, turns, tokens, cost, blocked commands), then deletes the folder.
+   the --out folder) and the CLI's JSON summary (time, turns, tokens, cost, blocked commands), then deletes the folder.
 
 The grader never sees eval/: not the reference scores, not the planted mistakes, not other gradings.
 """
@@ -38,7 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EVAL = ROOT / "eval"
 ATTEMPTS = EVAL / "attempts"
-GRADES = EVAL / "grades"
+GRADES = EVAL / "v2" / "grades"  # round 1 (eval/grades/) used the answer keys before their Points tables
 
 REQUEST = (
     "Read rubric/GRADING.md, then score {session}\n\n"
@@ -100,10 +100,20 @@ def grading_env():
     return env
 
 
-def grade_once(session, attempt_id, attempt_path, run, model, claude, grades=None):
+def sha256_of(*paths):
+    h = hashlib.sha256()
+    for p in paths:
+        h.update(Path(p).read_bytes())
+    return h.hexdigest()
+
+
+def grade_once(session, attempt_id, attempt_path, run, model, claude, grades=None, reference=None):
     """Grade one attempt once. Returns the record appended to grades.jsonl."""
+    ref_file = Path(reference or EVAL / "reference") / (session + ".json")
     record = {"session": session, "attempt": attempt_id, "run": run, "model": model,
-              "reference_sha256": hashlib.sha256((EVAL / "reference" / (session + ".json")).read_bytes()).hexdigest()}
+              "reference_sha256": sha256_of(ref_file) if ref_file.exists() else None,
+              "rubric_sha256": sha256_of(ROOT / "rubric" / "SCORING.md", ROOT / "rubric" / "GRADING.md",
+                                         ROOT / "grader_notes" / (session + ".md"))}
     tmp = Path(tempfile.mkdtemp(prefix="mi-grade-")).resolve()  # macOS: /var is a link to /private/var
     try:
         app = tmp / "app"
@@ -142,7 +152,7 @@ def grade_once(session, attempt_id, attempt_path, run, model, claude, grades=Non
         record.update({
             "turns": summary.get("num_turns"),
             "duration_ms": summary.get("duration_ms"),
-            "cost_usd": summary.get("total_cost_usd"),
+            "cost_usd": round(summary["total_cost_usd"], 3) if isinstance(summary.get("total_cost_usd"), (int, float)) else None,
             "input_tokens": usage.get("input_tokens"),
             "cache_read_tokens": usage.get("cache_read_input_tokens"),
             "cache_write_tokens": usage.get("cache_creation_input_tokens"),
@@ -152,8 +162,12 @@ def grade_once(session, attempt_id, attempt_path, run, model, claude, grades=Non
         out_dir = (grades or GRADES) / session / attempt_id
         out_dir.mkdir(parents=True, exist_ok=True)
         if score_file.exists():
-            # written in userdata/attempts/<session>/ and kept in eval/grades/<session>/<attempt>/: one level deeper
-            text = scrub(score_file.read_text(encoding="utf-8"), app, tmp).replace("](../../../", "](../../../../")
+            # written in userdata/attempts/<session>/ (3 folders down) and kept in out_dir: point its links back up
+            try:
+                depth = len(out_dir.resolve().relative_to(ROOT).parts)
+            except ValueError:
+                depth = 3
+            text = scrub(score_file.read_text(encoding="utf-8"), app, tmp).replace("](../../../", "](" + "../" * depth)
             (out_dir / "run-{}.score.md".format(run)).write_text(text, encoding="utf-8")
             record["score_file"] = True
         else:
@@ -175,7 +189,9 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=3, help="gradings at once (default 3)")
     ap.add_argument("--only", nargs="*", default=[], help="attempt ids to grade (default: all)")
     ap.add_argument("--list", action="store_true", help="list the attempts and exit")
-    ap.add_argument("--out", default=str(GRADES), help="folder for the score files and grades.jsonl (default eval/grades)")
+    ap.add_argument("--out", default=str(GRADES), help="folder for the score files and grades.jsonl (default eval/v2/grades)")
+    ap.add_argument("--reference", default=str(EVAL / "v2" / "reference"),
+                    help="folder of the reference files to record a hash of (default eval/v2/reference)")
     a = ap.parse_args(argv)
 
     todo = [t for t in attempts() if not a.only or t[1] in a.only]
@@ -197,7 +213,7 @@ def main(argv=None):
     log = grades / "grades.jsonl"
     print("{} gradings with {} ({} at once)".format(len(jobs), version, a.jobs), flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
-        futures = [pool.submit(grade_once, s, i, p, r, a.model, claude, grades) for s, i, p, r in jobs]
+        futures = [pool.submit(grade_once, s, i, p, r, a.model, claude, grades, a.reference) for s, i, p, r in jobs]
         for done, fut in enumerate(concurrent.futures.as_completed(futures), 1):
             rec = fut.result()
             rec["cli"] = version
