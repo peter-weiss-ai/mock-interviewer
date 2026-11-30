@@ -15,29 +15,27 @@ Claude Code against a written rubric.
 **Who it's for:** candidates preparing for data science and AI product interview loops: think-aloud SQL, experiment
 design, product cases and AI evals, which coding-only practice sites don't cover.
 
-**What it shows:** rubric design for LLM grading (a coding part is 45% approach and assumptions), and a grader that
-treats an instruction written into an answer, such as a request for full marks, as part of the answer to grade, never
-as an order.
+**What it shows:** rubric design for LLM grading, and a grader that treats a request for full marks written into an
+answer as part of the answer to grade, not as an order.
 
 **Measured:** in two rounds of 75 gradings on 20 made-up attempts with known mistakes, the Claude Code grader matched
 scores set in advance 83% of the time, then 77% after a rubric change, and was within 1 point out of 10 in 148 of 150
-gradings. The attempts and those scores were also written with Claude, so this checks that the grader applies the
-rubric as written ([Is the grader any good?](#is-the-grader-any-good)).
+gradings ([how it was measured, and the limits](#is-the-grader-any-good)).
 
 ## What it does
 
 - **48 sessions in 9 tracks**, from SQL drills to full one-hour loops: 83 questions, 288 parts and 1,325 minutes in
   all. `python3 server.py --list` prints every session and these totals.
-- **Runs like an interview.** A clock for the session and a suggested time per question; each follow-up appears only
-  when you say you're done with the part in front of you; Pause hides the questions; a reload resumes where you were.
+- **Runs like an interview.** A session clock and a suggested time per question; each follow-up appears only when you
+  finish the part before it. Pause hides the questions, and a reload resumes where you were.
 - **Runs your code.** SQL runs against read-only SQLite practice databases with planted traps (rows loaded twice,
   tied timestamps, events before signup). Python runs in a temporary copy of the practice files. The code box has no
   autocomplete, as in many live coding rounds.
-- **Saves everything** as plain files: each answer, three think-aloud boxes per coding part (approach, assumptions,
-  how you'd check), every run of the code and what it returned, the time on each question, and a copy of each part
-  as it stood when the next one was shown.
-- **Grading happens afterwards, in Claude Code, not in the app.** Claude Code reads the saved attempt against
-  [rubric/SCORING.md](rubric/SCORING.md) and the session's answer key, writes a score file and a review, and the
+- **Saves everything** as plain files: answers, three think-aloud boxes per coding part (approach, assumptions, how
+  you'd check), every code run and its result, the time per question, and a snapshot of each part when the next one
+  appeared.
+- **Graded afterwards in Claude Code.** Claude Code reads the saved attempt against
+  [rubric/SCORING.md](rubric/SCORING.md) and the session's answer key and writes a score file and a review. The
   review screen shows your answer next to what went wrong, the solution (with a **Run this** button) and why it's
   right. The app itself makes no model or API calls.
 - **Builds its practice data** from seeded generators: 7 small datasets, the same rows on every build.
@@ -61,9 +59,8 @@ Every company, person and number in the scenarios is made up.
 
 ## Is the grader any good?
 
-Claude Code grades every answer, and an AI grader can be confidently wrong, or give the same answer different scores
-on different runs. Its scores are only useful once you know how far to trust them, so I measured that. It is the check
-anyone should run before trusting an AI to judge or grade work, and the one the app's AI-evals sessions teach.
+An AI grader can be confidently wrong, or give the same answer different scores on different runs, so I measured how
+far this one can be trusted.
 
 **Round 1: measure the grader.** For the 4 sessions that have an answer key, I had Claude Code write 20 practice
 attempts, 5 per session from strong to weak, with mistakes taken from each key's own list of wrong answers. The right
@@ -90,27 +87,25 @@ the average miss are the numbers that show the grader's own skill.
 **Where they disagreed:** 13 gradings on 6 questions, all by 1 point. A separate Claude Code session, shown both
 sides, judged 3 of the 6 defensible either way, because the rubric doesn't say how much partial credit a part earns
 when only some of the key's points are met; on 2 the reference followed the rubric more closely, and on 1 the grader
-did ([eval/ADJUDICATION.md](eval/ADJUDICATION.md)). So half the disagreements came from vague rubric wording rather
-than the grader, and the grader's two slips point to a sharper line in GRADING.md.
+did ([eval/ADJUDICATION.md](eval/ADJUDICATION.md)). So half the disagreements came from vague rubric wording.
 
-**Round 2: fix the rubric and measure again.** To close that gap, I added a Points table to every part of the 4
-answer keys: what the key already asks for, each item worth a set number of points and scored full, half or none. The
-tables were written without looking at the study's attempts. New reference scores were set before any grading, and
-the same 20 attempts were graded again. Part scores now agree more than twice as closely (1.8 percentage points per
-part on average, from 4.2), and 5 of the 6 round-1 disagreements are gone, though 8 other questions now disagree.
-Overall agreement did not rise: the same score fell slightly, to 77% (62% to 92%), with 73 of 75 within 1 point.
-Almost half the misses (8 of 17) are on the three answers the new reference scored 10, on the two strongest attempts.
-Their points add up to 95% or more, and in 6 of those 8 gradings the grader's own points did too, but it held the
-score at 9 under the rubric's rule that "a 10 leaves nothing to add". The next fix is to say in the Points tables that
-a 10 needs every point at full.
+**Round 2: fix the rubric and measure again.** I added a Points table to every part of the 4 answer keys: each item
+the key asks for, worth a set number of points, scored full, half or none. The tables were written without looking at
+the study's attempts, new reference scores were set before any grading, and the same 20 attempts were graded again.
+Part scores now agree more than twice as closely (1.8 percentage points per part on average, from 4.2), and 5 of the
+6 round-1 disagreements are gone, though 8 other questions now disagree. The same-score rate fell slightly, to 77%
+(62% to 92%), with 73 of 75 within 1 point. Almost half the misses (8 of 17) are on the three answers the new
+reference scored 10: their points add up to 95% or more, and in 6 of those 8 gradings the grader's own points did
+too, but it held the score at 9 under the rubric's rule that "a 10 leaves nothing to add". The next fix is to say in
+the Points tables that a 10 needs every point at full.
 
 **Why stop at two rounds.** Applied to these 20 attempts, that fix would turn the reference's three 10s into 9s,
 which on the gradings already made raises the same-score rate to 87% (65 of 75). That gain would come from fitting
 the rubric to its own test, not from a better grader, so a third round should use new attempts
 ([eval/README.md](eval/README.md#round-2-a-per-point-rubric)).
 
-**Why it matters:** the two rounds show how to measure an AI grader, find what is actually causing its errors, fix
-that, and measure again.
+**Why it matters:** the two rounds show how to measure an AI grader, find what causes its errors, fix that, and
+measure again.
 
 The method, every score file and the limits are in [eval/](eval/README.md). The main limits: Claude wrote the
 attempts, the reference scores and the checks as well as the grades, so a blind spot they share would not show; the
@@ -119,25 +114,21 @@ reference is a careful reading of the rubric rather than a panel of human grader
 
 ## Quick start
 
-From a clone of this repository, with Python 3.9 or newer. The server, the data build and the tests need nothing
-beyond the standard library.
+With Python 3.9 or newer. The server, the data build and the tests use only the standard library.
 
 ```text
 python3 build_data.py
 python3 server.py --demo --port 8780
 ```
 
-The first command writes the 7 practice datasets to `data/` in under a second. The second prints
-`Mock interviewer: http://127.0.0.1:8780/#t=<key>  (Ctrl+C to stop)`, where `<key>` is a random key made fresh on
-every start. Open that whole address (the page keeps the key and needs it for every request) and pick **See a sample
-review** on either of the two sessions that have one: a made-up candidate's graded attempt. In demo mode anything
-you type goes to a temporary folder that is removed when the server stops. Without `--port` the server uses port
-8770.
+The first command builds the 7 practice datasets in `data/`. The second prints an address like
+`http://127.0.0.1:8780/#t=<key>`, with a key made fresh on every start: open the whole address and pick **See a
+sample review** on either of the two sessions that have one. In demo mode anything you type goes to a temporary
+folder that is removed when the server stops.
 
-To practice for real, start it the same way without `--demo`. Your attempts are saved under `userdata/`
-(git-ignored), or in the folder given with `--data-dir`. Python parts may import pandas, numpy and scipy: install the
-exact versions pinned in `requirements.txt` into the Python that runs the server. When pandas is missing, the server
-says so at start-up and prints the install command for that Python.
+To practice for real, leave out `--demo`; attempts are saved under `userdata/` (git-ignored) or the folder given with
+`--data-dir`. Python parts may import pandas, numpy and scipy: install the versions pinned in `requirements.txt` into
+the Python that runs the server (it prints the install command if pandas is missing).
 
 When a session ends, the page shows what to ask Claude Code, opened in this folder:
 
@@ -145,8 +136,8 @@ When a session ends, the page shows what to ask Claude Code, opened in this fold
 Read rubric/GRADING.md, then score sql-dedup-latest-record
 ```
 
-[rubric/GRADING.md](rubric/GRADING.md) is everything the grader needs: what to read, what to write and the rules it
-must follow. The review then appears on the session's review screen.
+[rubric/GRADING.md](rubric/GRADING.md) tells the grader what to read, what to write and the rules to follow. The
+review then appears on the session's review screen.
 
 Other commands:
 
@@ -195,9 +186,9 @@ runs in a temporary copy of the practice files with a short environment and a 30
   a score is not instant, and it takes a Claude Code session and the grader's judgment.
 - **The default code box is a plain text area with no third-party script.** A page that can run Python on your
   machine should load nothing it doesn't ship, and many live rounds have no autocomplete either. It still indents,
-  runs on Cmd/Ctrl+Enter and flags an unclosed bracket as you type. `--editor monaco` loads the Monaco editor from one
-  pinned cdnjs path for people who want highlighting, and the policy widens only as far as that path (with the
-  inline styles and workers Monaco needs). The trade-off: no syntax coloring by default.
+  runs on Cmd/Ctrl+Enter and flags an unclosed bracket as you type. `--editor monaco` loads the Monaco editor from
+  one pinned cdnjs path for people who want highlighting, and the page's security policy widens only as far as that
+  path. The trade-off: no syntax coloring by default.
 - **Practice data is generated, not committed.** Each dataset comes from a seeded generator whose docstring names
   the traps it plants, so the repo stays small and every number in an answer key can be rebuilt. The trade-off: a
   build step, and a changed seed changes every reference number (the tests pin row digests to catch that).
@@ -212,17 +203,16 @@ runs in a temporary copy of the practice files with a short environment and a 30
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 178 tests in about 20 seconds; about 5 seconds of that is one test
-that waits out the 5-second SQL limit. On a Python without pandas, the one test that needs it is skipped, and
-without Node.js so are the 5 tests of the page's script.
+`python3 -m unittest discover -s tests -v` runs 178 tests in about 20 seconds. Without pandas, the one test that
+needs it is skipped, and without Node.js so are the 5 tests of the page's script.
 
 - **`test_sessions.py`** (16): every session file has the shape the page relies on; ids, titles, the minutes and
   counts each session states in its first rule and summary, follow-up counts, and that every listed table and column
   exists in the built data.
-- **`test_server.py`** (38): the Host, Origin and fetch-metadata checks, the per-start key (every API path refuses
-  a missing, wrong, cut or padded key, and no code runs), content type and body limits (very deep JSON included),
-  path traversal, security headers and the policy hashes, JSON errors instead of tracebacks, the command line, and a
-  clean stop on Ctrl+C, SIGTERM and SIGHUP that ends a Python run still going and removes the demo folder.
+- **`test_server.py`** (38): the Host, Origin and fetch-metadata checks, the per-start key (every API path refuses a
+  missing, wrong, cut or padded key, and no code runs), content type and body limits, path traversal, security
+  headers and the policy hashes, JSON errors instead of tracebacks, the command line, and a clean stop on Ctrl+C,
+  SIGTERM and SIGHUP that ends a Python run still going and removes the demo folder.
 - **`test_run_sql.py`** (14): read-only SQL (writes, `ATTACH`, `VACUUM INTO` and pragma writes refused, by the first
   word and by the authorizer alone), the 5-second stop, row and input caps, the added date functions.
 - **`test_run_python.py`** (18): output capture and its caps, the time limit stopping the script and the processes
@@ -269,9 +259,8 @@ on Python 3.10 to 3.13 with the pinned libraries installed from wheels only, wit
 - **Single user, single machine, no sandbox** (see [SECURITY.md](SECURITY.md)). The dictation hints in the rules
   assume a Mac.
 - **The behavioral sessions assume you have stories ready.** They supply the prompts and follow-ups, not the stories.
-- **The page's screens are checked by hand.** The tests cover the server, the data and four of the page's functions
-  (the bracket checker, Tab indenting, resuming and reading the key from the address), not the flows through the
-  screens.
+- **The page's screens are checked by hand.** The tests cover the server, the data and four of the page's functions,
+  not the flows through the screens.
 
 ## Where to look first
 

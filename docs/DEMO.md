@@ -31,12 +31,12 @@ against the same data.
 
 ![Grader score against reference score for two rounds of 75 gradings: green bubbles on the diagonal are the same score, gold ones 1 or 2 points apart](grader-agreement.svg)
 
-An AI grader can be confidently wrong or inconsistent, so its scores are only worth having once you know how far to
-trust them. In round 1, Claude Code graded 20 practice attempts with known mistakes 3 times each, against scores set
-before any grading. It matched those scores 83% of the time and was never more than 1 point off. Round 2 added a
-point-by-point scoring table to the rubric: part scores agreed more than twice as closely, but the same score fell to
-77%, with almost half the misses at the top, where the new reference gave a 10 and the grader held a 9.
-[eval/](../eval/README.md) explains why the study stopped at two rounds, and its limits.
+An AI grader can be confidently wrong or inconsistent, so I measured this one. In round 1, Claude Code graded 20
+practice attempts with known mistakes 3 times each, against scores set before any grading. It matched those scores
+83% of the time and was never more than 1 point off. Round 2 added a point-by-point scoring table to the rubric: part
+scores agreed more than twice as closely, but the same score fell to 77%, with almost half the misses at the top,
+where the new reference gave a 10 and the grader held a 9. [eval/](../eval/README.md) explains why the study stopped
+at two rounds, and its limits.
 
 ## Run it yourself
 
