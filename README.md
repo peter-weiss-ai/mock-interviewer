@@ -57,7 +57,7 @@ rubric as written ([Is the grader any good?](#is-the-grader-any-good)).
 
 Every company, person and number in the scenarios is made up.
 
-![The session list, grouped by track](docs/sessions.png)
+<img src="docs/sessions.png" width="420" alt="The session list, grouped by track">
 
 ## Is the grader any good?
 

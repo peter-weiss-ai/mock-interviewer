@@ -6,7 +6,7 @@ and the candidate, the company and every number in it are made up.
 
 ## 1. Pick a session
 
-![The session list, grouped by track, with each session's parts, questions and minutes](sessions.png)
+<img src="sessions.png" width="420" alt="The session list, grouped by track, with each session's parts, questions and minutes">
 
 48 sessions in 9 tracks, from SQL drills to full one-hour loops. Each one says up front how many questions and parts
 it has and how long it takes.
