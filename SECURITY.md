@@ -35,8 +35,9 @@ Mock interviewer is a local tool. Read this before running it.
 
 - **`eval/run_grader.py` runs Claude Code unattended.** It starts `claude -p` with `--permission-mode dontAsk`, your
   environment and an allowlist that lets the grader read and write files and run `python3`, `sqlite3` and a few
-  read-only shell commands, in a temporary copy of the app that holds one of the study's attempts. Run it only on
-  attempts you trust, and read the score files it saves under `eval/grades/` before you commit or share them.
+  shell commands for listing and reading files (ls, cat, grep, find), in a temporary copy of the app that holds one
+  of the study's attempts. Run it only on attempts you trust, and read the score files it saves under
+  `eval/v2/grades/` (or the `--out` folder) before you commit or share them.
 
 ## Reporting a problem
 
