@@ -1,7 +1,8 @@
 # Demo
 
-A one-minute tour of the app, using the sample attempt that ships with the repository. The candidate, the company and
-every number are made up.
+One practice session from start to finish: choosing it, answering a SQL question, and reading Claude Code's review,
+then a chart of how far that grader can be trusted. The answer is the sample attempt that ships with the repository,
+and the candidate, the company and every number in it are made up.
 
 ## 1. Pick a session
 
@@ -30,9 +31,12 @@ against the same data.
 
 ![Grader score against reference score for two rounds of 75 gradings: most bubbles on the diagonal](grader-agreement.svg)
 
-The grader was measured against reference scores set before grading, in two rounds: 83%, then 77%, the same score,
-and 148 of 150 gradings within 1 point. Round 2's misses cluster at the top, where the new reference gave a 10 and the
-grader held a 9. The method and limits are in [eval/](../eval/README.md).
+An AI grader can be confidently wrong or inconsistent, so its scores are only worth having once you know how far to
+trust them. In round 1, Claude Code graded 20 practice attempts with known mistakes 3 times each, against scores set
+before any grading. It matched those scores 83% of the time and was never more than 1 point off. Round 2 added a
+point-by-point scoring table to the rubric: part scores agreed more than twice as closely, but the same score fell to
+77%, with almost half the misses at the top, where the new reference gave a 10 and the grader held a 9.
+[eval/](../eval/README.md) explains why the study stopped at two rounds, and its limits.
 
 ## Run it yourself
 

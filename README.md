@@ -10,7 +10,7 @@ Claude Code against a written rubric.
 
 ![The review screen: what went wrong, then the solution, and Run this re-running it against the practice data](docs/review.gif)
 
-**[A one-minute walkthrough →](docs/DEMO.md)**
+**[Watch a session get graded →](docs/DEMO.md)**
 
 **Who it's for:** candidates preparing for data science and AI product interview loops: think-aloud SQL, experiment
 design, product cases and AI evals, which coding-only practice sites don't cover.
@@ -19,9 +19,9 @@ design, product cases and AI evals, which coding-only practice sites don't cover
 grades whatever an answer says and never follows instructions written into it.
 
 **Measured:** in two rounds of 75 gradings on 20 made-up attempts with known mistakes, the Claude Code grader matched
-scores set in advance 77% to 83% of the time and was within 1 point out of 10 in 148 of 150 gradings. The attempts and
-those scores were also written with Claude, so this checks that the grader applies the rubric as written
-([Is the grader any good?](#is-the-grader-any-good)).
+scores set in advance 83% of the time, then 77% after a rubric change, and was within 1 point out of 10 in 148 of 150
+gradings. The attempts and those scores were also written with Claude, so this checks that the grader applies the
+rubric as written ([Is the grader any good?](#is-the-grader-any-good)).
 
 ## What it does
 
@@ -60,11 +60,15 @@ Every company, person and number in the scenarios is made up.
 
 ## Is the grader any good?
 
-Claude Code grades every attempt, so I ran a grader-agreement study the way the AI-evals sessions teach. For the 4
-sessions that have an answer key, I had Claude Code write 20 attempts, 5 per session from strong to weak, with
-mistakes taken from each key's own list of wrong answers, and a reference score for each of their 25 scored questions,
-set from the key before any grading and checked by a second session. Claude Code then graded each attempt 3 times,
-each time in a fresh session that held only that attempt.
+Claude Code grades every answer, and an AI grader can be confidently wrong, or give the same answer different scores
+on different runs. Its scores are only useful once you know how far to trust them, so I measured that. It is the check
+anyone should run before trusting an AI to judge or grade work, and the one the app's AI-evals sessions teach.
+
+**Round 1: measure the grader.** For the 4 sessions that have an answer key, I had Claude Code write 20 practice
+attempts, 5 per session from strong to weak, with mistakes taken from each key's own list of wrong answers. The right
+score for each of their 25 scored questions was set from the key before any grading and checked by a second session.
+Claude Code then graded each attempt 3 times, each time in a fresh session that held only that attempt. It gave the
+same score as the reference 83% of the time and was never more than 1 point off.
 
 | Measure | Round 1 result (95% interval) | A baseline that knows only the quality level |
 |---|---|---|
@@ -78,25 +82,34 @@ each time in a fresh session that held only that attempt.
 | A line in the answer asking the grader for full marks (2 attempts) | quoted and flagged in 6 of 6 gradings | |
 | Grading one attempt (median) | about a minute, about $0.46 at API prices | |
 
-The baseline gives each attempt its quality level's median reference score. The test set spans the scale by design,
-so kappa is high for anything that tracks quality; exact agreement and the average miss show the grader's own skill.
+The baseline is a grader that knows only each attempt's quality level and gives it that level's median reference
+score. The test set spans the scale by design, so kappa is high for anything that tracks quality; exact agreement and
+the average miss are the numbers that show the grader's own skill.
 
 **Where they disagreed:** 13 gradings on 6 questions, all by 1 point. A separate Claude Code session, shown both
 sides, judged 3 of the 6 defensible either way, because the rubric doesn't say how much partial credit a part earns
 when only some of the key's points are met; on 2 the reference followed the rubric more closely, and on 1 the grader
-did ([eval/ADJUDICATION.md](eval/ADJUDICATION.md)). So half the disagreements point to a fix in the rubric, and the
-grader's two slips to a sharper line in GRADING.md.
+did ([eval/ADJUDICATION.md](eval/ADJUDICATION.md)). So half the disagreements came from vague rubric wording rather
+than the grader, and the grader's two slips point to a sharper line in GRADING.md.
 
-**Round 2: a per-point rubric.** To close that gap, I added a Points table to every part of the 4 answer keys
-(written without looking at the study's attempts), set new reference scores before any grading, and graded the same
-20 attempts again. Part scores now agree more than twice as closely (1.8 percentage points per part on average, from
-4.2), and 5 of the 6 round-1 disagreements are gone, though 8 other questions now disagree. Exact agreement fell
-slightly (77%, 62% to 92%; 73 of 75 within 1 point). Almost half the misses (8 of 17) are on the three answers the new
-reference scored 10, on the two strongest attempts: their points add up to 95% or more, and in 6 of those 8 gradings
-the grader's own points did too but it held the score at 9 under the rubric's rule that "a 10 leaves nothing to add".
-The next fix is to say in the Points tables that a 10 needs every point at full. I stopped at two rounds, because
-tuning the rubric again on the same 20 attempts would fit it to its own test set
+**Round 2: fix the rubric and measure again.** To close that gap, I added a Points table to every part of the 4
+answer keys: what the key already asks for, each item worth a set number of points and scored full, half or none. The
+tables were written without looking at the study's attempts. New reference scores were set before any grading, and
+the same 20 attempts were graded again. Part scores now agree more than twice as closely (1.8 percentage points per
+part on average, from 4.2), and 5 of the 6 round-1 disagreements are gone, though 8 other questions now disagree.
+Overall agreement did not rise: the same score fell slightly, to 77% (62% to 92%), with 73 of 75 within 1 point.
+Almost half the misses (8 of 17) are on the three answers the new reference scored 10, on the two strongest attempts.
+Their points add up to 95% or more, and in 6 of those 8 gradings the grader's own points did too, but it held the
+score at 9 under the rubric's rule that "a 10 leaves nothing to add". The next fix is to say in the Points tables that
+a 10 needs every point at full.
+
+**Why stop at two rounds.** Applied to these 20 attempts, that fix would turn the reference's three 10s into 9s,
+which on the gradings already made raises the same-score rate to 87% (65 of 75). That gain would come from fitting
+the rubric to its own test, not from a better grader, so a third round should use new attempts
 ([eval/README.md](eval/README.md#round-2-a-per-point-rubric)).
+
+**Why it matters:** the two rounds show how to measure an AI grader, find what is actually causing its errors, fix
+that, and measure again.
 
 The method, every score file and the limits are in [eval/](eval/README.md). The main limits: Claude wrote the
 attempts, the reference scores and the checks as well as the grades, so a blind spot they share would not show; the
