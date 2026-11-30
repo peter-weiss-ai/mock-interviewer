@@ -14,8 +14,8 @@ judged one by one in [ADJUDICATION.md](ADJUDICATION.md). This file says how the 
    answer key's own list of wrong answers and traps. Every run of code in an attempt was really run against the
    practice data, and its logged result is the real one (`tests/test_grader_study.py` replays them all). The attempts
    are in [attempts/](attempts/), in exactly the shape the app saves. The grader reads the same answer key, including
-   the wrong answers the mistakes come from and the anchors the levels were written to, so this tests how well it
-   applies the key, not whether it finds mistakes the key doesn't list.
+   the wrong answers the mistakes come from and the anchors (what each score band looks like) the levels were written
+   to, so this tests how well it applies the key, not whether it finds mistakes the key doesn't list.
 2. **Reference scores set before any grading.** Each attempt's reference ([reference/](reference/)), also written by
    Claude Code from the answer key and [SCORING.md](../rubric/SCORING.md), gives every part's percentage (for coding
    parts, the approach/logic/check split), the caps that apply and those checked but not applied, the planted

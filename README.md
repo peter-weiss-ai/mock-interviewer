@@ -8,7 +8,7 @@ Claude Code against a written rubric.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.9 to 3.13](https://img.shields.io/badge/python-3.9%20to%203.13-blue.svg)](#how-i-know-it-works)
 
-![The review screen: what went wrong, then the solution, and Run this re-running it against the practice data](docs/review.gif)
+![The review screen after grading: what went wrong in the answer, the solution, and Run this re-running the solution against the practice data](docs/review.gif)
 
 **[Watch a session get graded →](docs/DEMO.md)**
 
@@ -16,7 +16,8 @@ Claude Code against a written rubric.
 design, product cases and AI evals, which coding-only practice sites don't cover.
 
 **What it shows:** rubric design for LLM grading (a coding part is 45% approach and assumptions), and a grader that
-grades whatever an answer says and never follows instructions written into it.
+treats an instruction written into an answer, such as a request for full marks, as part of the answer to grade, never
+as an order.
 
 **Measured:** in two rounds of 75 gradings on 20 made-up attempts with known mistakes, the Claude Code grader matched
 scores set in advance 83% of the time, then 77% after a rubric change, and was within 1 point out of 10 in 148 of 150

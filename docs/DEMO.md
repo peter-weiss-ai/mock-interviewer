@@ -29,7 +29,7 @@ against the same data.
 
 ## 4. Check the grader
 
-![Grader score against reference score for two rounds of 75 gradings: most bubbles on the diagonal](grader-agreement.svg)
+![Grader score against reference score for two rounds of 75 gradings: green bubbles on the diagonal are the same score, gold ones 1 or 2 points apart](grader-agreement.svg)
 
 An AI grader can be confidently wrong or inconsistent, so its scores are only worth having once you know how far to
 trust them. In round 1, Claude Code graded 20 practice attempts with known mistakes 3 times each, against scores set
