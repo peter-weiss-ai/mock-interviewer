@@ -54,8 +54,6 @@ against human graders ([how it was measured, and the limits](#is-the-grader-any-
 | Full mock loops | 3 | 14 | 43 | 165 | a data science loop, an AI PM loop, a mixed diagnostic |
 | **All** | **48** | **83** | **288** | **1,325** | |
 
-Every company, person and number in the scenarios is made up.
-
 <img src="docs/sessions.png" width="520" alt="The session list, grouped by track">
 
 ## Is the grader any good?
@@ -281,7 +279,7 @@ on Python 3.10 to 3.13 with the pinned libraries installed from wheels only, wit
 
 ## Credits
 
-Designed by me, built with Claude Code. The repository contains only synthetic example data.
+Designed by me, built with Claude Code.
 
 More projects: [github.com/peter-weiss-ai](https://github.com/peter-weiss-ai).
 

@@ -1,8 +1,7 @@
 # Demo
 
 One practice session from start to finish: choosing it, answering a SQL question, and reading Claude Code's review,
-then a chart of how far that grader can be trusted. The answer is the sample attempt that ships with the repository,
-and the candidate, the company and every number in it are made up.
+then a chart of how far that grader can be trusted. The answer is the sample attempt that ships with the repository.
 
 ## 1. Pick a session
 
