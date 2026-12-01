@@ -56,7 +56,7 @@ against human graders ([how it was measured, and the limits](#is-the-grader-any-
 
 Every company, person and number in the scenarios is made up.
 
-<img src="docs/sessions.png" width="420" alt="The session list, grouped by track">
+<img src="docs/sessions.png" width="520" alt="The session list, grouped by track">
 
 ## Is the grader any good?
 
