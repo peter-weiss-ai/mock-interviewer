@@ -166,11 +166,12 @@ class UnattendedRun(unittest.TestCase):
         self.addCleanup(setattr, run_grader, "_STOPPING", False)
 
     def test_the_cli_gets_a_short_environment(self):
+        stand_in = "planted-test-value"  # a stand-in, not a real credential
         planted = dict.fromkeys(("AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN", "SSH_AUTH_SOCK", "OPENAI_API_KEY", "MOCK_TEST_TOKEN",
-                                 "CLAUDECODE", "HTTPS_PROXY"), "planted-test-value")  # stand-ins, not real credentials
-        kept = {"PATH": "/usr/bin", "HOME": "/home/sample", "USER": "sample", "LOGNAME": "sample", "SHELL": "/bin/sh",
+                                 "CLAUDECODE", "HTTPS_PROXY"), stand_in)
+        kept = {"PATH": "/usr/bin", "HOME": "/srv/sample", "USER": "sample", "LOGNAME": "sample", "SHELL": "/bin/sh",
                 "TMPDIR": "/tmp", "LANG": "en_US.UTF-8", "LC_ALL": "C", "LC_CTYPE": "UTF-8", "TERM": "xterm",
-                "ANTHROPIC_API_KEY": "planted-test-value", "ANTHROPIC_MODEL": "sample", "CLAUDE_CONFIG_DIR": "/home/sample/c"}
+                "ANTHROPIC_API_KEY": stand_in, "ANTHROPIC_MODEL": "sample", "CLAUDE_CONFIG_DIR": "/srv/sample/c"}
         self.assertEqual(run_grader.grading_env(dict(kept, ANTHROPIC_LOG="debug", **planted)), kept)
         with mock.patch.dict(os.environ, dict(planted, ANTHROPIC_LOG="debug", LC_ALL="C"), clear=False):
             env = run_grader.grading_env()  # by default, from this process's own environment
@@ -275,7 +276,7 @@ class Gradings(unittest.TestCase):
         self.assertEqual(got, {("A1", 1): 7, ("A1", 2): 8, ("B1", 1): 5})
 
     def test_analysis(self):
-        res = ga.analyse(self.reference, ga.gradings(self.reference, self.tmp))
+        res = ga.analyze(self.reference, ga.gradings(self.reference, self.tmp))
         self.assertEqual(res["overall"]["n"], 3)
         self.assertEqual(res["caps"], [1, 1])
         self.assertEqual(res["planted"], [1, 2])

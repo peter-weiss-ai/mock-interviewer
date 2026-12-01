@@ -239,7 +239,7 @@ def keyword_named(text, keywords):
     return any(re.search(r"(?<![a-z]){}".format(re.escape(k.lower())), low) for k in keywords)
 
 
-def analyse(reference, grades):
+def analyze(reference, grades):
     table = items(reference, grades)
     pairs = [(v["reference"], g) for v in table.values() for g in v["grades"]]
     by_attempt = {}
@@ -340,7 +340,7 @@ def header_for(reference_dir=REFERENCE, grades_dir=GRADES, results=RESULTS):
 
 
 def report(reference, grades, problems, readme="README.md", command="python3 eval/grader_agreement.py --write"):
-    res = analyse(reference, grades)
+    res = analyze(reference, grades)
     o, iv = res["overall"], res["intervals"]
     lines = ["# Grader agreement: results", "",
              "Written by `{}` from the files in this folder.".format(command),
@@ -423,7 +423,7 @@ def report(reference, grades, problems, readme="README.md", command="python3 eva
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--write", action="store_true", help="rewrite eval/RESULTS.md")
-    ap.add_argument("--grades", default=str(GRADES), help="folder of gradings to analyse (default eval/grades)")
+    ap.add_argument("--grades", default=str(GRADES), help="folder of gradings to analyze (default eval/grades)")
     ap.add_argument("--reference", default=str(REFERENCE), help="folder of reference files (default eval/reference)")
     ap.add_argument("--results", default=str(RESULTS), help="file --write rewrites (default eval/RESULTS.md)")
     a = ap.parse_args(argv)

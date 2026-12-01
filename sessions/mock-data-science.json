@@ -139,7 +139,7 @@
      "id": "p1",
      "label": "Part 1",
      "kind": "sql",
-     "prompt": "**Black Friday weekend.** For each city and each day from Friday, November 27 through Sunday, November 29 (days as the riders in that city count them), return the number of completed trips, the fare dollars, and the average fare per kilometre."
+     "prompt": "**Black Friday weekend.** For each city and each day from Friday, November 27 through Sunday, November 29 (days as the riders in that city count them), return the number of completed trips, the fare dollars, and the average fare per kilometer."
     },
     {
      "id": "p2",
