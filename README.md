@@ -20,7 +20,8 @@ answer as part of the answer to grade, not as an order.
 
 **Measured:** in two rounds of 75 gradings on 20 made-up attempts with known mistakes, the Claude Code grader matched
 scores set in advance 83% of the time, then 77% after a rubric change, and was within 1 point out of 10 in 148 of 150
-gradings ([how it was measured, and the limits](#is-the-grader-any-good)).
+gradings. Claude also wrote the attempts and set those scores, so this checks the grader against the rubric, not
+against human graders ([how it was measured, and the limits](#is-the-grader-any-good)).
 
 ## What it does
 
