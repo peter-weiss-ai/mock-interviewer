@@ -31,11 +31,13 @@ judged one by one in [ADJUDICATION.md](ADJUDICATION.md). This file says how the 
 4. **Repeated grading that never sees the reference scores.** [run_grader.py](run_grader.py) grades each attempt 3
    times, each time in a fresh copy of the app that holds only that attempt and has no `eval/` folder. It sends the
    request the page gives a user ("Read rubric/GRADING.md, then score <session>") through `claude -p`, with a fixed
-   tool allowlist, no MCP servers, no web tools and no saved session. Three changes from normal use: an unattended
-   run writes the score file and skips the review, it replies with only the scores, and a one-line system note tells
-   the grader it is already in the app's folder (a command that combines `cd` with another one needs a person to
-   approve it). Each run records any command the allowlist blocked. The copy includes `demo/`, with graded examples
-   for two of these sessions, as in normal use.
+   tool allowlist, no MCP servers, WebFetch and WebSearch off, and no saved session. The allowlist includes
+   `python3`, which can run any code and reach the network, so it is not a sandbox: see
+   [SECURITY.md](../SECURITY.md) before grading an attempt you did not write. Three changes from normal use: an
+   unattended run writes the score file and skips the review, it replies with only the scores, and a one-line system
+   note tells the grader it is already in the app's folder (a command that combines `cd` with another one needs a
+   person to approve it). Each run records any command the allowlist blocked. The copy includes `demo/`, with graded
+   examples for two of these sessions, as in normal use.
 5. **Agreement measured on scored questions.** One session has two scored questions, so 60 grading runs give 75
    question gradings of 25 scored questions. The measures: how often a grading gives exactly the reference score; the
    average miss in points; the average signed miss, which shows whether the grader leans high or low; and quadratic
@@ -108,7 +110,10 @@ python3 eval/grader_agreement.py --reference eval/v2/reference --grades eval/v2/
 ```
 
 New gradings (needs the Claude Code CLI, signed in; a full run is 60 gradings of about a minute each, about $30 at
-API prices). Gradings always use the answer keys as they are now, so a new run repeats round 2, not round 1:
+API prices). Gradings always use the answer keys as they are now, so a new run repeats round 2, not round 1. The
+request and the tool allowlist are the ones both rounds used. Since round 2 the script passes the CLI a short
+environment (`PATH`, `HOME`, the locale, and the `ANTHROPIC_` and `CLAUDE_` names it signs in with) and runs it
+in its own process session, so a grading that passes the time limit is stopped with the processes it started:
 
 ```text
 python3 eval/run_grader.py --runs 3 --model claude-opus-5-5 --out eval/v2/grades --reference eval/v2/reference

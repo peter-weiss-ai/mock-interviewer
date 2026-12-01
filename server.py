@@ -720,9 +720,17 @@ class App:
             raise AppError(400, "unknown attempt")
         return self.attempts_dir / sid / (attempt_id + suffix)
 
+    def _private_folder(self, folder):
+        """Make sure a session's attempts folder exists. The folders made here (the data folder, attempts/ and the
+        session's own) are for this user only (0700), because they hold answers and run logs. A folder that is
+        already there keeps the permissions it has."""
+        for made in (self.user_dir, self.attempts_dir, folder):
+            made.mkdir(mode=0o700, parents=True, exist_ok=True)
+
     def _write_json(self, path, obj):
-        """Write through a temporary file and a rename, so a crash never leaves half an attempt on disk."""
-        path.parent.mkdir(parents=True, exist_ok=True)
+        """Write through a temporary file and a rename, so a crash never leaves half an attempt on disk. The
+        temporary file is made for this user only (0600), and the attempt keeps that."""
+        self._private_folder(path.parent)
         with self._write_lock:
             fd, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
             try:
@@ -801,10 +809,14 @@ class App:
         return None
 
     def log_run(self, sid, attempt_id, entry):
+        """Add one run to the attempt's log. The log holds the code and what it printed, so it is created for this
+        user only (0600), like the attempt beside it."""
         path = self.attempt_path(sid, attempt_id, ".runs.jsonl")
+        line = json.dumps(entry, ensure_ascii=False) + "\n"
         with self._write_lock:
-            with path.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            fd = os.open(str(path), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+            with os.fdopen(fd, "a", encoding="utf-8") as f:
+                f.write(line)
 
     # -- running code --
     def run(self, body):
@@ -914,9 +926,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if origin is not None and origin.strip().lower() not in {"http://" + h for h in hosts}:
             return False
         fetch_site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
-        if fetch_site and self.path.startswith("/api/") and fetch_site not in ("same-origin", "none"):
+        if fetch_site and self.on_api() and fetch_site not in ("same-origin", "none"):
             return False
         return True
+
+    def on_api(self):
+        """True when the request is for an /api/ path, read the way the routes read it. Every check that asks
+        "is this an API call?" uses this, so a request line written as a full address (GET http://host/api/...)
+        is treated like the plain path."""
+        return urlparse(self.path).path.startswith("/api/")
 
     def has_key(self):
         """True when the request carries this server's key. Every /api/ path needs it; the page itself does not,
@@ -945,7 +963,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not self.local_only():
                 return self.send(403, {"error": "This server only answers its own page, opened at localhost or 127.0.0.1 "
                                                 "on its own port."})
-            if urlparse(self.path).path.startswith("/api/") and not self.has_key():
+            if self.on_api() and not self.has_key():
                 self.close_connection = True  # a POST body is left unread
                 return self.send(403, {"error": TOKEN_MESSAGE})
             route()

@@ -11,14 +11,21 @@ Each grading:
 1. copies the app (no eval/, .git or userdata/) into a new temporary folder and builds the practice data there;
 2. puts the one attempt and its runs log under userdata/attempts/<session>/, exactly where the app saves one;
 3. sends the request the page tells a user to type, "Read rubric/GRADING.md, then score <session>", through
-   `claude -p`, with a fixed allowlist (read and write files, python3, sqlite3 and a few read-only shell commands),
-   no MCP servers, no web tools and no saved session. Two changes for an unattended run: it writes the score file
-   and skips the review, and a one-line system note says the current folder is the app's root, because a command
-   that combines cd with another one (cd x && python3 ...) can't be approved without a person;
+   `claude -p`, with a fixed allowlist (read and write files, python3, sqlite3 and a few shell commands: cd, pwd,
+   ls, cat, head, tail, wc, grep, echo, printf, sort, find), no MCP servers, WebFetch and WebSearch off, and no
+   saved session. Two changes for an unattended run: it writes the score file and skips the review, and a one-line
+   system note says the current folder is the app's root, because a command that combines cd with another one
+   (cd x && python3 ...) can't be approved without a person;
 4. keeps the score file it wrote (machine paths removed, and its links to rubric/ and grader_notes/ adjusted for
    the --out folder) and the CLI's JSON summary (time, turns, tokens, cost, blocked commands), then deletes the folder.
 
-The grader never sees eval/: not the reference scores, not the planted mistakes, not other gradings.
+The grader is given a copy without eval/: not the reference scores, not the planted mistakes, not other gradings.
+
+The allowlist is not a sandbox. python3 can run any code and reach the network, and sqlite3 and find can start
+other commands, all as you. What stops the grader from acting on text in an attempt is the rule in
+rubric/GRADING.md, so grade this way only attempts you wrote or have read (see SECURITY.md). Two things limit the
+damage if that rule fails: the CLI gets a short environment (grading_env), not everything set in your shell, and it
+runs in its own process session, so a grading that passes the time limit is stopped with the processes it started.
 """
 from __future__ import annotations
 
@@ -29,9 +36,11 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -94,10 +103,82 @@ def scrub(text, *roots):
     return text.replace(str(Path.home()), "~")
 
 
-def grading_env():
-    env = dict(os.environ)
-    env.pop("ANTHROPIC_LOG", None)
-    return env
+# What the CLI keeps from this process's environment: enough to find programs, know the user and the terminal, keep
+# the locale, and sign in (the CLI reads its settings and any API key from names that start ANTHROPIC_ or CLAUDE_).
+# Nothing else, so cloud credentials and other tokens set in the shell never reach a command the grader runs. If the
+# CLI needs a proxy or certificate variable on your network, add its name to ENV_KEPT.
+ENV_KEPT = ("PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "TERM")
+ENV_KEPT_PREFIXES = ("LC_", "ANTHROPIC_", "CLAUDE_")
+ENV_DROPPED = ("ANTHROPIC_LOG",)
+
+
+def grading_env(environ=None):
+    """The short environment a grading runs with: the names in ENV_KEPT and those with an ENV_KEPT_PREFIXES prefix.
+    An API key in ANTHROPIC_API_KEY is kept, because the CLI may need it, so the grader's commands can read it."""
+    environ = os.environ if environ is None else environ
+    return {name: value for name, value in environ.items()
+            if (name in ENV_KEPT or name.startswith(ENV_KEPT_PREFIXES)) and name not in ENV_DROPPED}
+
+
+class Stopped(RuntimeError):
+    """The run is being stopped, so this grading was not started."""
+
+
+_LIVE = set()  # the CLI processes still running, so that Ctrl+C can stop them: they are not in this process's group
+_LIVE_LOCK = threading.Lock()
+_STOPPING = False  # set by stop_live(): no grading starts after it
+
+
+def kill_group(proc):
+    """Stop the CLI and everything it started that stayed in its process group."""
+    if os.name == "posix":
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass  # nothing is left in the group
+    try:
+        proc.kill()
+    except OSError:
+        pass
+
+
+def stop_live():
+    """Stop every grading still running and let no other start. Returns how many there were."""
+    global _STOPPING
+    with _LIVE_LOCK:
+        _STOPPING = True
+        live = list(_LIVE)
+    for proc in live:
+        kill_group(proc)
+    return len(live)
+
+
+def run_cli(cmd, cwd, env, seconds):
+    """Run the CLI and return (exit code, stdout, stderr).
+
+    It runs in its own process session (on POSIX), so when it passes `seconds` it is stopped together with the
+    commands it started, which would otherwise run on in a folder that is about to be deleted; then
+    subprocess.TimeoutExpired is raised. A process that moves itself to another session is not followed."""
+    own_group = {"start_new_session": True} if os.name == "posix" else {}
+    with _LIVE_LOCK:  # the check and the start together, so nothing starts once stop_live() has run
+        if _STOPPING:
+            raise Stopped("the run is being stopped")
+        proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, **own_group)
+        _LIVE.add(proc)
+    try:
+        out, err = proc.communicate(timeout=seconds)
+    except BaseException:  # the time limit, or the run being stopped
+        kill_group(proc)
+        try:
+            proc.communicate(timeout=10)  # collect the exit status; a detached child may still hold a pipe open
+        except (subprocess.TimeoutExpired, OSError, ValueError):
+            pass
+        raise
+    finally:
+        with _LIVE_LOCK:
+            _LIVE.discard(proc)
+    return proc.returncode, out, err
 
 
 def sha256_of(*paths):
@@ -133,15 +214,14 @@ def grade_once(session, attempt_id, attempt_path, run, model, claude, grades=Non
         if model:
             cmd += ["--model", model]
         started = time.time()
-        proc = subprocess.run(cmd, cwd=str(app), capture_output=True, text=True, timeout=SECONDS, env=grading_env(),
-                              stdin=subprocess.DEVNULL)
+        exit_code, stdout, stderr = run_cli(cmd, str(app), grading_env(), SECONDS)
         record["wall_seconds"] = round(time.time() - started, 1)
-        record["exit_code"] = proc.returncode
+        record["exit_code"] = exit_code
         try:
-            summary = json.loads(proc.stdout)
+            summary = json.loads(stdout)
         except ValueError:
             summary = {}
-            record["error"] = scrub((proc.stderr or proc.stdout)[-500:], app, tmp)
+            record["error"] = scrub((stderr or stdout)[-500:], app, tmp)
         reply = summary.get("result", "")
         record["reply_scores"] = parse_reply(reply)
         record["permission_denials"] = [
@@ -214,14 +294,23 @@ def main(argv=None):
     print("{} gradings with {} ({} at once)".format(len(jobs), version, a.jobs), flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
         futures = [pool.submit(grade_once, s, i, p, r, a.model, claude, grades, a.reference) for s, i, p, r in jobs]
-        for done, fut in enumerate(concurrent.futures.as_completed(futures), 1):
-            rec = fut.result()
-            rec["cli"] = version
-            with log.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps(rec, sort_keys=True) + "\n")
-            print("[{}/{}] {} run {}: {} ({} s){}".format(
-                done, len(jobs), rec["attempt"], rec["run"], rec.get("reply_scores") or "no score",
-                rec.get("wall_seconds"), "  ERROR " + rec["error"][:120] if rec.get("error") else ""), flush=True)
+        try:
+            for done, fut in enumerate(concurrent.futures.as_completed(futures), 1):
+                rec = fut.result()
+                rec["cli"] = version
+                with log.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(rec, sort_keys=True) + "\n")
+                print("[{}/{}] {} run {}: {} ({} s){}".format(
+                    done, len(jobs), rec["attempt"], rec["run"], rec.get("reply_scores") or "no score",
+                    rec.get("wall_seconds"), "  ERROR " + rec["error"][:120] if rec.get("error") else ""), flush=True)
+        except KeyboardInterrupt:
+            # Each CLI has its own process session, so Ctrl+C does not reach it: stop the ones running, start no more.
+            for fut in futures:
+                fut.cancel()
+            stopped = stop_live()
+            print("stopped; {} grading{} still running {} ended and not recorded".format(
+                stopped, "" if stopped == 1 else "s", "was" if stopped == 1 else "were"), file=sys.stderr)
+            return 130
     return 0
 
 

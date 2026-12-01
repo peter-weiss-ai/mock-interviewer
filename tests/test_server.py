@@ -81,6 +81,21 @@ class LocalOnly(ServerCase):
         status, _, _ = self.srv.get("/api/sessions", headers={"Sec-Fetch-Site": "same-origin"})
         self.assertEqual(status, 200)
 
+    def test_a_request_line_written_as_a_full_address_gets_the_same_checks(self):
+        # GET http://127.0.0.1:<port>/api/sessions HTTP/1.1: the routes read the path out of it, so the checks must too
+        full = self.srv.origin + "/api/sessions"
+        self.assertEqual(self.srv.get(full)[0], 200, "the page's own request, written the long way, still works")
+        for site in ("cross-site", "same-site"):
+            status, _, body = self.srv.get(full, headers={"Sec-Fetch-Site": site})
+            self.assertEqual(status, 403, site)
+            self.assertIn("only answers its own page", body["error"])
+        status, _, body = self.srv.get(full, headers={server.TOKEN_HEADER: None})
+        self.assertEqual(status, 403)
+        self.assertEqual(body["error"], server.TOKEN_MESSAGE)
+        status, _, _ = self.srv.post(self.srv.origin + "/api/run", {"session": "sql-basics", "review": True, "lang": "sql",
+                                                                    "code": "SELECT 1"}, headers={"Sec-Fetch-Site": "cross-site"})
+        self.assertEqual(status, 403)
+
 
 class Key(ServerCase):
     """Every API path needs the key made at start-up, so a program that can reach the port but never saw the

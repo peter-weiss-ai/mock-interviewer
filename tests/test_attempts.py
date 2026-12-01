@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import stat
 import tempfile
 import time
 import unittest
@@ -40,6 +42,36 @@ class Attempts(unittest.TestCase):
         self.assertEqual(opened["state"], state)
         self.assertEqual(opened["savedAt"], saved["savedAt"])
         self.assertEqual([p.name for p in self.folder.iterdir()], [a["attemptId"] + ".json"], "no temporary files are left behind")
+
+    @unittest.skipUnless(os.name == "posix", "file permissions are POSIX only")
+    def test_answers_and_run_logs_are_readable_only_by_the_user(self):
+        def mode(path):
+            return stat.S_IMODE(os.stat(str(path)).st_mode)
+        previous = os.umask(0o022)  # the usual default, under which a plain open() makes a file others can read
+        self.addCleanup(os.umask, previous)
+        data = self.tmp / "userdata"
+        self.assertFalse(data.exists())
+        a = self.app.start_attempt("sql-basics")
+        res = self.app.run({"session": "sql-basics", "attemptId": a["attemptId"], "lang": "sql", "code": "SELECT 1"})
+        self.assertTrue(res["ok"])
+        self.app.save_attempt("sql-basics", a["attemptId"], dict(a["state"], current=0))
+        log = self.folder / (a["attemptId"] + ".runs.jsonl")
+        self.assertEqual({p.name: oct(mode(p)) for p in (data, data / "attempts", self.folder)},
+                         {"userdata": "0o700", "attempts": "0o700", "sql-basics": "0o700"})
+        self.assertEqual({p.suffix: oct(mode(p)) for p in (self.folder / (a["attemptId"] + ".json"), log)},
+                         {".json": "0o600", ".jsonl": "0o600"})
+        self.app.run({"session": "sql-basics", "attemptId": a["attemptId"], "lang": "sql", "code": "SELECT 2"})
+        self.assertEqual(len(log.read_text(encoding="utf-8").splitlines()), 2, "later runs are added to the same log")
+        self.assertEqual(oct(mode(log)), "0o600")
+
+    @unittest.skipUnless(os.name == "posix", "file permissions are POSIX only")
+    def test_a_data_folder_that_already_exists_keeps_its_permissions(self):
+        data = self.tmp / "userdata"
+        data.mkdir()
+        os.chmod(str(data), 0o755)
+        self.app.start_attempt("sql-basics")
+        self.assertEqual(oct(stat.S_IMODE(os.stat(str(data)).st_mode)), "0o755", "only folders the server makes are 0700")
+        self.assertEqual(oct(stat.S_IMODE(os.stat(str(self.folder)).st_mode)), "0o700")
 
     def test_save_needs_a_started_attempt_and_an_object(self):
         with self.assertRaises(server.AppError) as e:

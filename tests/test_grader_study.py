@@ -2,14 +2,20 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from helpers import ROOT, built_data, server
 from test_reference_answers import NEEDS_LIBRARY
+from test_run_python import gone, report_and_wait, wait_for_json
 
 sys.path.insert(0, str(ROOT / "eval"))
 import grader_agreement as ga  # noqa: E402
@@ -148,6 +154,92 @@ class Parsing(unittest.TestCase):
         top = run_grader.skip(str(run_grader.ROOT), ["eval", "data", "sessions", "__pycache__", "x.pyc"])
         self.assertEqual(top, {"eval", "data", "__pycache__", "x.pyc"})
         self.assertEqual(run_grader.skip(str(run_grader.ROOT / "builders"), ["data", "eval"]), set())
+
+
+class UnattendedRun(unittest.TestCase):
+    """How run_grader.py starts the CLI: a short environment, its own process session, and honest documentation.
+    The tests start a Python script in the CLI's place; no model is called."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="grader-run-"))
+        self.addCleanup(shutil.rmtree, str(self.tmp), True)
+        self.addCleanup(setattr, run_grader, "_STOPPING", False)
+
+    def test_the_cli_gets_a_short_environment(self):
+        planted = dict.fromkeys(("AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN", "SSH_AUTH_SOCK", "OPENAI_API_KEY", "MOCK_TEST_TOKEN",
+                                 "CLAUDECODE", "HTTPS_PROXY"), "planted-test-value")  # stand-ins, not real credentials
+        kept = {"PATH": "/usr/bin", "HOME": "/home/sample", "USER": "sample", "LOGNAME": "sample", "SHELL": "/bin/sh",
+                "TMPDIR": "/tmp", "LANG": "en_US.UTF-8", "LC_ALL": "C", "LC_CTYPE": "UTF-8", "TERM": "xterm",
+                "ANTHROPIC_API_KEY": "planted-test-value", "ANTHROPIC_MODEL": "sample", "CLAUDE_CONFIG_DIR": "/home/sample/c"}
+        self.assertEqual(run_grader.grading_env(dict(kept, ANTHROPIC_LOG="debug", **planted)), kept)
+        with mock.patch.dict(os.environ, dict(planted, ANTHROPIC_LOG="debug", LC_ALL="C"), clear=False):
+            env = run_grader.grading_env()  # by default, from this process's own environment
+        self.assertEqual(env.get("LC_ALL"), "C")
+        self.assertEqual(sorted(set(env) & (set(planted) | {"ANTHROPIC_LOG"})), [])
+        code, out, err = run_grader.run_cli([sys.executable, "-c", "import json, os; print(json.dumps(sorted(os.environ)))"],
+                                            str(self.tmp), dict(kept, PATH=os.environ.get("PATH", os.defpath)), 30)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(sorted(set(json.loads(out)) & set(planted)), [], "the CLI's own environment has none of them")
+
+    @unittest.skipUnless(os.name == "posix", "process sessions are POSIX only")
+    def test_a_grading_past_its_time_limit_is_stopped_with_what_it_started(self):
+        pid_file = self.tmp / "pids.json"
+        script = ("import json, os, subprocess, sys, time\n"
+                  "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+                  "with open(%r, 'w') as f:\n"
+                  "    json.dump({'child': child.pid, 'own_session': os.getsid(0) == os.getpid()}, f)\n"
+                  "os.replace(%r, %r)\n"
+                  "time.sleep(60)\n") % (str(pid_file) + ".part", str(pid_file) + ".part", str(pid_file))
+        started = time.monotonic()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            run_grader.run_cli([sys.executable, "-c", script], str(self.tmp), dict(os.environ), 3)
+        self.assertLess(time.monotonic() - started, 20, "it does not wait for the child that holds the output pipe")
+        info = wait_for_json(pid_file)
+        self.assertTrue(info["own_session"], "the CLI leads a process session of its own")
+        self.assertTrue(gone(info["child"]), "the process it started was stopped too")
+        self.assertEqual(run_grader._LIVE, set(), "a finished grading is not kept")
+
+    @unittest.skipUnless(os.name == "posix", "process sessions are POSIX only")
+    def test_stopping_the_run_ends_a_grading_in_progress_and_starts_no_more(self):
+        marker, result = self.tmp / "run.json", {}
+
+        def grade():
+            try:
+                result["done"] = run_grader.run_cli([sys.executable, "-c", report_and_wait(marker)], str(self.tmp),
+                                                    dict(os.environ), 60)
+            except BaseException as err:  # noqa: BLE001 - recorded for the assertion below
+                result["error"] = err
+        worker = threading.Thread(target=grade)
+        worker.start()
+        info = wait_for_json(marker)
+        started = time.monotonic()
+        self.assertEqual(run_grader.stop_live(), 1)
+        worker.join(timeout=15)
+        self.assertFalse(worker.is_alive(), "run_cli returns once the CLI is killed")
+        self.assertLess(time.monotonic() - started, 10, "it does not wait out the time limit")
+        self.assertTrue(gone(info["pid"]))
+        self.assertLess(result["done"][0], 0, "the exit code says it was killed by a signal")
+        with self.assertRaises(run_grader.Stopped):
+            run_grader.run_cli([sys.executable, "-c", "print(1)"], str(self.tmp), dict(os.environ), 30)
+        self.assertEqual(run_grader.stop_live(), 0)
+
+    def test_the_documents_say_what_the_allowlist_can_do(self):
+        tools = set(run_grader.ALLOWED_TOOLS)
+        self.assertEqual(tools, {"Read", "Glob", "Grep", "Write", "Edit", "Bash(python3:*)", "Bash(sqlite3:*)", "Bash(cd:*)",
+                                 "Bash(pwd)", "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)",
+                                 "Bash(grep:*)", "Bash(echo:*)", "Bash(printf:*)", "Bash(sort:*)", "Bash(find:*)"},
+                         "the published gradings were made under this allowlist; a rerun has to use the same one")
+        self.assertEqual(run_grader.DENIED_TOOLS, ["WebFetch", "WebSearch"])
+        security = " ".join((ROOT / "SECURITY.md").read_text(encoding="utf-8").split())
+        doc = " ".join(run_grader.__doc__.split())
+        for text in (security, doc):
+            self.assertNotIn("read-only shell", text)
+            self.assertNotIn("no web tools", text)
+            self.assertIn("can run any code and reach the network", text)
+            self.assertIn("not a sandbox", text)
+        self.assertIn("`find` and `sqlite3` can run other commands", security)
+        self.assertIn("only attempts you wrote or have read", security)
+        self.assertIn("only attempts you wrote or have read", doc)
 
 
 class Gradings(unittest.TestCase):

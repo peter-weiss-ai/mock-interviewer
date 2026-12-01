@@ -204,23 +204,24 @@ runs in a temporary copy of the practice files with a short environment and a 30
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 178 tests in about 20 seconds. Without pandas, the one test that
+`python3 -m unittest discover -s tests -v` runs 185 tests in about 25 seconds. Without pandas, the one test that
 needs it is skipped, and without Node.js so are the 5 tests of the page's script.
 
 - **`test_sessions.py`** (16): every session file has the shape the page relies on; ids, titles, the minutes and
   counts each session states in its first rule and summary, follow-up counts, and that every listed table and column
   exists in the built data.
-- **`test_server.py`** (38): the Host, Origin and fetch-metadata checks, the per-start key (every API path refuses a
-  missing, wrong, cut or padded key, and no code runs), content type and body limits, path traversal, security
-  headers and the policy hashes, JSON errors instead of tracebacks, the command line, and a clean stop on Ctrl+C,
-  SIGTERM and SIGHUP that ends a Python run still going and removes the demo folder.
+- **`test_server.py`** (39): the Host, Origin and fetch-metadata checks (also when the request line is written as a
+  full address), the per-start key (every API path refuses a missing, wrong, cut or padded key, and no code runs),
+  content type and body limits, path traversal, security headers and the policy hashes, JSON errors instead of
+  tracebacks, the command line, and a clean stop on Ctrl+C, SIGTERM and SIGHUP that ends a Python run still going
+  and removes the demo folder.
 - **`test_run_sql.py`** (14): read-only SQL (writes, `ATTACH`, `VACUUM INTO` and pragma writes refused, by the first
   word and by the authorizer alone), the 5-second stop, row and input caps, the added date functions.
 - **`test_run_python.py`** (18): output capture and its caps, the time limit stopping the script and the processes
   it started, runs ended when the server stops, practice files left unchanged, the short environment (planted API
   keys don't reach the script), errors that name `answer.py` rather than the temporary path, and the install hint.
-- **`test_attempts.py`** (13): starting, saving, resuming and pausing, saves that arrive out of order, and the log of
-  runs.
+- **`test_attempts.py`** (15): starting, saving, resuming and pausing, saves that arrive out of order, the log of
+  runs, and that attempts, run logs and the folders made for them are readable only by the user.
 - **`test_review.py`** (12): the review parser and its error messages, which attempt a review belongs to, demo mode,
   and the bundled sample files.
 - **`test_build_data.py`** (13): two builds are identical, row digests match pinned values on every Python version,
@@ -232,11 +233,12 @@ needs it is skipped, and without Node.js so are the 5 tests of the page's script
 - **`test_docs.py`** (9): the counts in this README and the scores in [demo/README.md](demo/README.md) match the
   repo, every relative link and image in the Markdown files exists, and the grader's guardrails on untrusted text and
   running code are in place.
-- **`test_grader_study.py`** (31): the grader study's arithmetic (rounding, band moves, caps), weighted kappa against
-  a hand-worked value, the seeded bootstrap, reading the grader's replies and score files, the 20 study attempts'
-  shape and runs logs (every logged run replays exactly), every reference score in both rounds following the rubric,
-  [eval/RESULTS.md](eval/RESULTS.md), [eval/v2/RESULTS.md](eval/v2/RESULTS.md) and the demo chart matching a fresh
-  run of the analysis.
+- **`test_grader_study.py`** (35): the grader study's arithmetic (rounding, band moves, caps), weighted kappa against
+  a hand-worked value, the seeded bootstrap, reading the grader's replies and score files, how the grader's CLI is
+  started (a short environment, its own process session, stopped with what it started at the time limit, and the
+  allowlist the published gradings used), the 20 study attempts' shape and runs logs (every logged run replays
+  exactly), every reference score in both rounds following the rubric, [eval/RESULTS.md](eval/RESULTS.md),
+  [eval/v2/RESULTS.md](eval/v2/RESULTS.md) and the demo chart matching a fresh run of the analysis.
 - **`test_page_script.py`** (5): functions cut from the page's script and run with Node.js (skipped without it):
   the bracket checker, Tab and Shift+Tab on a selection, keeping a resumed attempt inside its session, and reading
   the key from the address.
