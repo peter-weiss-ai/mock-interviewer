@@ -35,7 +35,7 @@ Read in this order, and read the reference answers before the attempt, so the at
 
    | Field | What it holds |
    |---|---|
-   | `state.q.<question>.parts.<part>.answer` | the answer to a spoken or written part |
+   | `state.q.<question>.parts.<part>.answer` | the answer to a spoken or written part, or the answer stated after the code in a coding part (often empty) |
    | `.approach`, `.assuming`, `.check` | the three Think out loud boxes of a coding part |
    | `.code`, `.runs` | the code as it was left, and how many times it was run |
    | `.revealedAt` | when this part was shown (the first part of a question has none) |

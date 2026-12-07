@@ -33,8 +33,8 @@ against human graders ([how it was measured, and the limits](#is-the-grader-any-
   tied timestamps, events before signup). Python runs in a temporary copy of the practice files. The code box has no
   autocomplete, as in many live coding rounds.
 - **Saves everything** as plain files: answers, three think-aloud boxes per coding part (approach, assumptions, how
-  you'd check), every code run and its result, the time per question, and a snapshot of each part when the next one
-  appeared.
+  you'd check) and the answer you'd give after the code, every code run and its result, the time per question, and a
+  snapshot of each part when the next one appeared.
 - **Graded afterwards in Claude Code.** Claude Code reads the saved attempt against
   [rubric/SCORING.md](rubric/SCORING.md) and the session's answer key and writes a score file and a review. The
   review screen shows your answer next to what went wrong, the solution (with a **Run this** button) and why it's

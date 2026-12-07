@@ -115,6 +115,7 @@ details > div { padding: 2px 12px 12px; overflow-x: auto; }
 .think textarea { min-height: 96px; font-size: 14px; }
 @media (max-width: 900px) { .think { grid-template-columns: 1fr; } }
 .spoken { flex: 1; min-height: 260px; font-size: 15.5px; line-height: 1.6; }
+textarea.said { min-height: 70px; font-size: 14.5px; line-height: 1.5; }
 .editor { display: flex; border: 1px solid var(--line); border-radius: 8px; background: var(--editor); overflow: hidden; min-height: 210px; height: 34vh; resize: vertical; }
 .editor:focus-within { border-color: var(--accent); }
 .gutter { font: 13.5px/1.55 var(--mono); color: var(--muted); text-align: right; padding: 10px 8px 10px 10px; user-select: none; overflow: hidden; min-width: 38px; opacity: 0.7; white-space: pre; }
@@ -390,14 +391,16 @@ function render() {
            <textarea class="notes" data-field="approach">${esc(think(p).approach)}</textarea></label>
          <label><b>2 · Assuming</b>Nulls, duplicates, ties, what counts
            <textarea class="notes" data-field="assuming">${esc(think(p).assuming)}</textarea></label>
-         <label><b>3 · Check</b>How you'll know it's right
-           <textarea class="notes" data-field="check">${esc(think(p).check)}</textarea></label>
+         <label title="${esc(CHECK_TIP)}"><b>3 · Check</b>A number you expect, so a wrong result would show
+           <textarea class="notes" data-field="check" placeholder="${esc(checkExample(part.kind))}">${esc(think(p).check)}</textarea></label>
        </div></div>
        <div><div class="field-label"><b>${part.kind === "python" ? "Python" : "SQL"}</b><span class="editor-note" title="${esc(editorKeys())}">${esc(editorNote())}</span></div>
        <div class="editor"><div class="gutter">1</div><textarea class="code" data-field="code" data-kind="${esc(part.kind)}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" aria-label="Code editor">${esc(p.code)}</textarea></div></div>
        <div class="runbar"><button data-act="run">Run<kbd>${MOD}↵</kbd></button><span class="status"></span></div>
        <div class="lint" role="status" aria-live="polite"></div>
-       <div class="results"><div class="empty">${esc(S.runHint || "Results appear here.")}</div></div>`;
+       <div class="results"><div class="empty">${esc(S.runHint || "Results appear here.")}</div></div>
+       <div><div class="field-label"><b>4 · Your answer</b><span>What you'd tell whoever asked. Already said it above or in a print()? No need to repeat it.</span></div>
+       <textarea class="notes said" data-field="answer" placeholder="Lead with the answer: the number, how sure you are, and what it means for the decision.">${esc(p.answer)}</textarea></div>`;
   app.innerHTML = `<div class="run">
     <div class="top"><span class="name">${esc(S.title)}</span>
       <div class="qtabs">${S.questions.map((x, i) => `<button class="qtab" data-act="goto" data-i="${i}" aria-current="${i === A.current}">`
@@ -431,6 +434,15 @@ function render() {
   tick();
   app.onclick = onClick; app.oninput = onInput; app.onkeydown = onKey;
   if (code) code.onscroll = () => { $(".gutter").scrollTop = code.scrollTop; };
+}
+
+// The Check box asks for a check that can fail: a number or fact written down before the run that the result is held
+// against. "It looks reasonable" can't fail, so the hint and the placeholder steer away from it.
+const CHECK_TIP = "A check that can fail: before you run, write a number or fact the result must match. If the result disagrees, something is wrong. \"Looks reasonable\" can't fail, so it isn't a check.";
+function checkExample(kind) {
+  return kind === "sql"
+    ? "e.g. Step 1 should equal a plain COUNT(*) of the table: about N rows."
+    : "e.g. Rough math by hand says about X, so the result should land near X.";
 }
 
 // The Think out loud box is three boxes (Approach, Assuming, Check). Their text is also joined into p.notes, the one
@@ -874,7 +886,8 @@ function reviewRender() {
     ? ((p.answer || "").trim() ? `<div class="rv-mine">${esc(p.answer)}</div>` : `<p class="muted">No answer written.</p>`)
     : (thinkHtml.length ? `<div class="rv-think">${thinkHtml.map(([k, v]) => `<div><b>${k}</b>${esc(v)}</div>`).join("")}</div>` : `<p class="muted">Think out loud boxes left empty.</p>`)
       + ((p.code || "").trim() ? rvCode(p.code, part.kind) : `<p class="muted">No code written.</p>`)
-      + `<div class="status">${p.runs ? `${num(p.runs)} run${p.runs > 1 ? "s" : ""} during the session` : "Not run during the session"}</div>`;
+      + `<div class="status">${p.runs ? `${num(p.runs)} run${p.runs > 1 ? "s" : ""} during the session` : "Not run during the session"}</div>`
+      + ((p.answer || "").trim() ? `<div class="rv-mine">${esc(p.answer)}</div>` : "");
   const flat = S.questions.flatMap((x, qi) => x.parts.map((_, pi) => ({ qi, pi }))), at = flat.findIndex((f) => f.qi === RV.qi && f.pi === RV.pi);
   const prev = flat[at - 1], next = flat[at + 1], label = (f) => `${S.questions[f.qi].label} · ${S.questions[f.qi].parts[f.pi].label}`;
   app.innerHTML = `<div class="run">
