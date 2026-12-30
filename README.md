@@ -29,7 +29,8 @@ against human graders ([how it was measured, and the limits](#is-the-grader-any-
   all. `python3 server.py --list` prints every session and these totals.
 - **Runs like an interview.** A session clock and a suggested time per question; each follow-up appears only when you
   finish the part before it. Pause hides the questions, and a reload resumes where you were.
-- **Code in a question has a Copy button**, to paste a query into the editor and try it.
+- **A screen you can arrange.** Drag the bar under an answer box, or the line between the question and the answer, to
+  resize them (arrow keys work too); the sizes are remembered. Code in a question has a **Copy** button.
 - **Runs your code.** SQL runs against read-only SQLite practice databases with planted traps (rows loaded twice,
   tied timestamps, events before signup). Python runs in a temporary copy of the practice files. The code box has no
   autocomplete, as in many live coding rounds.
@@ -203,8 +204,8 @@ runs in a temporary copy of the practice files with a short environment and a 30
 
 ## How I know it works
 
-`python3 -m unittest discover -s tests -v` runs 185 tests in about 25 seconds. Without pandas, the one test that
-needs it is skipped, and without Node.js so are the 5 tests of the page's script.
+`python3 -m unittest discover -s tests -v` runs 186 tests in about 25 seconds. Without pandas, the one test that
+needs it is skipped, and without Node.js so are the 6 tests of the page's script.
 
 - **`test_sessions.py`** (16): every session file has the shape the page relies on; ids, titles, the minutes and
   counts each session states in its first rule and summary, follow-up counts, and that every listed table and column
@@ -238,9 +239,9 @@ needs it is skipped, and without Node.js so are the 5 tests of the page's script
   allowlist the published gradings used), the 20 study attempts' shape and runs logs (every logged run replays
   exactly), every reference score in both rounds following the rubric, [eval/RESULTS.md](eval/RESULTS.md),
   [eval/v2/RESULTS.md](eval/v2/RESULTS.md) and the demo chart matching a fresh run of the analysis.
-- **`test_page_script.py`** (5): functions cut from the page's script and run with Node.js (skipped without it):
-  the bracket checker, Tab and Shift+Tab on a selection, keeping a resumed attempt inside its session, and reading
-  the key from the address.
+- **`test_page_script.py`** (6): functions cut from the page's script and run with Node.js (skipped without it):
+  the bracket checker, Tab and Shift+Tab on a selection, keeping a resumed attempt inside its session, reading the
+  key from the address, and the limits on saved box sizes.
 
 The suite passes on Python 3.9 and 3.13 without the practice libraries and on 3.13 with them. GitHub Actions runs it
 on Python 3.10 to 3.13 with the pinned libraries installed from wheels only, with a read-only token.
@@ -261,7 +262,7 @@ on Python 3.10 to 3.13 with the pinned libraries installed from wheels only, wit
 - **Single user, single machine, no sandbox** (see [SECURITY.md](SECURITY.md)). The dictation hints in the rules
   assume a Mac.
 - **The behavioral sessions assume you have stories ready.** They supply the prompts and follow-ups, not the stories.
-- **The page's screens are checked by hand.** The tests cover the server, the data and four of the page's functions,
+- **The page's screens are checked by hand.** The tests cover the server, the data and a few of the page's functions,
   not the flows through the screens.
 
 ## Where to look first

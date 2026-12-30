@@ -25,7 +25,7 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.primary:hover { filter: brightness(1.08); }
 button.quiet { background: transparent; }
 button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-textarea { font: inherit; color: var(--text); background: var(--editor); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; resize: vertical; }
+textarea { font: inherit; color: var(--text); background: var(--editor); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; resize: none; }
 code { font: 0.92em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; }
 pre.block { font: 13px/1.5 var(--mono); background: var(--code); padding: 10px 12px; border-radius: 8px; overflow-x: auto; white-space: pre; margin: 8px 0; tab-size: 2; }
 kbd { font: 0.8em var(--mono); opacity: 0.8; margin-left: 6px; }
@@ -69,12 +69,22 @@ table.times td:not(:first-child), table.times th:not(:first-child) { text-align:
 .clock.low { color: var(--warn); } .clock.out { color: var(--bad); }
 .clock-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; text-align: right; }
 .banner { background: var(--bad); color: #fff; padding: 7px 14px; font-weight: 600; text-align: center; }
-.panes { flex: 1; display: grid; grid-template-columns: minmax(330px, 41%) minmax(0, 1fr); min-height: 0; }
+.panes { flex: 1; display: grid; grid-template-columns: var(--ask, minmax(330px, 41%)) 9px minmax(0, 1fr); min-height: 0; }
+/* drag bars: one under every answer box, one between the question and the answer */
+.grip { flex: none; height: 14px; margin: 1px 0 -9px; cursor: ns-resize; touch-action: none; display: grid; place-items: center; }
+.answer > .grip { margin: -11px 0 -9px; }
+.grip::before { content: ""; width: 46px; height: 4px; border-radius: 2px; background: var(--muted); opacity: 0.45; }
+.split { cursor: ew-resize; touch-action: none; display: grid; justify-items: center; }
+.split::before { content: ""; width: 1px; height: 100%; background: var(--line); }
+.split:hover::before, .split.on::before, .split:focus-visible::before { width: 3px; }
+.grip:hover::before, .grip.on::before, .grip:focus-visible::before,
+.split:hover::before, .split.on::before, .split:focus-visible::before { background: var(--accent); opacity: 1; }
+.grip:focus-visible, .split:focus-visible { outline: none; }
+body.sizing, body.sizing * { user-select: none !important; -webkit-user-select: none !important; }
 .codebox { position: relative; }
 .codebox pre.block { padding-right: 72px; }
 .copy { position: absolute; top: 6px; right: 6px; padding: 2px 9px; font-size: 12.5px; }
 .ask, .answer { overflow: auto; padding: 18px 20px 28px; min-height: 0; }
-.ask { border-right: 1px solid var(--line); }
 .answer { display: flex; flex-direction: column; gap: 12px; background: var(--panel); }
 .qhead { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 10px; }
 .context { margin-bottom: 14px; }
@@ -119,17 +129,17 @@ details > div { padding: 2px 12px 12px; overflow-x: auto; }
 @media (max-width: 900px) { .think { grid-template-columns: 1fr; } }
 .spoken { flex: 1; min-height: 260px; font-size: 15.5px; line-height: 1.6; }
 textarea.said { min-height: 70px; font-size: 14.5px; line-height: 1.5; }
-.editor { display: flex; border: 1px solid var(--line); border-radius: 8px; background: var(--editor); overflow: hidden; min-height: 210px; height: 34vh; resize: vertical; }
+.editor { display: flex; border: 1px solid var(--line); border-radius: 8px; background: var(--editor); overflow: hidden; min-height: 210px; height: 34vh; }
 .editor:focus-within { border-color: var(--accent); }
 .gutter { font: 13.5px/1.55 var(--mono); color: var(--muted); text-align: right; padding: 10px 8px 10px 10px; user-select: none; overflow: hidden; min-width: 38px; opacity: 0.7; white-space: pre; }
-.code { font: 13.5px/1.55 var(--mono); border: 0; border-radius: 0; resize: none; padding: 10px 12px 10px 4px; outline: none !important; white-space: pre; overflow: auto; tab-size: 4; height: 100%; }
+.code { font: 13.5px/1.55 var(--mono); border: 0; border-radius: 0; padding: 10px 12px 10px 4px; outline: none !important; white-space: pre; overflow: auto; tab-size: 4; height: 100%; }
 .runbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .lint { font: 12.5px var(--mono); color: var(--bad); margin-top: -6px; }
 .lint:empty { display: none; }
 .editor.rich { display: block; }
 .editor-note { cursor: help; }
 .status { font-size: 13px; color: var(--muted); }
-.results { border: 1px solid var(--line); border-radius: 8px; overflow: auto; max-height: 34vh; min-height: 54px; }
+.results { flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: auto; max-height: 34vh; min-height: 54px; }
 .results .empty { padding: 14px; color: var(--muted); font-size: 13.5px; }
 .error { padding: 12px 14px; color: var(--bad); font: 13.5px/1.5 var(--mono); white-space: pre-wrap; }
 .out { padding: 12px 14px; font: 13px/1.5 var(--mono); white-space: pre-wrap; }
@@ -141,7 +151,8 @@ textarea.said { min-height: 70px; font-size: 14.5px; line-height: 1.5; }
 @media (max-width: 880px) {
   .run { height: auto; min-height: 100vh; }
   .panes { grid-template-columns: minmax(0, 1fr); }
-  .ask { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+  .split { display: none; }
+  .ask { border-bottom: 1px solid var(--line); overflow: visible; }
   .answer { overflow: visible; }
   .top .name { display: none; }
   .top { position: sticky; top: 0; z-index: 2; }
@@ -280,7 +291,93 @@ const partsLine = (question) => (question.parts.length === 1 ? `1 part${question
 // The request to type into Claude Code, opened in this folder, once a session is over (rubric/GRADING.md).
 const scoreSay = () => "Read rubric/GRADING.md, then " + (S.scoreSay || ("score " + S.id));
 
-// ---- copying code ----------------------------------------------------------------------------------------------
+// ---- box sizes and copying ---------------------------------------------------------------------------------------
+// Each answer box has a drag bar under it, and the line between the question and the answer drags sideways. Sizes are
+// kept in this browser by kind of box, so they hold across parts, reloads and sessions. Double-click a bar for the
+// normal size; with a bar focused, the arrow keys work too.
+const grip = (key, what) => `<div class="grip" data-grip="${key}" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize ${what}" title="Drag to resize. Double-click for the normal size."></div>`;
+const SPLIT = `<div class="split" data-grip="ask" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize the question and answer sides" title="Drag to make the answer side wider or narrower. Double-click for the normal width."></div>`;
+
+// A size inside its limits: percent of the width for the question side ("ask"), pixels of height for every other box.
+function boxSize(key, v) {
+  if (!Number.isFinite(v)) return null;
+  return key === "ask" ? Math.round(Math.min(Math.max(v, 20), 75) * 10) / 10 : Math.round(Math.min(Math.max(v, 44), 3000));
+}
+// The saved sizes, or none if what is stored can't be read. A stored size goes through the same limits as a dragged one.
+function readSizes(stored) {
+  let saved = null;
+  try { saved = JSON.parse(stored); } catch (e) { /* damaged: start from the normal sizes */ }
+  const sizes = {};
+  for (const [key, v] of Object.entries(saved && typeof saved === "object" ? saved : {})) if (boxSize(key, v) !== null) sizes[key] = boxSize(key, v);
+  return sizes;
+}
+let SIZES = {};
+try { SIZES = readSizes(localStorage.getItem("mock-interviewer-sizes")); } catch (e) { /* storage blocked: normal sizes */ }
+const keepSizes = () => { try { localStorage.setItem("mock-interviewer-sizes", JSON.stringify(SIZES)); } catch (e) { /* sizes last until the tab closes */ } };
+
+function applySize(key) {
+  const v = SIZES[key], set = v !== undefined;
+  if (key === "ask") {
+    const panes = $(".panes");
+    if (panes && set) panes.style.setProperty("--ask", v + "%");
+    else if (panes) panes.style.removeProperty("--ask");
+    return;
+  }
+  document.querySelectorAll(`[data-size="${key}"]`).forEach((el) => {
+    el.style.height = set ? v + "px" : "";
+    el.style.flex = set ? "none" : ""; el.style.minHeight = set ? "0" : ""; el.style.maxHeight = set ? "none" : "";
+  });
+}
+function applySizes() { new Set([...document.querySelectorAll("[data-grip]")].map((g) => g.dataset.grip)).forEach(applySize); }
+function setSize(key, v) { const size = boxSize(key, v); if (size !== null) { SIZES[key] = size; applySize(key); } }
+
+document.addEventListener("pointerdown", (e) => {
+  const bar = e.target.closest?.("[data-grip]");
+  if (!bar || e.button) return;
+  e.preventDefault(); bar.focus(); bar.setPointerCapture(e.pointerId); bar.classList.add("on"); document.body.classList.add("sizing");
+  const key = bar.dataset.grip, panes = $(".panes"), box = bar.closest("section, .sheet")?.querySelector(`[data-size="${key}"]`), side = bar.closest(".answer");
+  // the answer side scrolls by itself on a wide window; on a narrow one the whole page does
+  const pane = side && getComputedStyle(side).overflowY === "auto" ? side : document.scrollingElement;
+  const startH = box ? box.offsetHeight : 0, startX = e.clientX, startY = e.clientY, startTop = pane.scrollTop;
+  let x = startX, y = startY, moved = false, frame = 0, last = 0;
+  const step = () => {
+    if (key === "ask") { const r = panes.getBoundingClientRect(); setSize(key, 100 * (x - r.left) / r.width); }
+    else setSize(key, startH + (y - startY) + (pane.scrollTop - startTop));
+  };
+  // held at the bottom of the window, a box keeps growing and the page scrolls along with it
+  const creep = (t) => {
+    const bottom = pane === side ? side.getBoundingClientRect().bottom : innerHeight;
+    const grow = Math.max(1, Math.round(Math.min(t - last, 40) * 0.25));   // about 250 pixels a second on any screen
+    last = t;
+    if (moved && y > bottom - 24) { setSize(key, box.offsetHeight + grow); pane.scrollTop += grow; step(); }
+    frame = requestAnimationFrame(creep);
+  };
+  const move = (ev) => {
+    x = ev.clientX; y = ev.clientY;
+    if (!moved && Math.abs(x - startX) + Math.abs(y - startY) < 3) return;
+    moved = true; step();
+  };
+  const stop = () => {
+    cancelAnimationFrame(frame); bar.removeEventListener("pointermove", move);
+    bar.classList.remove("on"); document.body.classList.remove("sizing");
+    if (moved) keepSizes();
+  };
+  bar.addEventListener("pointermove", move);
+  bar.addEventListener("lostpointercapture", stop, { once: true });
+  if (key !== "ask") frame = requestAnimationFrame(creep);
+});
+document.addEventListener("dblclick", (e) => {
+  const bar = e.target.closest?.("[data-grip]");
+  if (bar) { delete SIZES[bar.dataset.grip]; applySize(bar.dataset.grip); keepSizes(); }
+});
+document.addEventListener("keydown", (e) => {
+  const key = e.target.dataset?.grip, dir = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!key || !dir || (key === "ask") !== /Left|Right/.test(e.key)) return;
+  e.preventDefault();
+  if (key === "ask") setSize(key, 100 * $(".ask").offsetWidth / $(".panes").offsetWidth + 2 * dir);
+  else setSize(key, $(`[data-size="${key}"]`).offsetHeight + 24 * dir);
+  keepSizes();
+});
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.(".copy");
   if (!b) return;
@@ -404,23 +501,23 @@ function render() {
   const hidden = question.parts.length - st.revealed, lastQ = A.current === S.questions.length - 1;
   const answer = part.kind === "text"
     ? `<div><div class="field-label"><b>Your answer</b><span>Say it the way you would out loud. Dictation works here.</span></div></div>
-       <textarea class="spoken" data-field="answer" placeholder="Lead with your answer, then the reasoning.">${esc(p.answer)}</textarea>`
+       <textarea class="spoken" data-size="spoken" data-field="answer" placeholder="Lead with your answer, then the reasoning.">${esc(p.answer)}</textarea>${grip("spoken", "your answer")}`
     : `<div><div class="field-label"><b>Think out loud</b><span>Fill all three before you type. Say them the way you would to the interviewer.</span></div>
        <div class="think">
          <label><b>1 · Approach</b>Which construct, and why that one
-           <textarea class="notes" data-field="approach">${esc(think(p).approach)}</textarea></label>
+           <textarea class="notes" data-size="think" data-field="approach">${esc(think(p).approach)}</textarea></label>
          <label><b>2 · Assuming</b>Nulls, duplicates, ties, what counts
-           <textarea class="notes" data-field="assuming">${esc(think(p).assuming)}</textarea></label>
+           <textarea class="notes" data-size="think" data-field="assuming">${esc(think(p).assuming)}</textarea></label>
          <label title="${esc(CHECK_TIP)}"><b>3 · Check</b>A number you expect, so a wrong result would show
-           <textarea class="notes" data-field="check" placeholder="${esc(checkExample(part.kind))}">${esc(think(p).check)}</textarea></label>
-       </div></div>
+           <textarea class="notes" data-size="think" data-field="check" placeholder="${esc(checkExample(part.kind))}">${esc(think(p).check)}</textarea></label>
+       </div>${grip("think", "the three boxes")}</div>
        <div><div class="field-label"><b>${part.kind === "python" ? "Python" : "SQL"}</b><span class="editor-note" title="${esc(editorKeys())}">${esc(editorNote())}</span></div>
-       <div class="editor"><div class="gutter">1</div><textarea class="code" data-field="code" data-kind="${esc(part.kind)}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" aria-label="Code editor">${esc(p.code)}</textarea></div></div>
+       <div class="editor" data-size="editor"><div class="gutter">1</div><textarea class="code" data-field="code" data-kind="${esc(part.kind)}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" aria-label="Code editor">${esc(p.code)}</textarea></div>${grip("editor", "the code editor")}</div>
        <div class="runbar"><button data-act="run">Run<kbd>${MOD}↵</kbd></button><span class="status"></span></div>
        <div class="lint" role="status" aria-live="polite"></div>
-       <div class="results"><div class="empty">${esc(S.runHint || "Results appear here.")}</div></div>
+       <div class="results" data-size="results"><div class="empty">${esc(S.runHint || "Results appear here.")}</div></div>${grip("results", "the results")}
        <div><div class="field-label"><b>4 · Your answer</b><span>What you'd tell whoever asked. Already said it above or in a print()? No need to repeat it.</span></div>
-       <textarea class="notes said" data-field="answer" placeholder="Lead with the answer: the number, how sure you are, and what it means for the decision.">${esc(p.answer)}</textarea></div>`;
+       <textarea class="notes said" data-size="said" data-field="answer" placeholder="Lead with the answer: the number, how sure you are, and what it means for the decision.">${esc(p.answer)}</textarea>${grip("said", "your answer")}</div>`;
   app.innerHTML = `<div class="run">
     <div class="top"><span class="name">${esc(S.title)}</span>
       <div class="qtabs">${S.questions.map((x, i) => `<button class="qtab" data-act="goto" data-i="${i}" aria-current="${i === A.current}">`
@@ -438,6 +535,7 @@ function render() {
           : question.parts.length > 1 ? `<div class="more">That's all ${question.parts.length} parts of this question.</div>` : ""}
         ${schemaHtml(question, true)}
       </section>
+      ${SPLIT}
       <section class="answer">
         ${question.parts.length > 1 ? `<div class="ptabs">${question.parts.map((x, i) => i < st.revealed
           ? `<button class="ptab" data-act="part" data-i="${i}" aria-current="${x === part}">${esc(x.label)}</button>`
@@ -449,6 +547,7 @@ function render() {
             : `<button class="primary" data-act="next">Next question →</button>`}</div>
       </section>
     </div></div>`;
+  applySizes();
   const code = $(".code");
   if (code) { gutter(code); showResult(results[question.id + "/" + part.id]); mountEditor(p, part.kind); }
   tick();
@@ -797,8 +896,9 @@ async function finish() {
   app.onclick = app.oninput = app.onkeydown = null;
   app.innerHTML = `<div class="sheet"><div class="kicker">Interview over</div><h1>Before you look anything up</h1>
     <p class="lede">Which answers felt weakest, and why? Aim for three. Writing this now, before you check anything, lets your own read be compared with the scores.</p>
-    <textarea class="spoken self" id="self" placeholder="1. …&#10;2. …&#10;3. …"></textarea>
+    <textarea class="spoken self" id="self" data-size="self" placeholder="1. …&#10;2. …&#10;3. …"></textarea>${grip("self", "your note")}
     <div class="actions"><button class="primary" data-act="done">Save and finish</button></div></div>`;
+  applySizes();
   $("#self").focus();
   $("#self").oninput = (e) => { A.selfReview = e.target.value; save(true); };
   app.onclick = async (e) => { if (e.target.closest("[data-act='done']")) { await save(); done(); } };
@@ -927,6 +1027,7 @@ function reviewRender() {
         ${partsHtml(question, question.parts, RV.pi, "rvp")}
         ${schemaHtml(question, false)}
       </section>
+      ${SPLIT}
       <section class="answer">
         ${question.parts.length > 1 ? `<div class="ptabs">${question.parts.map((x, i) => `<button class="ptab" data-act="rvp" data-i="${i}" aria-current="${i === RV.pi}">${esc(x.label)}</button>`).join("")}</div>` : ""}
         <div class="rv-block"><div class="field-label"><b>Your answer</b><span>as you left it</span></div>${mine}</div>
@@ -941,6 +1042,7 @@ function reviewRender() {
           ${next ? `<button class="primary" data-act="rvgo2" data-qi="${next.qi}" data-pi="${next.pi}">${esc(label(next))} →</button>` : `<button class="primary" data-act="rvhome">Back to the overview</button>`}</div>
       </section>
     </div></div>`;
+  applySizes();
   app.onclick = reviewClick; app.oninput = app.onkeydown = null;
   $(".answer").scrollTop = 0;
 }

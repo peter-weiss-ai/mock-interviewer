@@ -1,5 +1,6 @@
 """Functions from the page's own script (index.html), run as JavaScript: the bracket checker, Tab indenting in the
-plain code box, how a resumed attempt is kept inside its session, and how the page finds the server's key.
+plain code box, how a resumed attempt is kept inside its session, how the page finds the server's key, and the limits
+on the boxes' saved sizes.
 
 There is no Python copy of these functions to drift out of date: the test cuts each one out of the page and runs it
 with Node.js. Without Node.js the tests are skipped (GitHub's runners have it).
@@ -79,6 +80,16 @@ CLAMP_CASES = [
      {"current": 0, "q": {"q1": {"revealed": 1, "active": 0}}}),
 ]
 
+SIZE_CASES = [
+    # (name, what the browser had stored, sizes used)
+    ("nothing stored", None, {}),
+    ("damaged text", "{oops", {}),
+    ("not an object", "7", {}),
+    ("sizes inside the limits are kept", '{"editor": 420, "ask": 33.3}', {"editor": 420, "ask": 33.3}),
+    ("too small and too big are brought inside", '{"editor": 2, "said": 99999, "ask": 99}', {"editor": 44, "said": 3000, "ask": 75}),
+    ("anything but a number is dropped", '{"editor": "400px", "said": null, "think": 120.6}', {"think": 121}),
+]
+
 
 def extract(html, name):
     """The source of one top-level `function name(...) { ... }` in the page's script."""
@@ -98,7 +109,8 @@ class PageScript(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        source = "\n".join(extract(html, name) for name in ("bracketProblems", "lintMessage", "indentBlock", "clampState", "keyFrom"))
+        source = "\n".join(extract(html, name) for name in ("bracketProblems", "lintMessage", "indentBlock", "clampState", "keyFrom",
+                                                               "boxSize", "readSizes"))
         calls = {
             "cases": [[code, py] for _, code, py, _ in CASES],
             "lint": [[code, py] for code, py, _ in LINT_CASES],
@@ -107,13 +119,15 @@ class PageScript(unittest.TestCase):
             "clamp": [state for _, state, _ in CLAMP_CASES],
             "session": CLAMP_SESSION,
             "key": [[h, stored] for h, stored, _ in KEY_CASES],
+            "sizes": [stored for _, stored, _ in SIZE_CASES],
         }
         script = (source + "\nconst input = %s;\n" % json.dumps(calls)
                   + "const out = JSON.stringify({cases: input.cases.map(([c, py]) => bracketProblems(c, py)),"
                   + " lint: input.lint.map(([c, py]) => lintMessage(c, bracketProblems(c, py))),"
                   + " indent: input.indent.map(([t, a, b, unit, o]) => indentBlock(t, a, b, unit, o)),"
                   + " clamp: input.clamp.map((st) => clampState(st, input.session)),"
-                  + " key: input.key.map(([h, stored]) => keyFrom(h, stored))});\n"
+                  + " key: input.key.map(([h, stored]) => keyFrom(h, stored)),"
+                  + " sizes: input.sizes.map((stored) => readSizes(stored))});\n"
                   + "process.stdout.write(out + '\\n');\n")
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "page.js"
@@ -146,6 +160,11 @@ class PageScript(unittest.TestCase):
 
     def test_a_resumed_attempt_stays_inside_its_session(self):
         for (name, _, expected), got in zip(CLAMP_CASES, self.result["clamp"]):
+            with self.subTest(name):
+                self.assertEqual(got, expected)
+
+    def test_saved_box_sizes_stay_inside_their_limits(self):
+        for (name, _, expected), got in zip(SIZE_CASES, self.result["sizes"]):
             with self.subTest(name):
                 self.assertEqual(got, expected)
 
