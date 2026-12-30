@@ -76,7 +76,7 @@ table.times td:not(:first-child), table.times th:not(:first-child) { text-align:
 .qhead { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 10px; }
 .context { margin-bottom: 14px; }
 .part { border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 8px; padding: 11px 14px; margin-bottom: 10px; background: var(--panel); cursor: pointer; }
-.part[aria-current="true"] { border-left-color: var(--accent); }
+.part[aria-current="true"] { border-left-color: var(--accent); cursor: auto; }
 /* earlier parts fold to one line so the tables stay in view; click one to open it again */
 .part[aria-current="false"] { padding-top: 7px; padding-bottom: 7px; color: var(--muted); }
 .part[aria-current="false"] > :not(.plabel):not(p:first-of-type) { display: none; }
@@ -615,7 +615,12 @@ function onClick(e) {
   const act = el.dataset.act, { question, st } = current();
   if (act === "goto") goTo(+el.dataset.i);
   if (act === "next") goTo(A.current + 1);
-  if (act === "part") { st.active = +el.dataset.i; render(); save(true); }
+  if (act === "part") {
+    // A click on the part already open redraws nothing: letting go of the mouse after selecting text is a click too,
+    // and a redraw would drop the selection before it could be copied.
+    if (+el.dataset.i === Math.min(st.active, st.revealed - 1)) return;
+    st.active = +el.dataset.i; render(); save(true);
+  }
   if (act === "reveal") {
     // keep what was written before the next part (which may show a readout) was revealed
     const prev = ps(question, question.parts[st.revealed - 1]);
@@ -926,7 +931,7 @@ async function reviewClick(e) {
   if (act === "rvgo") { RV = { qi: 0, pi: 0 }; return reviewRender(); }
   if (act === "rvhome") return reviewIntro();
   if (act === "rvq") { RV = { qi: +el.dataset.i, pi: 0 }; return reviewRender(); }
-  if (act === "rvp") { RV.pi = +el.dataset.i; return reviewRender(); }
+  if (act === "rvp") { if (+el.dataset.i === RV.pi) return; RV.pi = +el.dataset.i; return reviewRender(); }
   if (act === "rvgo2") { RV = { qi: +el.dataset.qi, pi: +el.dataset.pi }; return reviewRender(); }
   if (act === "rvrun") {
     const k = el.dataset.k, st = $(`[data-st="${k}"]`), out = $(`[data-out="${k}"]`), item = RVCODE[+k];
