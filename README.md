@@ -29,6 +29,7 @@ against human graders ([how it was measured, and the limits](#is-the-grader-any-
   all. `python3 server.py --list` prints every session and these totals.
 - **Runs like an interview.** A session clock and a suggested time per question; each follow-up appears only when you
   finish the part before it. Pause hides the questions, and a reload resumes where you were.
+- **Code in a question has a Copy button**, to paste a query into the editor and try it.
 - **Runs your code.** SQL runs against read-only SQLite practice databases with planted traps (rows loaded twice,
   tied timestamps, events before signup). Python runs in a temporary copy of the practice files. The code box has no
   autocomplete, as in many live coding rounds.

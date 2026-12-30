@@ -70,6 +70,9 @@ table.times td:not(:first-child), table.times th:not(:first-child) { text-align:
 .clock-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; text-align: right; }
 .banner { background: var(--bad); color: #fff; padding: 7px 14px; font-weight: 600; text-align: center; }
 .panes { flex: 1; display: grid; grid-template-columns: minmax(330px, 41%) minmax(0, 1fr); min-height: 0; }
+.codebox { position: relative; }
+.codebox pre.block { padding-right: 72px; }
+.copy { position: absolute; top: 6px; right: 6px; padding: 2px 9px; font-size: 12.5px; }
 .ask, .answer { overflow: auto; padding: 18px 20px 28px; min-height: 0; }
 .ask { border-right: 1px solid var(--line); }
 .answer { display: flex; flex-direction: column; gap: 12px; background: var(--panel); }
@@ -177,7 +180,7 @@ const $ = (sel, el = document) => el.querySelector(sel);
 const app = $("#app");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
-const pre = (code) => `<pre class="block">${esc(code.replace(/^\n+|\s+$/g, ""))}</pre>`;
+const pre = (code) => `<div class="codebox"><pre class="block">${esc(code.replace(/^\n+|\s+$/g, ""))}</pre><button class="copy" title="Copy this code">Copy</button></div>`;
 function prose(text) {
   // a fenced block (``` on its own lines) shows as preformatted code: used to show a worked query in a prompt
   if (!Array.isArray(text)) {
@@ -276,6 +279,23 @@ const partsLine = (question) => (question.parts.length === 1 ? `1 part${question
 
 // The request to type into Claude Code, opened in this folder, once a session is over (rubric/GRADING.md).
 const scoreSay = () => "Read rubric/GRADING.md, then " + (S.scoreSay || ("score " + S.id));
+
+// ---- copying code ----------------------------------------------------------------------------------------------
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.(".copy");
+  if (!b) return;
+  e.stopPropagation();   // a code block can sit inside a folded part, which a click would open
+  const block = b.parentElement.querySelector("pre");
+  let ok = true;
+  try { await navigator.clipboard.writeText(block.textContent); }
+  catch (err) {
+    const range = document.createRange(), selection = getSelection();
+    range.selectNodeContents(block); selection.removeAllRanges(); selection.addRange(range);
+    ok = document.execCommand("copy");   // failing that too, the code is left selected for the keyboard shortcut
+  }
+  b.textContent = ok ? "Copied" : `Press ${MOD}C`;
+  setTimeout(() => { b.textContent = "Copy"; }, 1500);
+}, true);
 
 // ---- screens ---------------------------------------------------------------------------------------------------
 function problem(title, message) {
